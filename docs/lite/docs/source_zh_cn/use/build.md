@@ -48,7 +48,7 @@ MindSpore Lite包含模块：
     - [NumPy](https://numpy.org/) >= 1.17.0 (如果用pip安装失败，请先升级pip版本：`python -m pip install -U pip`)
     - [wheel](https://pypi.org/project/wheel/) >= 0.32.0 (如果用pip安装失败，请先升级pip版本：`python -m pip install -U pip`)
 
-> Gradle建议采用[gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all)版本，配置其他版本gradle将会采用gradle wrapper机制自动下载`gradle-6.6.1-complete`。
+> Gradle建议采用[gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all)版本。编译时直接使用环境变量`PATH`中安装的Gradle，不再通过Gradle wrapper自动下载指定版本。
 >
 
 ### 编译选项
@@ -65,10 +65,12 @@ MindSpore Lite根目录下的`build.sh`脚本可用于MindSpore Lite的编译。
 | -i | 设置该参数，则进行增量编译，否则进行全量编译 | 无 | 无 |
 | -j[n] | 设定编译时所用的线程数，否则默认设定为8线程 | Integer | 8 |
 | -a | 是否启用AddressSanitizer | on、off | off |
+| -T | 指定用户自定义的CMake工具链文件路径（保留路径大小写），用于交叉编译或本地编译 | 工具链文件路径 | 无 |
 
 > - 编译x86_64版本时，若配置了JAVA_HOME环境变量并安装了Gradle，则同时编译JAR包。
 > - 在`-I`参数变动时，如`-I x86_64`变为`-I arm64`，添加`-i`参数进行增量编译不生效。
 > - 编译AAR包时，必须添加`-A on`参数，且无需添加`-I`参数。
+> - 使用`-T`需搭配`-I arm64`、`-I arm32`或`-I x86_64`，设置后将跳过NDK、JAR包和Python wheel包的编译。定制选项（如`TOOLCHAIN_NAME`）需在工具链文件的`project()`之前自行设置；arm目标仍会注入平台和SIMD基线（`ENABLE_NEON`默认开启），可在工具链文件中覆盖。从x86_64交叉编译arm-Linux（非Android）目标时，还需设置`MACHINE_LINUX_ARM32=on`或`MACHINE_LINUX_ARM64=on`；在aarch64主机上使用`-I arm64`按本机arm-Linux编译处理。
 
 #### 模块构建编译选项
 
@@ -81,20 +83,27 @@ MindSpore Lite根目录下的`build.sh`脚本可用于MindSpore Lite的编译。
     | MSLITE_GPU_BACKEND | 设置GPU后端，在非OpenHarmony系统且`-I arm64`时仅opencl有效 | opencl、off | 在`-I arm64`时为opencl，在`-I x86_64`时为off |
     | MSLITE_ENABLE_NPU | 是否编译Kirin NPU算子，仅在非OpenHarmony系统且`-I arm64`或`-I arm32`时有效 | on、off | off |
     | MSLITE_ENABLE_TRAIN | 是否编译训练版本 | on、off | on |
+    | MSLITE_TARGET_SITEAI | 是否启用SiteAI精简推理profile：裁剪统一运行时executor/decomposer/算子，不编译pybind11，不构建benchmark_train | on、off | off |
     | MSLITE_ENABLE_SSE | 是否启用SSE指令集，仅在`-I x86_64`时有效 | on、off | off |
     | MSLITE_ENABLE_AVX | 是否启用AVX指令集，仅在`-I x86_64`时有效 | on、off | off |
     | MSLITE_ENABLE_AVX512 | 是否启用AVX512指令集，仅在`-I x86_64`时有效 | on、off | off |
+    | MSLITE_ENABLE_SET_FLUSH | 是否开启浮点非规格化数（denormal）刷零模式（FTZ/DAZ），避免x86下MatMul因denormal运算性能下降，仅在`-I x86_64`时有效 | on、off | on |
     | MSLITE_ENABLE_CONVERTER | 是否编译模型转换工具，仅在`-I x86_64`时有效 | on、off | on |
     | MSLITE_ENABLE_TOOLS | 是否编译配套工具 | on、off | on |
     | MSLITE_ENABLE_TESTCASES | 是否编译测试用例 | on、off | off |
     | MSLITE_ENABLE_MODEL_PRE_INFERENCE | 是否启用模型编译时预推理 | on、off | off |
     | MSLITE_ENABLE_GITEE_MIRROR | 是否使能三方库从码云镜像下载 | on、off | off |
+    | MSLITE_LOCAL_THIRDPARTY_SRC | 指定本地预下载的三方库源码根目录（离线编译）；每个三方库对应同名子目录，FetchContent包使用小写包名 | 目录路径 | 无 |
+    | MSLITE_USE_CXX_ABI | 是否强制指定C++ ABI：on为CXX11 ABI（`_GLIBCXX_USE_CXX11_ABI=1`），off为旧ABI（`_GLIBCXX_USE_CXX11_ABI=0`）；未设置时按默认规则推导 | on、off | 未设置 |
 
     > - Kirin NPU 和 DSP 的编译环境配置，参考[专用芯片集成说明](https://www.mindspore.cn/lite/docs/zh-CN/master/advanced/third_party/asic.html)。
     > - 启用AVX指令集时，需要运行环境的CPU同时支持avx特性和fma特性。
+    > - 设置`MSLITE_ENABLE_SET_FLUSH=off`时保留denormal值，数值结果与aarch64等平台一致；开启时x86下MatMul性能更优，但极小值会被当作0处理。
     > - 模型转换工具的编译时间较长，若非必要，建议通过`MSLITE_ENABLE_CONVERTER`关闭转换工具编译，以加快编译速度。
     > - 当启用模型编译时预推理时，对于非加密模型，用户调用Build接口时，推理框架会创建一个子进程进行预推理，子进程成功返回之后，主进程会正式执行图编译的流程。
     > - 目前OpenHarmony系统仅支持CPU推理。
+    > - 设置`MSLITE_LOCAL_THIRDPARTY_SRC`后优先使用本地源码，不再联网下载；若需重建的包缺少对应子目录，编译报错（命中缓存的增量编译不受影响）。
+    > - 启用`MSLITE_TARGET_SITEAI`时，若未显式设置`MSLITE_ENABLE_CONVERTER`、`MSLITE_ENABLE_TRAIN`，二者默认为off；显式设为on可在该profile下保留对应组件。
 
 - runtime功能裁剪编译选项
 

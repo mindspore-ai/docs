@@ -48,7 +48,7 @@ Modules in MindSpore Lite:
     - [NumPy](https://numpy.org/) >= 1.17.0 (If the installation with pip fails, please upgrade the pip version first: `python -m pip install -U pip`)
     - [wheel](https://pypi.org/project/wheel/) >= 0.32.0 (If the installation with pip fails, please upgrade the pip version first: `python -m pip install -U pip`)
 
-> Gradle is recommended to use the [gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all) version. If you configure other versions, gradle will automatically download `gradle-6.6.1-complete` by gradle wrapper mechanism.
+> Gradle is recommended to use the [gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all) version. The Gradle available in the `PATH` environment variable is used directly during compilation, and the specified version is no longer downloaded automatically by the Gradle wrapper.
 >
 
 ### Compilation Options
@@ -65,10 +65,12 @@ The script `build.sh` in the root directory of MindSpore Lite can be used to com
 | -i | If this parameter is set, incremental compilation is performed. Otherwise, full compilation is performed. | None | None |
 | -j[n] | Sets the number of threads used during compilation. Otherwise, the number of threads is set to 8 by default. | Integer | 8 |
 | -a | Whether to enable AddressSanitizer | on, off | off |
+| -T | Path to a user-supplied CMake toolchain file (case preserved), for cross or native compiling | Toolchain file path | None |
 
 > - When compiling the x86_64 version, if the JAVA_HOME environment variable is configured and Gradle is installed, the JAR package will be compiled at the same time.
 > - When the `-I` parameter changes, such as `-I x86_64` is converted to `-I arm64`, adding `-i` for parameter compilation does not take effect.
 > - When compiling the AAR package, the `-A on` parameter must be added, and there is no need to add the `-I` parameter.
+> - `-T` must be used with `-I arm64`, `-I arm32`, or `-I x86_64`; when set, compilation of the NDK, JAR package, and Python wheel package is skipped. Custom options such as `TOOLCHAIN_NAME` must be set in the toolchain file before `project()`; arm targets still inject the platform and SIMD baselines (`ENABLE_NEON` is enabled by default), which can be changed by overrides in the toolchain file. To cross-compile an arm-Linux (non-Android) target from x86_64, also set `MACHINE_LINUX_ARM32=on` or `MACHINE_LINUX_ARM64=on`; on an aarch64 host, `-I arm64` is treated as a native arm-Linux build.
 
 #### Module Build Compilation Options
 
@@ -81,20 +83,27 @@ The construction of modules is controlled by environment variables. Users can co
     | MSLITE_GPU_BACKEND | Set the GPU backend, only opencl is valid when the target OS is not OpenHarmony and `-I arm64` | opencl, off | opencl when `-I arm64`, off when `-I x86_64` |
     | MSLITE_ENABLE_NPU | Whether to compile Kirin NPU operator, only valid when the target OS is not OpenHarmony `-I arm64` or `-I arm32` | on, off | off |
     | MSLITE_ENABLE_TRAIN | Whether to compile the training version | on, off | on |
+    | MSLITE_TARGET_SITEAI | Whether to enable the SiteAI simplified-inference profile: prunes the unified-runtime executor/decomposer/operators, does not build pybind11, and does not build benchmark_train | on, off | off |
     | MSLITE_ENABLE_SSE | Whether to enable SSE instruction set, only valid when `-I x86_64` | on, off | off |
     | MSLITE_ENABLE_AVX | Whether to enable AVX instruction set, only valid when `-I x86_64` | on, off | off |
     | MSLITE_ENABLE_AVX512 | Whether to enable AVX512 instruction set, only valid when `-I x86_64` | on, off | off |
+    | MSLITE_ENABLE_SET_FLUSH | Whether to enable denormal flush-to-zero mode (FTZ/DAZ) to avoid x86 MatMul performance degradation caused by denormal operations, only valid when `-I x86_64` | on, off | on |
     | MSLITE_ENABLE_CONVERTER | Whether to compile the model conversion tool, only valid when `-I x86_64` | on, off | on |
     | MSLITE_ENABLE_TOOLS | Whether to compile supporting tools | on, off | on |
     | MSLITE_ENABLE_TESTCASES | Whether to compile test cases | on, off | off |
     | MSLITE_ENABLE_MODEL_PRE_INFERENCE | Whether to enable pre-inference during model compilation | on, off | off |
     | MSLITE_ENABLE_GITEE_MIRROR | Whether to enable download third_party from gitee mirror | on, off | off |
+    | MSLITE_LOCAL_THIRDPARTY_SRC | Root directory of pre-downloaded third_party sources (offline compilation); each package corresponds to a same-named subdirectory, and FetchContent packages use lowercase names | Directory path | None |
+    | MSLITE_USE_CXX_ABI | Whether to explicitly specify the C++ ABI: on uses the CXX11 ABI (`_GLIBCXX_USE_CXX11_ABI=1`), off uses the old ABI (`_GLIBCXX_USE_CXX11_ABI=0`); when unset, the default derivation applies | on, off | unset |
 
     > - For Kirin NPU and DSP compilation environment configuration, refer to [Application Specific Integrated Circuit Integration Instructions](https://www.mindspore.cn/lite/docs/en/master/advanced/third_party/asic.html).
     > - When the AVX instruction set is enabled, the CPU of the running environment needs to support both AVX and FMA features.
+    > - With `MSLITE_ENABLE_SET_FLUSH=off`, denormal values are preserved so that numerical results stay consistent with platforms such as aarch64; when on, x86 MatMul is faster but tiny values are treated as zero.
     > - The compilation time of the model conversion tool is long. If it is not necessary, it is recommended to use `MSLITE_ENABLE_CONVERTER` to turn off the compilation of the conversion tool to speed up the compilation.
     > - When pre-inference during model compilation is enabled, for the non-encrypted model, the inference framework will create a child process for pre-inference when Build interface is called. After the child process returns successfully, the main process will formally execute the process of graph compilation.
     > - Currently, OpenHarmony supports only CPU inference.
+    > - When `MSLITE_LOCAL_THIRDPARTY_SRC` is set, local sources are preferred and no network download is performed; if a package that needs rebuilding lacks its subdirectory, compilation fails (incremental builds that hit the cache are unaffected).
+    > - When `MSLITE_TARGET_SITEAI` is enabled and `MSLITE_ENABLE_CONVERTER`/`MSLITE_ENABLE_TRAIN` are not explicitly set, both default to off; set them to on to keep the corresponding components under this profile.
 
 - Runtime feature compilation options
 

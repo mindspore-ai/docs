@@ -2236,6 +2236,20 @@ Fuses the scaling operation with adjacent operators.
 
 ---
 
+## ScatterElements
+
+### Function
+
+Scatters elements from the update tensor into the corresponding positions of the output tensor, along the specified axis, according to indices.
+
+### Supported Hardware Backends
+
+- CPU: FP32, Int32
+
+</br></br>
+
+---
+
 ## ScatterNd
 
 ### Function
