@@ -10,6 +10,20 @@ A: CANN 8.5.0版本组合包完成开源开放架构升级，由Toolkit+Ops两�
 
 ## Pip安装
 
+### Q: 在Ubuntu 24.04上使用pip安装MindSpore时，提示 `externally-managed-environment` 怎么办？
+
+A: 该错误表示系统Python由操作系统的软件包管理器维护。请在虚拟环境中安装MindSpore。可以先执行以下命令：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip --version
+```
+
+如果创建虚拟环境时提示 `ensurepip` 不可用，可通过系统软件包管理器安装 `python3-venv` 后重试。激活后，从[安装页面](https://www.mindspore.cn/install)选择与你的Python版本和硬件匹配的命令，将安装命令开头的 `pip` 替换为 `python -m pip`，其余参数照常使用。
+
+<br/>
+
 ### Q: 使用pip安装时报错: `ERROR: mindspore_{VERSION}.whl is not a supported wheel on this platform`应该怎么办？
 
 A: pip会通过wheel安装包的文件名来判断该安装包是否与当前Python环境兼容，例如安装mindspore_ascend-1.2.0-cp37-cp37m-linux_aarch64.whl时，pip会检查：
