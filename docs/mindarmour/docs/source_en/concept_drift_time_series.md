@@ -20,7 +20,7 @@ The following is a simple example showing the overall process of detecting conce
 
 ## Preparations
 
-Ensure that the MindSpore is correctly installed. If not, install MindSpore by following the [Installation Guide](https://www.mindspore.cn/install/en).
+Ensure that MindSpore is correctly installed. If not, install MindSpore by following the [Installation Guide](https://www.mindspore.cn/install/en).
 
 ### Downloading the Dataset
 
@@ -85,7 +85,7 @@ Import and initialize the concept drift detection module. The sample code is as 
 ```python
 from mindarmour import ConceptDriftCheckTimeSeries
 
-concept = ConceptDriftCheckTimeSeries(window_size=100, rolling_window=10, step=10, threshold_index=1.5,need_label=False)
+concept = ConceptDriftCheckTimeSeries(window_size=100, rolling_window=10, step=10, threshold_index=1.5, need_label=False)
 ```
 
 The initialization parameters are described as follows:
@@ -118,5 +118,5 @@ See the following figure:
 
 ![Concept drift](./images/concept_drift_timeseries.JPG)
 
-**Chart 1**: `data` entered by the user. In the data, the locations where the concept drifts occur are marked by blue stars, and the red dotted lines (in vertical direction) indicate the most obvious locations where the concept drifts occur.
-**Chart 2**:  `drift_score` indicates the confidence score of the concept drift (for the data in chart 1). The higher the score is, the higher the possibility of the concept drift is. The red dotted line indicates the `threshold` for determining concept drift, and the horizontal axis locations corresponding to `drift_score` above the dotted line indicate that concept drifts occur. The value of `threshold` can be adjusted based on `threshold_index`.
+**Chart 1**: The data input by the user, `data`. Locations where concept drift occurs in the data are marked with blue five-pointed stars, and the red dashed line (vertical) indicates the location where concept drift is most pronounced.
+**Chart 2**:  `drift_score` indicates the confidence score of the concept drift (for the data in chart 1). The higher the score, the greater the possibility of the concept drift. The red dotted line indicates the `threshold` for determining concept drift, and the horizontal axis locations corresponding to `drift_score` above the dotted line indicate that concept drifts occur. The value of `threshold` can be adjusted based on `threshold_index`.

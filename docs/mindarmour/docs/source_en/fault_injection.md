@@ -6,9 +6,8 @@
 
 In the past decade, artificial intelligence has become ubiquitous in many applications.
 It is also being increasingly deployed in safety critical or security critical applications
-such as automatic driving, intelligent security, intelligent medical treatment and so on.
-In these domains, it is critical to ensure the reliability of the AI models and its
-implementation as faults can lead to loss of life and property.
+such as automatic driving, intelligent security, intelligent medical treatment.
+In these domains, it is critical to ensure the reliability of the AI models and their implementation as faults can lead to loss of life and property.
 
 In order to ensure the reliability and availability of AI model under various fault scenarios,
 it is important to strictly test and verify its components.
@@ -94,7 +93,7 @@ model = Model(net)
 
 ## Setup Parameters and Initialize Fault Injection Module
 
-Setup parameters, the code is as follows:
+Set the parameters as follows:
 
 ```python
 fi_type = ['bitflips_designated', 'precision_loss']
@@ -112,16 +111,16 @@ The initialization parameters are described as follows:
 
 - `model(Model)`: The model needs to be evaluated.
 - `fi_type(list)`: The type of the fault injection which includes `bitflips_random`(flip randomly),
-            `bitflips_designated`(flip the key bit), `random`, `zeros`, `NaN`, `INF`, `anti_activation` `precision_loss` etc.
+            `bitflips_designated`(flip the key bit), `random`, `zeros`, `NaN`, `INF`, `anti_activation`, `precision_loss` etc.
     - `bitflips_random`: Bits are flipped randomly in the chosen value.
     - `bitflips_designated`: Specified bit is flipped in the chosen value.
-    - `random`: The chosen value are replaced with random value in the range [-1, 1].
-    - `zeros`: The chosen value are replaced with zero.
-    - `NaN`: The chosen value are replaced with NaN.
-    - `INF`: The chosen value are replaced with INF.
+    - `random`: The chosen value is replaced with a random value in the range [-1, 1].
+    - `zeros`: The chosen value is replaced with zero.
+    - `NaN`: The chosen value is replaced with NaN.
+    - `INF`: The chosen value is replaced with INF.
     - `anti_activation`: Changing the sign of the chosen value.
     - `precision_loss`: Round the chosen value to 1 decimal place.
-- `fi_mode(list)`: There are twe kinds of injection modes can be specified, `single_layer` or `all_layer`.
+- `fi_mode(list)`: Two kinds of injection modes can be specified: `single_layer` or `all_layer`.
 - `fi_size(list)`: The exact number of values to be injected with the specified fault. For `zeros`, `anti_activation` and `precision_loss` fault, `fi_size` is the percentage of total tensor values and varies from 0% to 100%.
 
 ## Evaluation
@@ -136,7 +135,7 @@ results = fi.kick_off(ds_data, ds_label, iter_times=100)
 - `ds_label(numpy.ndarray)`: The label of data, corresponding to the data.
 - `iter_times(int)`: The number of evaluations, which will determine the batch size.
 
-call function `metrics`, and get summary result:
+Call the `metrics` function to get the summary result:
 
 ```python
 result_summary = fi.metrics()
@@ -144,7 +143,7 @@ result_summary = fi.metrics()
 
 Return:
 
-- `results(list)`: The Evaluation results of each parameter.
+- `results(list)`: The evaluation results of each parameter.
 - `result_summary(list)`: Summary results are counted according to the fi_mode.
 
 ## Viewing the Result

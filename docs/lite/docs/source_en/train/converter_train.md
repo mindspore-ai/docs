@@ -7,16 +7,16 @@
 Creating your MindSpore Lite (Train on Device) model is a two-step procedure:
 
 - In the first step, create a network model based on the MindSpore architecture using Python and export it as a `.mindir` file. See [saving model](https://www.mindspore.cn/tutorials/en/master/beginner/save_load.html#saving-and-loading-mindir) in the cloud.
-- In the second step, this `.mindir` model is <b>converted</b> into a `.ms` format that can be loaded onto an embedded device and can be trained using the MindSpore Lite framework.
+- In the second step, this `.mindir` model is **converted** into a `.ms` format that can be loaded onto an embedded device and can be trained using the MindSpore Lite framework.
 
 ## Linux Environment
 
 ### Environment Preparation
 
-MindSpore Lite model transfer tool (only support Linux OS) has provided multiple parameters. The procedure is as follows:
+The MindSpore Lite model conversion tool (which supports only the Linux OS) provides multiple parameters. The procedure is as follows:
 
-- [Compile](https://www.mindspore.cn/lite/docs/en/master/use/build.html) or [download](https://www.mindspore.cn/lite/docs/en/master/use/downloads.html) model transfer tool.
-- Add the path of dynamic library required by the conversion tool to the environment variables LD_LIBRARY_PATH.
+- [Compile](https://www.mindspore.cn/lite/docs/en/master/use/build.html) or [download](https://www.mindspore.cn/lite/docs/en/master/use/downloads.html) model conversion tool.
+- Add the path of the dynamic libraries required by the conversion tool to the environment variable LD_LIBRARY_PATH.
 
     ```bash
     export LD_LIBRARY_PATH=${PACKAGE_ROOT_PATH}/tools/converter/lib:${LD_LIBRARY_PATH}
@@ -26,7 +26,7 @@ MindSpore Lite model transfer tool (only support Linux OS) has provided multiple
 
 ### Parameters Description
 
-The table below shows the parameters used in the MindSpore Lite model training transfer tool.
+The table below shows the parameters used in the MindSpore Lite training model conversion tool.
 
 | Parameters                  | required | Parameter Description                                                      | Value Range | Default Value |
 | --------------------------- |----------|----------------------------------------------------------------------------| ----------- | ------------- |
@@ -55,7 +55,7 @@ The output of successful conversion is as follows:
 CONVERT RESULT SUCCESS:0
 ```
 
-This indicates that the MindSpore model is successfully converted to a MindSpore Lite end-side model and a new file `my_model.ms` is generated. If the output of conversion failure is as follows:
+This indicates that the MindSpore model has been successfully converted to a MindSpore Lite end-side model and a new file `my_model.ms` has been generated. If the output of conversion failure is as follows:
 
 ```text
 CONVERT RESULT FAILED:

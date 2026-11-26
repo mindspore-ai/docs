@@ -36,7 +36,7 @@ The sample source code used in this tutorial is in the `mindspore-lite/examples/
 
 ### Downloading the Dataset
 
-The `MNIST` dataset used in this example consists of 10 classes of 28 x 28 pixels grayscale images, where the training set contains 60,000 images, and the test set contains 10,000 images.
+The `MNIST` dataset used in this example consists of 10 classes of 28 x 28 pixel grayscale images, where the training set contains 60,000 images, and the test set contains 10,000 images.
 
 > You can download the MNIST dataset from the official website <http://yann.lecun.com/exdb/mnist/>. The four links are used to download training data, training labels, test data, and test labels.
 
