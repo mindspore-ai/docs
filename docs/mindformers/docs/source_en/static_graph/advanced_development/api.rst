@@ -12,6 +12,4 @@ API
    ../mindformers.models
    ../mindformers.modules
    ../mindformers.pet
-   ../mindformers.pipeline
    ../mindformers.tools
-   ../mindformers.wrapper
