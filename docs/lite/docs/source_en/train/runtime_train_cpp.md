@@ -7,16 +7,16 @@
 The principal procedures of lite training are as follows:
 
 1. Design the network and export the `MindIR` model file by using the cloud side APIs.
-2. Transfer the `MindIR` file to `ms` model file.
+2. Convert the `MindIR` file to `ms` model file.
 3. Train, evaluate and save `ms` model files.
 
-> The model structure is saved in the transferred `ms` model file which will be loaded to the device platform for training.
+> The model structure is saved in the converted `ms` model file which will be loaded onto the device platform for training.
 
 The following figure shows the detailed training process:
 
-![img](../images/side_train_sequence_unify_api.png)
+![Training flowchart](../images/side_train_sequence_unify_api.png)
 
-> For the detailed C++ API description, refer to [API document](https://www.mindspore.cn/lite/api/en/master/index.html).
+> For details about the C++ API, refer to [API document](https://www.mindspore.cn/lite/api/en/master/index.html).
 
 ## Model Creating Loading and Building
 
@@ -28,7 +28,7 @@ A Model file is flatbuffer-serialized file which was converted using the MindSpo
 
 ### Creating Contexts
 
-[Context](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_Context.html) is a MindSpore Lite Object which contains basic configuration parameters required by the sessions to guide graph compilation and execution. It allows to define the device to run the model, e.g., CPU or GPU, the number of threads used for training and inference and the memory allocation scheme. Currently, only single threaded CPU device is supported in `Model`.
+[Context](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_Context.html) is a MindSpore Lite Object which contains basic configuration parameters required by the sessions to guide graph compilation and execution. It allows you to define the device on which the model runs, e.g., CPU or GPU, the number of threads used for training and inference and the memory allocation scheme. Currently, only single threaded CPU device is supported in `Model`.
 
 If the user creates a `Context` via `new` and no longer needs it, the user needs to release it via `delete`. Generally the `Context` object is released after the `Model` object is created.
 
@@ -76,7 +76,7 @@ return model->Resize(inputs, new_shapes);
 Before graph execution, whether it is during training or inference, the input data must be filled-in into the model input tensors.
 MindSpore Lite provides the following methods to obtain model input tensors:
 
-1. Use the `GetInputByTensorName` method to obtain model input tensors that are connected to the model input node based on the tensor name.
+1. Use the [GetInputByTensorName](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_Model.html#getinputbytensorname) method to obtain model input tensors by the tensor name.
 
     ```cpp
     /// \brief  Get MindSpore input Tensors of model by the tensor name.
@@ -101,7 +101,7 @@ MindSpore Lite provides the following methods to obtain model input tensors:
 
 3. Copying Data
 
-    After model input tensors are obtained, the data must be copied into the tensors. The following methods allows to access the size of the data, the number of elements, the data type and the writable pointer. See also detailed description in the [MSTensor](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_MSTensor.html) API documentation.
+    After model input tensors are obtained, the data must be copied into the tensors. The following methods allow access to the size of the data, the number of elements, the data type and the writable pointer. See also detailed description in the [MSTensor](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_MSTensor.html) API documentation.
 
     ```cpp
     /// \brief Obtains the length of the data of the MSTensor, in bytes.
@@ -164,7 +164,7 @@ MindSpore Lite provides the following methods to obtain model input tensors:
     // The input tensors themselves are managed by MindSpore Lite and users are not allowed to access them or delete them
     ```
 
-    > - The data layout in the model input tensors of MindSpore Lite must be NHWC (batch size, height, weight and channel).
+    > - The data layout in the model input tensors of MindSpore Lite must be NHWC (batch size, height, width and channel).
     > - The Tensors returned by `GetInputs` and `GetInputByTensorName` methods should not be released by users.
 
 ### Obtaining Output Tensors
@@ -273,11 +273,11 @@ MindSpore Lite provides the following methods to obtain the model's output `MSTe
     }
     ```
 
-    > Note that the vectors or map returned by the `GetOutputsByNodeName`, `GetOutputByTensorName` and `GetOutputs` methods do not need to be released by users.
+    > Note that the arrays or hash maps returned by the `GetOutputsByNodeName`, `GetOutputByTensorName` and `GetOutputs` methods do not need to be released by users.
 
 ### Saving Model
 
-The function `Serialization` calls the function `ExportModel` actually. The `ExportModel` prototype is as follows:
+The function `Serialization` actually calls the function `ExportModel`. The `ExportModel` prototype is as follows:
 
 ```cpp
   static Status ExportModel(const Model &model, ModelType model_type, const std::string &model_file,

@@ -4,19 +4,19 @@
 
 ## Overview
 
-The principal procedures of lite training is as follows:
+The principal procedures of lite training are as follows:
 
 1. Design the network and export the `MindIR` model file by using the cloud side APIs.
-2. Transfer the `MindIR` file to .ms model file.
+2. Convert the `MindIR` file to .ms model file.
 3. Train, evaluate and save `ms` model files.
 
-> The model structure is saved in the transferred `ms` model file which will be load to the device platform for training.
+> The model structure is saved in the converted `ms` model file which will be loaded onto the device platform for training.
 
 The following figure shows the detailed training process:
 
-![img](../images/side_train_sequence_unify_api.png)
+![Training flowchart](../images/side_train_sequence_unify_api.png)
 
-> For more java API description, please refer to [API Documentation](https://www.mindspore.cn/lite/api/en/master/index.html).
+> For details about the Java API, please refer to [API Documentation](https://www.mindspore.cn/lite/api/en/master/index.html).
 
 ## Model Creating, Loading and Building
 
@@ -24,11 +24,11 @@ The following figure shows the detailed training process:
 
 ### Reading Models
 
-A Model file is flatbuffer-serialized file which was converted using the MindSpore Lite Model Converter Tool. These files have a `.ms` extension. Before model training and/or inference, the model needs to be loaded from the file system and parsed. Related operations are mainly implemented in the [Graph](https://www.mindspore.cn/lite/api/en/master/api_java/graph.html#graph) class which holds the model data such as the network structure, weights data and operators attributes.
+A Model file is a flatbuffer-serialized file which was converted using the MindSpore Lite Model Converter Tool. These files have a `.ms` extension. Before model training and/or inference, the model needs to be loaded from the file system and parsed. Related operations are mainly implemented in the [Graph](https://www.mindspore.cn/lite/api/en/master/api_java/graph.html#graph) class which holds the model data such as the network structure, weights data and operator attributes.
 
 ### Creating Contexts
 
-[MSContext](https://www.mindspore.cn/lite/api/en/master/api_java/mscontext.html) is a MindSpore Lite Object which contains basic configuration parameters required by the sessions to guide graph compilation and execution. It allows to define the device to run the model, e.g., CPU or GPU, the number of threads used for training and inference and the memory allocation scheme.
+[MSContext](https://www.mindspore.cn/lite/api/en/master/api_java/mscontext.html) is a MindSpore Lite Object which contains basic configuration parameters required by the sessions to guide graph compilation and execution. It allows you to define the device to run the model, e.g., CPU or GPU, the number of threads used for training and inference and the memory allocation scheme.
 Currently, only CPU device is supported in training.
 
 ### Creating TrainLoop
@@ -60,7 +60,7 @@ Currently, java does not provide data processing API. Users need to define the d
 
 ### Example
 
-The following codes shows the Mnist data reading and data preprocessing process:
+The following codes show the MNIST data reading and data preprocessing process:
 
 ```java
     public void readMNISTFile(String inputFileName, String labelFileName, Vector<DataLabelTuple> dataset) {
@@ -164,19 +164,19 @@ public boolean setTrainMode(boolean isTrain)
 
 When MindSpore Lite is used for inference, if you need to Resize the input shape, you can call [resize](https://www.mindspore.cn/lite/api/en/master/api_java/model.html#resize) of Model after you have finished creating [Model](https://www.mindspore.cn/lite/api/en/master/api_java/model.html#model) and have completed model compilation [build](https://www.mindspore.cn/lite/api/en/master/api_java/model.html#build), to resize the shape of the input Tensor.
 
-> Some networks do not support variable dimensions. As a result, an error message is displayed and the model exits unexpectedly. For example, the model contains the MatMul operator, one input tensor of the MatMul operator is the weight, and the other input tensor is the input. If a variable dimension API is called, the input tensor does not match the shape of the weight tensor. As a result, the training fails.
+> Some networks do not support variable dimensions. As a result, an error message is displayed and the model exits unexpectedly. For example, the model contains the MatMul operator, one input tensor is the weight and the other is a variable. If a variable dimension API is called, the input tensor does not match the shape of the weight tensor. As a result, the training fails.
 
 The following sample code demonstrates how to perform Resize on the input tensor of MindSpore Lite:
 
 ```java
 List<MSTensor> inputs = model.getInputs();
 int[][] dims = {{1, 300, 300, 3}};
-bool ret = model.resize(inputs, dims);
+boolean ret = model.resize(inputs, dims);
 ```
 
 ### Obtaining Input Tensors
 
-Before graph execution, whether it is during training or inference, the input data must be filled-in into the model input tensors.
+Before graph execution, whether it is during training or inference, the input data must be filled in to the model input tensors.
 MindSpore Lite provides the following methods to obtain model input tensors:
 
 1. Use the [getInputByTensorName](https://www.mindspore.cn/lite/api/en/master/api_java/model.html#getinputbytensorname) method to obtain model input tensors that are connected to the model input node based on the tensor name.
@@ -207,7 +207,7 @@ MindSpore Lite provides the following methods to obtain model input tensors:
 
 3. Copying Data
 
-    After model input tensors are obtained, the data must be copied into the tensors. The following methods allows to access the size of the data, the number of elements, the data type and the writable pointer. See also detailed description in the [MSTensor](https://www.mindspore.cn/lite/api/en/master/api_java/mstensor.html#mstensor) API documentation.
+    After model input tensors are obtained, the data must be copied into the tensors. The following methods allow access to the size of the data, the number of elements, the data type and the writable pointer. See also detailed description in the [MSTensor](https://www.mindspore.cn/lite/api/en/master/api_java/mstensor.html#mstensor) API documentation.
 
     The following sample code shows how to get the complete graph input tensor from `Model` and how to convert the model input data to `MSTensor` type.
 
@@ -259,7 +259,7 @@ MindSpore Lite provides the following methods to obtain the output tensor of a m
 
 ### Saving Model
 
-MindSpore Lite provides the `export` interface to save the model, the prototype is as follows:
+MindSpore Lite provides the `export` interface to save the model. Its prototype is as follows:
 
 ```java
     /**

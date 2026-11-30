@@ -48,7 +48,7 @@ Modules in MindSpore Lite:
     - [NumPy](https://numpy.org/) >= 1.17.0 (If the installation with pip fails, please upgrade the pip version first: `python -m pip install -U pip`)
     - [wheel](https://pypi.org/project/wheel/) >= 0.32.0 (If the installation with pip fails, please upgrade the pip version first: `python -m pip install -U pip`)
 
-> Gradle is recommended to use the [gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all) version. If you configure other versions, gradle will automatically download  `gradle-6.6.1-complete` by gradle wrapper mechanism.
+> Gradle is recommended to use the [gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all) version. If you configure other versions, gradle will automatically download `gradle-6.6.1-complete` by gradle wrapper mechanism.
 >
 
 ### Compilation Options
@@ -79,7 +79,7 @@ The construction of modules is controlled by environment variables. Users can co
     | Option  |  Parameter Description  | Value Range | Defaults |
     | -------- | ----- | ---- | ---- |
     | MSLITE_GPU_BACKEND | Set the GPU backend, only opencl is valid when the target OS is not OpenHarmony and `-I arm64` | opencl, off | opencl when `-I arm64`, off when `-I x86_64` |
-    | MSLITE_ENABLE_NPU | Whether to compile Kirin NPU operator, only valid when the target OS is not OpenHarmony  `-I arm64` or `-I arm32` | on, off | off |
+    | MSLITE_ENABLE_NPU | Whether to compile Kirin NPU operator, only valid when the target OS is not OpenHarmony `-I arm64` or `-I arm32` | on, off | off |
     | MSLITE_ENABLE_TRAIN | Whether to compile the training version | on, off | on |
     | MSLITE_ENABLE_SSE | Whether to enable SSE instruction set, only valid when `-I x86_64` | on, off | off |
     | MSLITE_ENABLE_AVX | Whether to enable AVX instruction set, only valid when `-I x86_64` | on, off | off |
@@ -181,7 +181,7 @@ Finally, the following files will be generated in the `output/` directory:
 To experience the Python API, you need to move to the 'output/' directory and use the following command to install the Whl installation package.
 
 ```bash
-pip install `mindspore-lite-{version}-{python}-{os}-{arch}.whl`
+pip install mindspore-lite-{version}-{python}-{os}-{arch}.whl
 ```
 
 After installation, you can use the following command to check whether the installation is successful: If no error is reported, the installation is successful.
@@ -247,7 +247,7 @@ After successful installation, you can use the command of `pip show mindspore_li
                 └── mindspore-lite-{version}.aar # MindSpore Lite runtime aar
     ```
 
-- When the compilation option is `-I arm64` or `-I arm32`, and specifies `TOOLCHAIN_NAME=ohos`:
+- When the compilation option is `-I arm64` or `-I arm32`, and `TOOLCHAIN_NAME=ohos` is specified:
 
     ```text
     mindspore-lite-{version}-ohos-{arch}
@@ -255,7 +255,7 @@ After successful installation, you can use the command of `pip show mindspore_li
     │   ├── include
     │   └── lib
     │       ├── libmindspore-lite.a  # Static library of inference framework in MindSpore Lite
-    │       └── libmindspore-lite.so # Dynamic library of training framework in MindSpore Lite
+    │       └── libmindspore-lite.so # Dynamic library of inference framework in MindSpore Lite
     └── tools
         └── benchmark                # Benchmarking tool
     ```
@@ -364,7 +364,7 @@ Finally, the following files will be generated in the `output/` directory:
 > - When linking the static library compiled by MinGW, you need to add `-Wl, --whole-archive mindspore-lite -Wl, --no-whole-archive` in the link options.
 > - When linking the static library compiled by Visual Studio, you need to add `/WHOLEARCHIVE:libmindspore-lite.lib` in "Property Pages -> Linker -> Command Line -> Additional Options".
 > - When using the Visual Studio compiler, std::ios::binary must be added to read the model stream, otherwise the problem of incomplete reading of the model file will occur.
-> - Currently, MindSpore Lite is not supported on Windows.
+> - Currently, device-side training is not supported on Windows.
 
 ## macOS Environment Compilation
 

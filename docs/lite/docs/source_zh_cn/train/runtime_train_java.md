@@ -170,7 +170,7 @@ public boolean setTrainMode(boolean isTrain)
 ```java
 List<MSTensor> inputs = model.getInputs();
 int[][] dims = {{1, 300, 300, 3}};
-bool ret = model.resize(inputs, dims);
+boolean ret = model.resize(inputs, dims);
 ```
 
 ### 获取输入张量

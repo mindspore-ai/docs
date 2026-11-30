@@ -43,7 +43,7 @@ Fuzz Testing架构主要包括三个模块：
 
 1. 根据策略从种子队列中选择一个种子A。
 2. 随机选择变异策略，对种子A进行变异，生成多个变种数据A1，A2...
-3. 用目标模型对变种A1，A2...进行预测，如果变种的语意与种子保持一致，则进入Fuzzed Tests。
+3. 用目标模型对变种A1，A2...进行预测，如果变种的语义与种子保持一致，则进入Fuzzed Tests。
 4. 若目标模型对于变种的预测结果是正确的，用神经元覆盖率指标进行分析。
 5. 如果变种使得覆盖率增加，那么将该变种放入种子队列，用于下一轮变异。
 
@@ -53,7 +53,7 @@ Fuzz Testing架构主要包括三个模块：
 
 1. [fuzzing.py](https://atomgit.com/mindspore/mindarmour/blob/master/mindarmour/fuzz_testing/fuzzing.py)：Fuzzer总体流程。
 2. [model_coverage_metrics.py](https://atomgit.com/mindspore/mindarmour/blob/master/mindarmour/fuzz_testing/model_coverage_metrics.py)：神经元覆盖率指标，包括KMNC，NBC，SNAC。
-3. [image transform methods](https://atomgit.com/mindspore/mindarmour/tree/master/mindarmour/natural_robustness/transform/image)：图像变异方法，包括多种加噪、模糊、亮度调整、仿射变化方法。
+3. [image transform methods](https://atomgit.com/mindspore/mindarmour/tree/master/mindarmour/natural_robustness/transform/image)：图像变异方法，包括多种加噪、模糊、亮度调整、仿射变换方法。
 4. [adversarial attacks](https://atomgit.com/mindspore/mindarmour/tree/master/mindarmour/adv_robustness/attacks)：对抗样本攻击方法，包含多种黑盒、白盒攻击方法。
 
 ## 参考文献

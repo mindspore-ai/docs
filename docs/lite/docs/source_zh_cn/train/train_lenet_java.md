@@ -91,7 +91,7 @@ MNIST_Data/
     Trained model successfully saved: ./model/lenet_tod_trained.ms
     ```
 
-## 示例程序详细说明  
+## 示例程序详细说明
 
 ### 示例程序结构
 

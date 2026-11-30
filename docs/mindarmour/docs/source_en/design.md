@@ -18,11 +18,11 @@ The following figure shows the overall MindSpore Armour architecture. The follow
 
 ### Model Robustness
 
-Focus on the robustness of AI models for natural perturbation examples and adversarial examples.
+This section mainly focuses on the robustness of AI models for natural perturbation examples and adversarial examples.
 
 **Natural Perturbation Examples**
 
-Simulate common perturbations in real life, such as focus blur, motion blur, overexposure, rotation, translation, scaling, shearing, perspective transformation, uniform noise, and natural noise etc.
+Simulate common perturbations in real life, such as focus blur, motion blur, overexposure, rotation, translation, scaling, shearing, perspective transformation, uniform noise, and natural noise.
 
 **Adversarial Examples**
 
@@ -90,16 +90,16 @@ Predefined privacy elements: The most common scenario is to anonymize street vie
 
 ![data_masking.png](./images/data_masking.png)
 
-- Objects: faces, license plates, and specific text.
+- Objects: license plates and specific text.
 - Purposes: Protect ID privacy and maximize data availability while ensuring a high recall rate.
 - Process:
     - Detect coarse-grained objects in which predefined fine-grained elements are located, and crop and save areas in which the coarse-grained objects are located.
-    - Then, the fine-grained detection model is called to accurately locate privacy elements. If no privacy element is found in the coarse-grained detection area, the guarantee policy should be used to roughly locate the coarse-grained area to prevent privacy leakage caused by missing masking.
+    - Then, the fine-grained detection model is called to accurately locate privacy elements. If no privacy element is found in the coarse-grained detection area, the fallback policy should be used to roughly locate the coarse-grained area to prevent privacy leakage caused by missing masking.
     - Finally, summarize all areas to be masked and the corresponding classes, and call the masking API to perform personalized masking.
 
 #### Differential Privacy Training
 
-The differential-privacy module of MindSpore Armour implements differential privacy training. Model training consists of building a training dataset, computing the loss, computing the gradient, and updating model parameters. Currently, the differential privacy training of MindSpore Armour focuses on the gradient computation process, that is, cropping and noise adding on the gradient using corresponding algorithms. In this way, user data privacy is protected.
+The differential-privacy module of MindSpore Armour implements differential privacy training. Model training consists of building a training dataset, computing the loss, computing the gradient, and updating model parameters. Currently, the differential privacy training of MindSpore Armour focuses on the gradient computation process, that is, clipping and noise adding on the gradient using corresponding algorithms. In this way, user data privacy is protected.
 
 ![dp_arch](./images/dp_arch.png)
 

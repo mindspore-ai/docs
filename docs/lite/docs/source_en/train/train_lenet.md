@@ -1,4 +1,4 @@
-# C++ Interface Sample
+# Device-Side Training with the C++ Interface
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/lite/docs/source_en/train/train_lenet.md)
 
@@ -37,7 +37,7 @@ Ubuntu 64-bit operating system on x86 platform is recommended.
 
 ### Downloading the Dataset
 
-The `MNIST` dataset used in this example consists of 10 classes of 28 x 28 pixels grayscale images. It has a training set of 60,000 examples, and a test set of 10,000 examples.
+The `MNIST` dataset used in this example consists of 10 classes of 28 x 28 pixel grayscale images. It has a training set of 60,000 examples, and a test set of 10,000 examples.
 
 > Download the MNIST dataset at <http://yann.lecun.com/exdb/mnist/>. This page provides four download links of dataset files. The first two links are training dataset and training label, while the last two links are test dataset and test label.
 
@@ -70,8 +70,8 @@ cd ./mindspore-lite
 
 The `mindspore-lite/examples/train_lenet_cpp` directory relative to the MindSpore Lite source code contains this demo's source code. The version is consistent with that of [MindSpore Lite Download Page](https://www.mindspore.cn/lite/docs/en/master/use/downloads.html) below. If -b the master is specified, you need to obtain the corresponding installation package through [compile from source](https://www.mindspore.cn/lite/docs/en/master/use/build.html).
 
-Go to the [MindSpore Lite Download Page](https://www.mindspore.cn/lite/docs/en/master/use/downloads.html) to download the mindspore-lite-{version}-linux-x64.tar.gz and mindspore-lite-{version}-android-aarch64.tar.gz. The mindspore-lite-{version}-linux-x64.tar.gz is the MindSpore Lite install package for x86 platform, it contains the converter tool `converter_lite`, this demo uses it to converte `MINDIR` model to `.ms` which is supported by MindSpore Lite; The mindspore-lite-{version}-android-aarch64.tar.gz is the MindSpore Lite install package for Android, it contains training runtime library `libmindspore-lite.so`, this demo uses it to train model. Then put the files to the `output` directory relative to MindSpore Lite source code (if there is no `output` directory, you should create it).
-Suppose these packags are downloaded in `/Downloads` directory, `Linux` commands for operations above is as follows:
+Go to the [MindSpore Lite Download Page](https://www.mindspore.cn/lite/docs/en/master/use/downloads.html) to download the mindspore-lite-{version}-linux-x64.tar.gz and mindspore-lite-{version}-android-aarch64.tar.gz. The mindspore-lite-{version}-linux-x64.tar.gz is the MindSpore Lite install package for x86 platform, it contains the converter tool `converter_lite`, this demo uses it to convert `MINDIR` model to `.ms` which is supported by MindSpore Lite; The mindspore-lite-{version}-android-aarch64.tar.gz is the MindSpore Lite install package for Android, it contains training runtime library `libmindspore-lite.so`, this demo uses it to train model. Then put the files to the `output` directory relative to MindSpore Lite source code (if there is no `output` directory, you should create it).
+Suppose these packages are downloaded in `/Downloads` directory, `Linux` commands for operations above is as follows:
 
 ```bash
 mkdir output
@@ -79,7 +79,7 @@ cp /Downloads/mindspore-lite-{version}-linux-x64.tar.gz output/mindspore-lite-{v
 cp /Downloads/mindspore-lite-{version}-android-aarch64.tar.gz output/mindspore-lite-{version}-android-aarch64.tar.gz
 ```
 
-You can also [compile from source](https://www.mindspore.cn/lite/docs/en/master/use/build.html) to generate the training package for x86 platform mindspore-lite-{version}-linux-x64.tar.gz and for Andorid platform mindspore-lite-{version}-android-aarch64.tar.gz. These packages will directly generated in `output` directory and you should make sure that in the `output` directory both the two packages exist.
+You can also [compile from source](https://www.mindspore.cn/lite/docs/en/master/use/build.html) to generate the training package for x86 platform mindspore-lite-{version}-linux-x64.tar.gz and for Android platform mindspore-lite-{version}-android-aarch64.tar.gz. These packages will be directly generated in `output` directory and you should make sure that in the `output` directory both packages exist.
 
 ### Connecting Android Device
 
@@ -105,7 +105,7 @@ The script `prepare_and_run.sh` has done the following works:
 3. Push the `lenet.ms` model file, MNIST dataset and the related library files to your `Android` device.
 4. Train, save and infer the model.
 
-The model will be trained on your device and print training loss and accuracy value every epoch. The trained model will be saved as 'lenet_tod.ms' file. The 10 epochs training result of lenet is shown below (the classification accuracy varies in devices):
+The model will be trained on your device and prints training loss and accuracy values every epoch. The trained model will be saved as 'lenet_tod.ms' file. The 10 epochs training result of lenet is shown below (the classification accuracy varies in devices):
 
 ```text
 ======Training Locally=========
@@ -178,7 +178,7 @@ The predicted classes are:
 4, 0, 2, 8, 9, 4, 5, 6, 3, 5, 2, 1, 4, 6, 8, 0, 5, 7, 3, 5, 8, 3, 4, 1, 9, 8, 7, 3, 0, 2, 3, 6,
 ```
 
-> If the Android device is not available on your hand, you could also exectute `bash prepare_and_run.sh -D /PATH/MNIST_Data -t x86` and run it on the x86 platform.
+> If you do not have an Android device at hand, you can also execute `bash prepare_and_run.sh -D /PATH/MNIST_Data -t x86` to run the demo on the x86 platform.
 
 ## Demo Project Details
 
@@ -258,7 +258,7 @@ def train_wrap(net, loss_fn=None, optimizer=None, weights=None):
     return train_net
 ```
 
-Wrapping the network with a loss layer and an optimizer and `export` it to a `MindIR` file. `TrainWrap` is provided in the example as:
+Finally, call the `export` interface to export the model as a `MindIR` file (currently, device-side training only supports the `MindIR` format).
 
 ```python
 ms.export(net, x, label, file_name="lenet_tod", file_format='MINDIR')
@@ -267,7 +267,7 @@ print("finished exporting")
 
 If the output `finished exporting` indicates that the export was successful, the generated `lenet_tod.mindir` file is in the `... /train_lenet_cpp/model` directory. See `lenet_export.py` and `train_utils.py` for the complete code.
 
-### Model Transferring
+### Model Conversion
 
 Convert `lenet_tod.mindir` to `ms` model file using MindSpore Lite `converter_lite` tool in `prepare_model.sh` by executing the command as follows:
 

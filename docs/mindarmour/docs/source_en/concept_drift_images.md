@@ -16,11 +16,11 @@ This example provides a method for detecting a distribution change of image data
 5. Execute the concept drift detection function.
 6. View the execution result.
 
-> This example is for CPUs, GPUs, and Atlas training series. Currently only supports GRAPH_MODE. You can download the complete sample code at <https://atomgit.com/mindspore/mindarmour/blob/master/examples/reliability/concept_drift_check_images_lenet.py>.
+> This example is for CPUs, GPUs, and Atlas training series. Currently, it only supports GRAPH_MODE. You can download the complete sample code at <https://atomgit.com/mindspore/mindarmour/blob/master/examples/reliability/concept_drift_check_images_lenet.py>.
 
 ## Preparations
 
-Ensure that the MindSpore is correctly installed. If not, install MindSpore by following the [Installation Guide](https://www.mindspore.cn/install/en).
+Ensure that MindSpore is correctly installed. If not, install MindSpore by following the [Installation Guide](https://www.mindspore.cn/install/en).
 
 ### Preparing a Dataset
 
