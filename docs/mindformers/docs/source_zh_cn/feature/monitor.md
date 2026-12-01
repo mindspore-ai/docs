@@ -1,11 +1,13 @@
 # 训练指标监控与 Profiling
 
+[![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/feature/monitor.md)
+
 MindSpore Transformers 动态图（PyNative）在训练循环中提供两类可观测能力：
 
 - **训练指标监控**（`monitor`）：按 micro-step 采集梯度 / 参数范数（norm）、损失（loss）等细粒度指标（另含 MoE 专家负载监控的预留配置）。这些指标**当前仅通过训练日志（`logger.info`）输出**。
 - **性能数据采集**（`profiler`）：在指定 step 区间内采集算子、通信、内存、调用栈等性能数据，结果以 MindSpore Profiler 产物落盘，用于性能分析与优化。
 
-两类能力均通过训练 YAML 配置开启，互不依赖，可单独使用。如果尚未一次训练，建议先阅读[快速开始](../quick_start/quick_start.md)；配置文件整体结构见[配置文件说明](./configuration.md)。
+两类能力均通过训练 YAML 配置开启，互不依赖，可单独使用。如果尚未执行过训练任务，建议先阅读[快速开始](../quick_start/quick_start.md)；配置文件整体结构见[配置文件说明](./configuration.md)。
 
 > **输出形式说明**
 >

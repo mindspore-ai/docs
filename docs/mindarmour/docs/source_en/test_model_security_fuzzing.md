@@ -4,19 +4,19 @@
 
 ## Overview
 
-The decision logic of traditional software is determined by the code logic. Traditional software determines whether the test is adequate based on the code line coverage rate. Ideally, the higher the coverage rate is, the more adequate the code test is. However, for deep neural network, the decision logic of the program is determined by the training data, network structure, and parameters through a black box mechanism. The code line coverage fails to evaluate the test adequacy. A more suitable test evaluation criterion needs to be selected according to the deep network features to guide the neural network to perform a more adequate test and find more corner error cases, thereby ensuring universality and robustness of a model.
+The decision logic of traditional software is determined by the code logic. Traditional software determines whether the test is adequate based on the code line coverage rate. Ideally, the higher the coverage rate is, the more adequate the code test is. However, for deep neural networks, the decision logic of the program is determined by the training data, network structure, and parameters through a black box mechanism. The code line coverage fails to evaluate the test adequacy. A more suitable test evaluation criterion needs to be selected according to the deep network features to guide the neural network to perform a more adequate test and find more corner error cases, thereby ensuring universality and robustness of a model.
 
-The fuzz testing module of MindSpore Armour uses the neuron coverage rate as the test evaluation criterion. Neuron coverage is the range of the number of neurons observed and activated and the range of the neuron output value through a set of inputs. The neuron coverage is used to guide input mutation so that the input can activate more neurons and neuron values can be distributed in a wider range. In this way, we can explore different types of model output results and incorrect behaviors.
+The fuzz testing module of MindSpore Armour uses the neuron coverage rate as the test evaluation criterion. Neuron coverage is the range of the number of neurons observed and activated and the range of the neuron output value through a set of inputs. The neuron coverage is used to guide input mutation so that the input can activate more neurons and neuron values can be distributed in a wider range. In this way, we can explore various model outputs and erroneous behaviors.
 
 The LeNet model and MNIST dataset are used as an example to describe how to use Fuzz testing.
 
-> This example is for CPUs, GPUs, and Atlas training series. Currently only supports GRAPH_MODE. You can download the complete sample code at <https://atomgit.com/mindspore/mindarmour/blob/master/examples/ai_fuzzer/lenet5_mnist_fuzzing.py>.
+> This example is for CPUs, GPUs, and Atlas training series. Currently, only GRAPH_MODE is supported. You can download the complete sample code at <https://atomgit.com/mindspore/mindarmour/blob/master/examples/ai_fuzzer/lenet5_mnist_fuzzing.py>.
 
 ## Implementation
 
 ### Importing Library Files
 
-The following lists the required common modules, MindSpore-related modules, fuzz_testing feature modules, and configuration log labels and log levels.
+The following code imports the required common, MindSpore, and fuzz_testing modules, and configures the log tag and level.
 
 Here, we use `KMultisectionNeuronCoverage` as fuzzing guide, and you can also choose other supported neuron coverage metrics: `NeuronCoverage`, `TopKNeuronCoverage`, `NeuronBoundsCoverage`, `SuperNeuronActivateCoverage`.
 
@@ -88,16 +88,16 @@ For details about the API configuration, see the `set_context`.
        - Image affine transformation methods: Translate, Scale, Shear, Rotate, Perspective, Curve;
        - Image blur methods: GaussianBlur, MotionBlur, GradientBlur;
        - Luminance adjustment methods: Contrast, GradientLuminance;
-       - Add noise methods: UniformNoise, GaussianNoise, SaltAndPepperNoise, NaturalNoise.
+       - Noise addition methods: UniformNoise, GaussianNoise, SaltAndPepperNoise, NaturalNoise.
    - Methods for generating adversarial examples based on white-box and black-box attacks: FGSM(FastGradientSignMethod), PGD(ProjectedGradientDescent), and MDIIM(MomentumDiverseInputIterativeMethod).
 
-   The data mutation method must include the method based on the image pixel value changes.
+   The mutation configuration must include at least one method that changes image pixel values.
 
    The first two image transform methods support user-defined configuration parameters and randomly generated parameters by algorithms. For user-defined configuration parameters see the class methods corresponding to <https://atomgit.com/mindspore/mindarmour/tree/master/mindarmour/natural_robustness/transform/image>. For randomly generated parameters by algorithms you can set method's params to `'auto_param': [True]`. The mutation parameters are randomly generated within the recommended range.
 
    For details about how to set parameters based on the attack defense method, see the corresponding attack method class.
 
-   The following is an example for configure Fuzzer parameters.
+   The following is an example of configuring Fuzzer parameters.
 
    ```python
    mutate_config = [
@@ -174,7 +174,7 @@ For details about the API configuration, see the `set_context`.
 
    ```python
    model_fuzz_test = Fuzzer(model)
-   fuzz_samples, true_labels, fuzz_preds, fuzz_strategies, metrics_report = model_fuzz_test.fuzzing(mutate_config, initial_seeds, coverage, evaluate=True, max_iters=10,mutate_num_per_seed=20)
+   fuzz_samples, true_labels, fuzz_preds, fuzz_strategies, metrics_report = model_fuzz_test.fuzzing(mutate_config, initial_seeds, coverage, evaluate=True, max_iters=10, mutate_num_per_seed=20)
    ```
 
 6. Experiment results.

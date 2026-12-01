@@ -154,10 +154,10 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
     # grad_idx (int): Grad layer index, get mask layer's index in grad tuple.
     # is_add_noise (bool): If True, the weight of this layer can add noise.
     #    If False, the weight of this layer can not add noise.
-    # is_lower_clip (bool): If true, the weights of this layer would be clipped to greater than an lower bound value.
+    # is_lower_clip (bool): If true, the weights of this layer would be clipped to greater than a lower bound value.
     #    If False, the weights of this layer won't be clipped.
     # min_num (int): The number of weights left that not be suppressed, which need to be greater than 0.
-    # upper_bound (float): max value of weight in this layer, default value is 1.20 .
+    # upper_bound (float): max value of weight in this layer, default value is 1.20.
     masklayers_lenet5 = []  # determine which layer should be masked
     masklayers_lenet5.append(MaskLayerDes("conv1.weight", 0, True, True, 10))
     masklayers_lenet5.append(MaskLayerDes("conv2.weight", 1, True, True, 50))
@@ -168,13 +168,13 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
     # networks (Cell): The training network.
     # mask_layers (list): Description of the training network layers that need to be suppressed.
     # policy (str): Training policy for suppress privacy training. "local_train" means local training.
-    # end_epoch (int): The last epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100 .
-    # batch_num (int): The num of batch in an epoch, should be equal to num_samples/batch_size .
-    # start_epoch (int): The first epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100 .
+    # end_epoch (int): The last epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100.
+    # batch_num (int): The num of batch in an epoch, should be equal to num_samples/batch_size.
+    # start_epoch (int): The first epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100.
     # mask_times (int): The num of suppress operations.
-    # lr (Union[float, int]): Learning rate, 0 < lr <= 0.5 .
-    # sparse_end (float): The sparsity to reach, 0.0 <= sparse_start < sparse_end < 1.0 .
-    # sparse_start (float): The sparsity to start, 0.0 <= sparse_start < sparse_end < 1.0 .  
+    # lr (Union[float, int]): Learning rate, 0 < lr <= 0.5.
+    # sparse_end (float): The sparsity to reach, 0.0 <= sparse_start < sparse_end < 1.0.
+    # sparse_start (float): The sparsity to start, 0.0 <= sparse_start < sparse_end < 1.0.  
     suppress_ctrl_instance = SuppressPrivacyFactory().create(networks_l5,
                                                             masklayers_lenet5,
                                                             policy="local_train",

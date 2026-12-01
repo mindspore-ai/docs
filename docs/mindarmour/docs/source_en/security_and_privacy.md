@@ -26,7 +26,7 @@ For details, see [Improving Model Security with NAD Algorithm](https://www.minds
 
 ### Fuzzer
 
-The `Fuzzer` class controls the fuzzing process based on the neuron coverage gain. It uses natural perturbation and adversarial sample generation methods as the mutation policy to activate more neurons to explore different types of model output results and error behavior, helping users enhance model robustness.
+The `Fuzzer` class controls the fuzzing process based on the neuron coverage gain. It uses natural perturbation and adversarial sample generation methods as the mutation policy to activate more neurons to explore different model outputs and erroneous behaviors, helping users enhance model robustness.
 
 For details, see [Testing Model Security Using Fuzz Testing](https://www.mindspore.cn/mindarmour/docs/en/master/test_model_security_fuzzing.html).
 
@@ -38,11 +38,11 @@ For details, see [Testing Model Security Using Fuzz Testing](https://www.mindspo
 
 For details, see [Protecting User Privacy with Differential Privacy Mechanism](https://www.mindspore.cn/mindarmour/docs/en/master/protect_user_privacy_with_differential_privacy.html).
 
-## Suppressing Privacy Training
+## Privacy Suppression Training
 
 ### SuppressModel
 
-`SuppressModel` inherits `mindspore.train.Model` and provides the entry function for suppress privacy training.
+`SuppressModel` inherits `mindspore.train.Model` and provides the entry function for privacy suppression training.
 
 For details, see [Protecting User Privacy with Suppress Privacy Mechanism](https://www.mindspore.cn/mindarmour/docs/en/master/protect_user_privacy_with_suppress_privacy.html).
 

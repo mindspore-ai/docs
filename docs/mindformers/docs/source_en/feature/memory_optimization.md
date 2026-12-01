@@ -6,7 +6,7 @@ In foundation model training, **activation** is the main source of the graphics 
 
 ## I. Concept and Necessity of Graphics Memory Optimization
 
-The graphics memory usage of foundation model training mainly comes from four parts: **model weights**, **optimizer state**, **gradients**, and **activations**. The first three can be distributed to multiple cards through parallel splitting (TP/PP/EP), while activations are strongly related to the sequence length, batch, and number of layers, and **are usually the graphics memory bottleneck in foundation model training**.
+The graphics memory usage of foundation model training mainly comes from four parts: **model weights**, **optimizer state**, **gradients**, and **activations**. The first three can be distributed to multiple cards through parallel splitting (TP/PP/EP), while activation size depends heavily on sequence length, batch size, and number of layers, and **are usually the graphics memory bottleneck in foundation model training**.
 
 Therefore, the core goal of graphics memory optimization is to reduce the graphics memory usage of activations without changing the numerical results. The essence is to **trade other resources for graphics memory**, mainly in two ways:
 
@@ -32,7 +32,7 @@ Based on the granularity of discarding and recomputation, it is divided into two
 
 ### Activation Swap
 
-Activation Swap saves NPU graphics memory by offloading activations to the CPU memory. Before backward computation, the activations are moved back to the NPU from the CPU side to compute gradients. It primarily trades PCIe bandwidth/latency for graphics memory, and hides the fetch latency through prefetching.
+Activation Swap saves NPU graphics memory by offloading activations to the CPU memory. Before the backward pass, the activations are fetched from CPU back to NPU for gradient computation. It primarily trades PCIe bandwidth/latency for graphics memory, and hides the fetch latency through prefetching.
 
 Based on the offloading granularity, it is divided into two types:
 
@@ -243,7 +243,7 @@ swap:
 | Parameter              | Data Type | Required/Optional| Default Value    | Value Description                                                             |
 |--------------------|-------|------|---------|-------------------------------------------------------------------|
 | `enable`           | bool  | Optional  | `False` | Specifies whether to enable activation Swap.                                                    |
-| `default_prefetch` | int   | Optional  | `1`     | Prefetch the activations of the *N*th layer ahead back to the NPU during backward computation, to hide the CPU→NPU fetch latency. |
+| `default_prefetch` | int   | Optional  | `1`     | Prefetch the activations of layer N ahead of the current backward step to hide CPU→NPU fetch latency. |
 | `layer_swap`       | list  | Optional  | `None`  | List of full-layer Swap items. Each item is `{layers: [...]}`.                              |
 | `op_swap`          | list  | Optional  | `None`  | List of operator-level Swap items. Each item is `{op_name: ..., layers: [...]}`.               |
 

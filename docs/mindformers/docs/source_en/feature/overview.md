@@ -20,9 +20,9 @@ MindSpore Transformers dynamic graph (PyNative) provides various functions for t
 | Hyperparameters and optimizers for training        | AdamW/Muon optimizer and learning rate strategy with warmup.                                           |
 | Distributed parallel training          | DP/FSDP, TP, PP, CP, EP, and SP multi-dimensional hybrid parallelism.                                              |
 | Training memory optimization           | Recomputing (full/select), fine-grained SWAP, and CPU offload.                                      |
-| Safetensors weight   | Safetensors shard saving and loading, supporting asynchronous saving and redundancy elimination.                                            |
-| Resumable training             | Step-level resumable training, reducing the loss caused by interruptions in large-scale training.                                                     |
-| Training metric monitoring and profiling| grad/param norm, loss monitoring, and MaxLogits value health monitoring and performance analysis.                                |
+| Safetensors weights   | Safetensors sharded saving and loading, supporting asynchronous saving and redundancy elimination.                                            |
+| Resumable training             | Step-level resumable training, reducing the cost caused by interruptions in large-scale training.                                                     |
+| Training metric monitoring and profiling| grad/param norm, loss monitoring, and MaxLogits numerical health monitoring and performance analysis.                                |
 | Other training features           | Gradient accumulation, gradient clipping, and operator fusion.                                                            |
 
 ## Static Graph Features

@@ -125,7 +125,7 @@ The LeNet model is used as an example. You can also create and train your own mo
 
    class LeNet5(nn.Cell):
        """
-       Lenet network
+       LeNet network
        """
        def __init__(self):
            super(LeNet5, self).__init__()
@@ -256,7 +256,7 @@ The following figure shows the effect before and after the attack. The left part
 
 ## Adversarial Defense
 
-Natural Adversarial Defense (NAD) is a simple and effective adversarial example defense method, via adversarial training. It constructs adversarial examples during model training and mixes the adversarial examples with original examples to train the model. As the number of training iterations increases, the robustness of the model against adversarial examples improves. The NAD algorithm uses FGSM as the attack algorithm to construct adversarial examples.
+Natural Adversarial Defense (NAD) is a simple yet effective defense method against adversarial examples. It works through adversarial training. It constructs adversarial examples during model training and mixes the adversarial examples with original examples to train the model. As the number of training iterations increases, the robustness of the model against adversarial examples improves. The NAD algorithm uses FGSM as the attack algorithm to construct adversarial examples.
 
 ### Defense Implementation
 

@@ -10,13 +10,13 @@ A: Both refer to the same suite. MindSpore Transformers is the suite's official 
 
 ## Q: What is the difference between the MindSpore Transformers and MindSpore NLP suites?
 
-A: MindSpore Transformers is MindSpore's large-model suite, primarily designed for training and inference of large language models (LLMs) and Multi-modal models (MMs) in large-scale scenarios. MindSpore NLP is MindSpore's domain-specific suite, primarily designed for training small-to-medium-sized models in the natural language processing (NLP) domain. The two differ in their positioning; users may select the appropriate one based on their requirements.
+A: MindSpore Transformers is MindSpore's large-model suite, primarily designed for training and inference of large language models (LLMs) and multi-modal models (MMs) in large-scale scenarios. MindSpore NLP is MindSpore's domain-specific suite, primarily designed for training small-to-medium-sized models in the natural language processing (NLP) domain. The two differ in their positioning; users may select the appropriate one based on their requirements.
 
 <br/>
 
-## Q: The WikiText dataset download link is not available.
+## Q: The WikiText dataset download link is unavailable.
 
-A: The official download link is not available, please follow the community Issue [#IBV35D](https://gitee.com/mindspore/mindformers/issues/IBV35D).
+A: The official download link is unavailable. For updates, follow community issue [#IBV35D](https://gitee.com/mindspore/mindformers/issues/IBV35D).
 
 <br/>
 
@@ -28,12 +28,12 @@ A: The model sharding strategy file documents the sharding strategy for model we
 
 ## Q: What Should I Do When `socket.gaierror: [Errno -2] Name or service not known` or `socket.gaierror: [Errno -3] Temporary failure in name resolution` is Reported in `ranktable` Generation File?
 
-A: Starting from `MindSpore Transformers r1.2.0` version, cluster startup is unified using `msrun` method, and `ranktable` startup method is deprecated.
+A: Starting with `MindSpore Transformers r1.2.0`, clusters are started using `msrun`. The ranktable startup method is deprecated.
 
 <br/>
 
 ## Q: When installing MindSpore Transformers from source code, the download speed of dependency packages is slow. How can this be resolved?
 
-A: The `build.sh` script uses the [Tsinghua Mirror](https://mirrors.tuna.tsinghua.edu.cn/help/pypi/) to download the Python packages required by MindSpore Transformers. To change the mirror source, you can modify the download command in `build.sh`: `pip install mindformers*whl -i https://pypi.tuna.tsinghua.edu.cn/simple` , replace the URL after `-i` with the address of your desired mirror source.
+A: The `build.sh` script uses the [Tsinghua Mirror](https://mirrors.tuna.tsinghua.edu.cn/help/pypi/) to download the Python packages required by MindSpore Transformers. To change the mirror source, you can modify the download command in `build.sh`: `pip install mindformers*whl -i https://pypi.tuna.tsinghua.edu.cn/simple` . Replace the URL after `-i` with the address of your desired mirror source.
 
 <br/>

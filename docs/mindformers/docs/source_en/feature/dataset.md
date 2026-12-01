@@ -42,7 +42,7 @@ The fields are described as follows.
 
 ## Megatron Datasets
 
-The Megatron dataset is an efficient data format designed for large-scale distributed language model pretraining. It is widely used in the Megatron-LM framework. Such dataset is usually preprocessed and serialized into a binary format (such as `.bin` or `.idx` files), and is accompanied by a specific indexing mechanism to facilitate efficient parallel loading and data splitting in a distributed cluster environment.
+The Megatron dataset is an efficient data format designed for large-scale distributed language model pretraining. It is widely used in the Megatron-LM framework. Such datasets are usually preprocessed and serialized into a binary format (such as `.bin` or `.idx` files), and are accompanied by a specific indexing mechanism to facilitate efficient parallel loading and data splitting in a distributed cluster environment.
 
 The following describes how to generate `.bin` or `.idx` files and how to use a Megatron dataset in training tasks.
 
@@ -155,7 +155,7 @@ train_dataset:
       eod_mask_loss: false               # Whether to compute the loss at the eod
       reset_position_ids: false          # Whether to reset **position_ids** at the eod
       create_attention_mask: false       # Whether to return **attention_mask**
-      reset_attention_mask: falsee        # Whether to reset the **attention_mask** at the eod and return the ladder-like **attention_mask**
+      reset_attention_mask: false        # Whether to reset the **attention_mask** at the eod and return the ladder-like **attention_mask**
       create_compressed_eod_mask: false  # Whether to return the compressed **attention_mask**
       eod_pad_length: 128                # Length of **attention_mask** after compression.
       eod: 1                             # Token ID of the eod in the dataset
@@ -342,7 +342,7 @@ Currently, the streaming loading function has been verified in the following pre
 
 ### Dataset Processing
 
-`HFDataLoader` supports datasets native data processing and user-defined processing operations. Data preprocessing is implemented through the `handler` mechanism. This module preprocesses data based on the configuration sequence.
+`HFDataLoader` supports native data processing operations provided by the `datasets` library and user-defined processing operations. Data preprocessing is implemented through the `handler` mechanism. This module preprocesses data based on the configuration sequence.
 
 #### Native Data Processing Function
 

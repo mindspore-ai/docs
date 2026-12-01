@@ -269,7 +269,7 @@ ds_train = generate_mnist_dataset(os.path.join(cfg.data_path, "train"),
                                                 batch_size=cfg.batch_size,
                                                 initial_noise_multiplier=cfg.initial_noise_multiplier,
                                                 per_print_times=234,
-                                                target_delta=cfg.target_delta
+                                                target_delta=cfg.target_delta,
                                                 noise_decay_mode=None)
     ```
 
