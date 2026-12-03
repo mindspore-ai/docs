@@ -11,5 +11,4 @@ API
    ../mindformers.generation
    ../mindformers.models
    ../mindformers.modules
-   ../mindformers.pet
    ../mindformers.tools
