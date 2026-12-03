@@ -10,9 +10,9 @@ Privacy suppression is a mechanism to protect the privacy of user data. Privacy 
 
 ### MindSpore Armour's Implementation of Privacy Suppression
 
-Suppress-Privacy, a Suppress-Privacy module in MindSpore Armour, implements a suppressed privacy optimizer. During the model training process, unimportant parameters are gradually set to 0 in a certain ratio, and eventually only 5-10% of the parameters are retained.
+MindSpore Armour provides a **privacy suppression** module `SuppressPrivacy` that implements a privacy suppression optimizer. During the model training process, unimportant parameters are gradually set to 0 in a certain ratio, and eventually only 5-10% of the parameters are retained.
 
-Here is an example showing that how to train a neural network model in MindSpore using the LeNet model, MNIST dataset, and the SuppressourPrivacy optimizer.
+Here is an example showing that how to train a neural network model in MindSpore using the LeNet model, MNIST dataset, and the SuppressPrivacy optimizer.
 
 > This example is for the Atlas training series and you can download the full sample code at <https://atomgit.com/mindspore/mindarmour/blob/master/examples/privacy/sup_privacy/sup_privacy.py>
 
@@ -121,7 +121,7 @@ def generate_mnist_dataset(data_path, batch_size=32, repeat_size=1,
 
 ### Building the Model
 
-Here is an example of training the LeNet model, you can also build and train your own model.
+Here is an example of training the LeNet model. You can also build and train your own model.
 
 Load the LeNet network, configure the checkpoint, set the optimizer type, and load the data with the loading function `generate_mnist_dataset` defined above.
 
@@ -139,7 +139,7 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
 
 ### Introduction of Privacy Suppression
 
-1. Configure the parameters of the suppress privacy optimizer
+1. Configure the parameters of the privacy suppression optimizer
 
     - Define which layers of the AI model are involved in the suppress operation.
     - Instantiate the suppress privacy factory class.
@@ -155,10 +155,10 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
     # grad_idx (int): Grad layer index, get mask layer's index in grad tuple.
     # is_add_noise (bool): If True, the weight of this layer can add noise.
     #    If False, the weight of this layer can not add noise.
-    # is_lower_clip (bool): If true, the weights of this layer would be clipped to greater than an lower bound value.
+    # is_lower_clip (bool): If true, the weights of this layer would be clipped to greater than a lower bound value.
     #    If False, the weights of this layer won't be clipped.
     # min_num (int): The number of weights left that not be suppressed, which need to be greater than 0.
-    # upper_bound (float): max value of weight in this layer, default value is 1.20 .
+    # upper_bound (float): max value of weight in this layer, default value is 1.20.
     masklayers_lenet5 = []  # determine which layer should be masked
     masklayers_lenet5.append(MaskLayerDes("conv1.weight", 0, True, True, 10))
     masklayers_lenet5.append(MaskLayerDes("conv2.weight", 1, True, True, 50))
@@ -169,13 +169,13 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
     # networks (Cell): The training network.
     # mask_layers (list): Description of the training network layers that need to be suppressed.
     # policy (str): Training policy for suppress privacy training. "local_train" means local training.
-    # end_epoch (int): The last epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100 .
-    # batch_num (int): The num of batch in an epoch, should be equal to num_samples/batch_size .
-    # start_epoch (int): The first epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100 .
+    # end_epoch (int): The last epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100.
+    # batch_num (int): The num of batch in an epoch, should be equal to num_samples/batch_size.
+    # start_epoch (int): The first epoch in suppress operations, 0 < start_epoch <= end_epoch <= 100.
     # mask_times (int): The num of suppress operations.
-    # lr (Union[float, int]): Learning rate, 0 < lr <= 0.5 .
-    # sparse_end (float): The sparsity to reach, 0.0 <= sparse_start < sparse_end < 1.0 .
-    # sparse_start (float): The sparsity to start, 0.0 <= sparse_start < sparse_end < 1.0 .  
+    # lr (Union[float, int]): Learning rate, 0 < lr <= 0.5.
+    # sparse_end (float): The sparsity to reach, 0.0 <= sparse_start < sparse_end < 1.0.
+    # sparse_start (float): The sparsity to start, 0.0 <= sparse_start < sparse_end < 1.0.  
     suppress_ctrl_instance = SuppressPrivacyFactory().create(networks_l5,
                                                             masklayers_lenet5,
                                                             policy="local_train",
@@ -190,9 +190,9 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
     net_opt = nn.SGD(networks_l5.trainable_params(), 0.05)
     ```
 
-2. Packaging the LeNet model as a suppression privacy model
+2. Wrap the LeNet model as a privacy suppression model
 
-    - Instantiate the suppress privacy model class SuppressModel, which is used to train the model.
+    - Instantiate the privacy suppression model class SuppressModel, which is used to train the model.
     - Instantiate SuppressMasker, a privacy suppression monitor, for selecting the appropriate time during training to perform suppress (set to zero) operations on model parameters.
 
    ```python
@@ -245,11 +245,11 @@ ds_train = generate_mnist_dataset('MNIST_unzip/train', cfg.batch_size)
 To evaluate the effect of privacy suppression training on the protection of the dataset, we test it using an image reversal attack.
 This inverse attack can restore the original image based on the output of the original image at one layer of the neural network, mainly because the network "remembers" the features of the training set during the training process.
 
-The principle of this attack method can be found in <https://arxiv.org/pdf/1412.0035.pdf> and the complete code implementation can be found in <https://atomgit.com/mindspore/mindarmour/blob/master/examples/privacy/inversion_attack/mnist_inversion_attack.py>, The following describes detailed test steps:
+The principle of this attack method can be found in <https://arxiv.org/pdf/1412.0035.pdf> and the complete code implementation can be found in <https://atomgit.com/mindspore/mindarmour/blob/master/examples/privacy/inversion_attack/mnist_inversion_attack.py>. The following describes detailed test steps:
 
 1. Preparation
 
-    In order to compare with the suppressed privacy training, we need to get the CheckPoint file of the model using the regular training first. The model training can be referred to
+    In order to compare with the privacy suppression training, we need to get the CheckPoint file of the model using the regular training first. The model training can be referred to
     [mindarmour/examples/common/networks/lenet5](https://atomgit.com/mindspore/mindarmour/blob/master/examples/common/networks/lenet5/mnist_train.py),
     It has the following directory structure:
 
@@ -367,7 +367,7 @@ The principle of this attack method can be found in <https://arxiv.org/pdf/1412.
 
 5. Get test samples
 
-    We take 30 images for testing, saving them by themselves and their output after `LeNet5_part` (i.e. `target_features`).
+    We take 30 images for testing, saving both the original images and their corresponding outputs from `LeNet5_part` (i.e. `target_features`).
 
     ```python
     # get original data

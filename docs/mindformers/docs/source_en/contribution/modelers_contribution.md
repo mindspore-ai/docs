@@ -8,7 +8,7 @@ Modelers Community is a model hosting platform where users can upload custom mod
 
 ### MindSpore Transformers Built-in Models
 
-If the custom model uses a built-in model provided by MindSpore Transformers (i.e., a model whose code is located under mindformers/models) and no modifications have been made to the model's structure code, you only need to upload the weight file and configuration.
+If the custom model uses a built-in model provided by MindSpore Transformers (i.e., a model whose code is located under mindformers/models) and no modifications have been made to the model architecture code, you only need to upload the weight files and configuration.
 
 For example, if a user uses MindSpore Transformers built-in ChatGLM2 model, performs fine-tuning training, and wants to share the fine-tuned model weights, uploading the model configuration and weights file is sufficient.
 
@@ -43,7 +43,7 @@ An uploaded example can be found in the [OpenLlama model](https://modelers.cn/mo
 
 ### Custom Models
 
-If the user has customized model code, you need to upload the model code file at the same time and add a mapping in the json configuration file so that it can be imported through the Auto class.
+If you have custom model code, upload the code files as well and add mappings to the JSON configuration file so that the model can be loaded through Auto classes.
 
 #### Naming Rules
 

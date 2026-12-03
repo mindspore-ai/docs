@@ -1,5 +1,7 @@
 # Training Metric Monitoring and Profiling
 
+[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/monitor.md)
+
 The MindSpore Transformers dynamic graph (PyNative) provides two types of observability capabilities in the training loop:
 
 - **Training metric monitoring** (`monitor`): collects fine-grained metrics such as gradient/norm and loss by micro-step (including the reserved configuration for MoE expert load monitoring). These metrics are currently **output only through training logs (`logger.info`)**.
@@ -56,12 +58,12 @@ monitor:
 
 **Scenario B: Checking for Gradient Explosion or Norm Exceptions at a Layer**
 
-When a loss spike or NaN occurs, or you suspect that the gradient at some layers is abnormal, use `local_norm` to filter and locate the fault layer by parameter name. The incremental norm semantics (see "Output Interpretation" above) allow you to check **which micro-batch and which parameter** are used to contribute to the abnormal increment.
+When a loss spike or NaN occurs, or you suspect that the gradient at some layers is abnormal, use `local_norm` to filter and locate the fault layer by parameter name. The incremental norm semantics (see "Output Interpretation" above) allow you to check **which micro-batch and which parameter** account for the abnormal increment.
 
 ```yaml
 monitor:
   train_state:
-    # Only the incremental gradient norm of these types of parameters is monitored to avoid screen flooding by parameter.
+    # Only the incremental gradient norm of these types of parameters is monitored to avoid flooding the logs with per-parameter output.
     local_norm: ["attention", "layernorm"]
     local_loss: True        # Observe the local loss of each micro-batch to locate abnormal micro-batches.
 ```
@@ -124,7 +126,7 @@ monitor:
 
 ### 1.3 MaxLogits Health Monitoring (callbacks: MaxLogitsMonitor)
 
-During large-scale long-term training, attention logits value overflow and gradient spikes can undermine training stability. `MaxLogitsMonitor` is a health monitoring callback for **the actual values consumed** in the dynamic graph. For the source code, see `mindformers/pynative/callback/max_logits_monitor.py`. Unlike the sub-configurations under the `monitor` section, it is registered through the **`callbacks` section**.
+During large-scale long-term training, attention logits value overflow and gradient spikes can undermine training stability. `MaxLogitsMonitor` is a health monitoring callback that actually takes effect in the dynamic graph. For the source code, see `mindformers/pynative/callback/max_logits_monitor.py`. Unlike the sub-configurations under the `monitor` section, it is registered through the **`callbacks` section**.
 
 MaxLogitsMonitor collects the **maximum attention logit** of each layer of the model at each training step, prints the logit by layer to the log, and outputs the mean and maximum values of all layers. Then, it resets the accumulated value within each layer at the end of each step, facilitating the observation of whether the attention value increases abnormally step by step.
 
@@ -252,7 +254,7 @@ profiler:
   end_step: 7
   profiler_rank: [0, 1]    # Comparison within the same group to observe communication imbalance.
   profiler_level: 1
-  mstx: True               # Lightweight dotting, facilitating alignment of key phases on the timeline.
+  mstx: True               # Lightweight markers, facilitating alignment of key phases on the timeline.
   profile_memory: False
   with_stack: False
   output_path: "./output/profile"

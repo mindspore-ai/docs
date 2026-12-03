@@ -1,5 +1,7 @@
 # 日志
 
+[![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/feature/logging.md)
+
 MindSpore Transformers 动态图（PyNative）训练通过 `scripts/msrun_launcher.sh` 拉起，运行时产生的所有日志均通过 `msrun` 的 worker 进程日志统一收集。理解日志的目录结构与关键字段，是定位训练失败原因、loss 异常、单卡问题的基础。
 
 本页介绍日志的用途与目录结构、`msrun` 的可配置项、训练日志中关键字段的含义，以及排查问题时的查看顺序。任务启动方式见 [启动任务](./start_task.md)。

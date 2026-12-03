@@ -7,7 +7,7 @@
 The MindSpore framework provides the symmetric encryption algorithm to encrypt the parameter files or inference models to protect the model files. When the symmetric encryption algorithm is used, the ciphertext model is directly loaded to complete inference or incremental training.
 Currently, the encryption solution protects checkpoint and MindIR model files on the Linux platform.
 
-The following uses an example to describe how to encrypt, export, decrypt, and load data.
+The following uses an example to describe how to encrypt, export, decrypt, and load model files.
 
 > Download address of the complete sample code: <https://atomgit.com/mindspore/docs/blob/master/docs/sample_code/model_encrypt_protection/encrypt_checkpoint.py>
 
@@ -49,7 +49,7 @@ import mindspore as ms
 param_dict = ms.load_checkpoint('lenet_enc.ckpt', dec_key=b'0123456789ABCDEF', dec_mode='AES-GCM')
 ```
 
-In the preceding code, `dec_key` and `dec_mode` are specified to enable the function of reading the ciphertext file.
+In the preceding code, `dec_key` and `dec_mode` are specified to decrypt and load the ciphertext checkpoint file.
 
 - `dec_key` indicates the key used for symmetric decryption.
 
@@ -128,7 +128,7 @@ def decrypt_func(cipher_file : str, key : bytes):
 graph = ms.load('lenet_enc.mindir', dec_key=b'0123456789ABCDEF', dec_mode=decrypt_func)
 ```
 
-> When using the customized encryption-decryption to export and load the model, the MindSpore framework would not check the correctness of encryption/decryption algorithm. The user should guarantee the correctness of such algorithms.
+> When using the customized encryption-decryption to export and load the model, the MindSpore framework does not check the correctness of encryption/decryption algorithm. The user should guarantee the correctness of such algorithms.
 
 For C++ scripts, MindSpore also provides the `Load` API to load MindIR models. For details about the API definition, see [MindSpore API](https://www.mindspore.cn/lite/api/en/master/api_cpp/mindspore.html).
 
@@ -139,7 +139,7 @@ When loading a ciphertext model, you can specify `dec_key` and `dec_mode` to dec
 
 namespace mindspore{
   Graph graph;
-  const unsigned char[] key = "0123456789ABCDEF";
+  const unsigned char key[] = "0123456789ABCDEF";
   const size_t key_len = 16;
   Key dec_key(key, key_len);
   Serialization::Load("./lenet_enc.mindir", ModelType::kMindIR, &graph, dec_key, "AES-GCM");

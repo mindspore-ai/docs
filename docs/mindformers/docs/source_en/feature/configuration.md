@@ -72,7 +72,7 @@ optimizer:
   eps: 1.e-8
   weight_decay: 0.01
 
-# ===== Learning rate scheduling (type/learning_rate is fixed, and other parameters such as warmup is transparently transmitted based on the scheduler type) =====
+# ===== Learning rate scheduling (type and learning_rate are fixed, and other parameters such as warmup are transparently transmitted based on the scheduler type) =====
 lr_scheduler:
   type: ConstantWarmUpLR
   learning_rate: 1.e-5
@@ -99,7 +99,7 @@ train_dataset:
   drop_remainder: True
   num_parallel_workers: 8
 
-# ===== Model (required): model_type/architectures is fixed, and other structure hyperparameters are transparently transmitted. =====
+# ===== Model (required): model_type and architectures are fixed, and other structure hyperparameters are transparently transmitted. =====
 model:
   model_type: deepseek_v3
   architectures: DeepseekV3ForCausalLM
@@ -111,7 +111,7 @@ model:
   use_flash_attention: True
   compute_dtype: "bfloat16"
 
-# ===== The following sections can be omitted. If omitted, the corresponding function is disabled. =====
+# ===== The following sections can be omitted. If omitted, the corresponding features are disabled. =====
 monitor:
   moe_monitor:
     save_tokens_per_expert_interval: 100
@@ -175,7 +175,7 @@ For details about the fields, see [Weight Saving and Loading](./save_load_checkp
 
 Running scale parameters such as the number of training steps, batch size, gradient clipping, and random seed.
 
-This configuration needs to be adjusted when the throughput or convergence behavior is adjusted.
+Adjust this section to tune throughput or convergence behavior.
 
 | Parameter               | Data Type   | Required/Optional| Default Value     | Value Description                                                                                                                              |
 |---------------------|---------|------|----------|------------------------------------------------------------------------------------------------------------------------------------|
@@ -213,7 +213,7 @@ In single-device or small-scale scenarios, an entire section can be omitted and 
 | `data_parallel_shard`                 | `int`           | Optional  | `-1`                   | Number of FSDP shards. `-1` indicates automatic sharding based on the number of available devices.                                   |
 | `data_parallel_shard_strategy`        | `str`           | Optional  | `"optim_grads_params"` | FSDP sharding policy.                                                   |
 | `reshard_after_forward_policy`        | `str`           | Optional  | `"default"`            | Specifies whether to re-shard after FSDP forward propagation. The options are `"always"`, `"never"`, and `"default"`.      |
-| `cpu_offload`                         | `bool`          | Optional  | `False`                | Specifies whether to enable CPU offload, the FSDP parameter or status.                                 |
+| `cpu_offload`                         | `bool`          | Optional  | `False`                | Specifies whether to offload FSDP parameters or states to the CPU.                                 |
 | `disable_gradient_division`           | `bool`          | Optional  | `True`                 | Specifies whether to disable automatic gradient division of FSDP (using sum instead of mean).                            |
 | `tensor_parallel`                     | `int`           | Optional  | `1`                    | Tensor parallelism (TP).                                                   |
 | `context_parallel`                    | `int`           | Optional  | `1`                    | Context parallelism (CP).                                                  |
@@ -308,7 +308,7 @@ For details about the scheduler type list and their respective dedicated fields,
 
 Data loader and dataset configuration.
 
-The `train_dataset` top-level field takes effect for all loaders. The `dataloader` section is labeled with `allow_extra = True`, and the fields specific to the Megatron loader (`BlendedMegatronDatasetDataLoader`) are written in this section. The data source must be provided for each training.
+The `train_dataset` top-level field takes effect for all loaders. The `dataloader` section is labeled with `allow_extra = True`, and the fields specific to the Megatron loader (`BlendedMegatronDatasetDataLoader`) are written in this section. The data source must be provided for each training run.
 
 | Parameter                               | Data Type              | Required/Optional| Default Value                      | Value Description              |
 |-------------------------------------|--------------------|------|---------------------------|--------------------|
@@ -316,7 +316,7 @@ The `train_dataset` top-level field takes effect for all loaders. The `dataloade
 | `dataloader.type`                   | `str`              | Optional  | —                         | Data loader type.           |
 | `dataloader.shuffle`                | `bool`             | Optional  | `False`                   | Specifies whether to shuffle data.            |
 | `dataloader.column_names`           | `list(string)`     | Optional  | `["input_ids", "labels"]` | Data column name.              |
-| `dataloader.python_multiprocessing` | `bool`             | Optional  | `False`                   | Specifies whether to use Python multi-process.   |
+| `dataloader.python_multiprocessing` | `bool`             | Optional  | `False`                   | Specifies whether to use Python multiprocessing.   |
 | `drop_remainder`                    | `bool`             | Optional  | `True`                    | Specifies whether to discard the tail samples that are not enough to compose a batch.|
 | `num_parallel_workers`              | `int`              | Optional  | `8`                       | Number of parallel data loading workers.   |
 | `prefetch_size`                     | `int`              | Optional  | `1`                       | Number of prefetch batches.             |

@@ -50,7 +50,7 @@ pip install https://ms-release.obs.cn-north-4.myhuaweicloud.com/{version}/MindAr
 
 ## Installation Verification
 
-Successfully installed, if there is no error message such as `No module named 'mindarmour'` when you execute the following command:
+MindSpore Armour is successfully installed if the following command produces no error such as `No module named 'mindarmour'`:
 
 ```bash
 python -c 'import mindarmour'

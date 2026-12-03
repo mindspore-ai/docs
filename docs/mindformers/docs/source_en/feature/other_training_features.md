@@ -2,18 +2,18 @@
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/other_training_features.md)
 
-In addition to hyperparameters for training such as the optimizer and learning rate, and parallelism strategies, dynamic graph (PyNative) training also has several common features: **gradient accumulation, gradient clipping, operator fusion, and hybrid precision**. This page describes the usage and configuration methods of each feature, and provides YAML sections that can be directly used.
+In addition to hyperparameters for training such as the optimizer and learning rate, and parallelism strategies, dynamic graph (PyNative) training also has several common features: **gradient accumulation, gradient clipping, operator fusion, and mixed precision**. This page describes the usage and configuration methods of each feature, and provides YAML sections that can be directly used.
 
 For details about the other two types of configurations, see the corresponding documents: training hyperparameters (optimizer, learning rate, and FP32 master weight) in [Hyperparameters and Optimizers for Training](./training_hyperparameters.md) and parallel strategy in [Distributed Parallel Training](./parallel_training.md). Gradient accumulation is directly related to the parallelism degree and batch size. You are advised to read this document together with the parallelism document. For details about the complete fields, see [Configuration File Description](./configuration.md).
 
-## Feature Check
+## Feature Quick Reference
 
 | Feature   | Configuration Entry                      | Key Field                                                        | Default Behavior                            |
 |-------|----------------------------|--------------------------------------------------------------|----------------------------------|
 | Gradient accumulation | `training` / `parallelism` | `global_batch_size`, `local_batch_size`, and `data_parallel_shard`| The number of accumulated steps is inferred from the three parameters. The number of steps is not directly configured.                |
 | Gradient clipping | `training`                 | `max_norm` (default: `1.0`)                                        | Enabled by default. Clipping is performed based on the global L2 norm.                |
 | Operator fusion | `model`                    | `normalization`, `fused_norm`, `hidden_act`                   | `RMSNorm` + `fused_norm=True` by default.|
-| Hybrid precision | `model`                    | `params_dtype`, `compute_dtype`, etc.                            | FP32 master weight + BF16 computation              |
+| Mixed precision | `model`                    | `params_dtype`, `compute_dtype`, etc.                            | FP32 master weight + BF16 computation              |
 
 ## 1 Gradient Accumulation
 
@@ -23,7 +23,7 @@ Gradient accumulation is a technique that splits a global batch into several mic
 
 Use this method when the graphics memory is insufficient to accommodate the target global batch size at once, but you want to maintain a large equivalent batch size (to improve convergence stability).
 
-### Inference Rules
+### Derivation Rules
 
 In dynamic graphs, **the number of gradient accumulation steps is not configured separately**. Instead, it is inferred from `global_batch_size` and `local_batch_size` in the `training` segment and the data parallel dimension `data_parallel` (see `_compute_data_parallel_size` in [mindformers/pynative/trainer/trainer.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/pynative/trainer/trainer.py)):
 
@@ -36,7 +36,7 @@ num_accumulation_steps = global_batch_size // (data_parallel * local_batch_size)
 **Exact division and default inference**:
 
 - **Round down**: The source code uses exact division `//`. If `global_batch_size` cannot be exactly divided by `data_parallel * local_batch_size`, the extra samples will be discarded. It is recommended that `global_batch_size` be exactly divided by `data_parallel * local_batch_size`.
-- **The default value of `data_parallel_shard` is `-1`**. When `< 0` is used, the framework infers the value based on `dp_replicate = 1`. In this case, `data_parallel_shard` is written back as `data_parallel` (that is, the sharding degree is equal to the data parallelism dimension). You do not need to manually enter the value. This parameter is explicitly set only when HSDP (simultaneous replication and sharding) is required.
+- **The default value of `data_parallel_shard` is `-1`**. When data_parallel_shard is `< 0`, the framework infers the value based on `dp_replicate = 1`. In this case, `data_parallel_shard` is written back as `data_parallel` (that is, the sharding degree is equal to the data parallelism dimension). You do not need to manually enter the value. This parameter is explicitly set only when HSDP (simultaneous replication and sharding) is required.
 
 ### Configuration Examples
 
@@ -121,8 +121,8 @@ The source code is located in [mindformers/pynative/layers/layer_norm.py](https:
 
 | Operator       | Class               | Key Parameter (Default)                          | Behavior                                                                     |
 |-----------|------------------|------------------------------------|-------------------------------------------------------------------------|
-| RMSNorm   | `FusedRMSNorm`   | `eps=1e-5`, `compute_dtype=float32`| Based on fused `rms_norm` in MindSpore. It is casted to `compute_dtype` for computing, and then is casted back to the input dtype.|
-| LayerNorm | `FusedLayerNorm` | <idp:inline displayname="code" id="code1198111175452">eps=1e-5</idp:inline>, <idp:inline displayname="code" id="code79811317134520">compute_dtype=float32</idp:inline>| Based on fused `layer_norm`. It is casted back to the original dtype after `compute_dtype` computing.                |
+| RMSNorm   | `FusedRMSNorm`   | `eps=1e-5`, `compute_dtype=float32`| Based on fused `rms_norm` in MindSpore. It is cast to `compute_dtype` for computing, and then is cast back to the input dtype.|
+| LayerNorm | `FusedLayerNorm` | <idp:inline displayname="code" id="code1198111175452">eps=1e-5</idp:inline>, <idp:inline displayname="code" id="code79811317134520">compute_dtype=float32</idp:inline>| Based on fused `layer_norm`. It is cast back to the original dtype after `compute_dtype` computing.                |
 | GELU      | `GELU`           | `approximate="none"`               | The value of `approximate` can be `none` or `tanh`.                                     |
 | SiLU      | `SiLU`           | `inplace=False`                    | In-place update (`inplace`) is supported.                                                      |
 | SwiGLU    | `FusedSwiGlu`    | —                                  | Fused SwiGLU based on the `swiglu` operator.                                               |
@@ -151,13 +151,13 @@ model:
 
 **eps field**: The default value of the `FusedRMSNorm`/`FusedLayerNorm` construction parameter `eps` is `1e-5`. The actual value (for example, `1.e-6` for DeepSeek-V3) is usually passed through model fields such as `rms_norm_eps` on the model side. The value of the `model` field is used.
 
-## 4 Hybrid Precision
+## 4 Mixed Precision
 
-Hybrid precision training refers to using different numerical precisions for different computation layers during training. Low precision formats such as BF16/FP16 are used for main computations (such as matrix multiplication) to improve throughput, while FP32 is retained for numerically sensitive operators like normalization, softmax, and rotation position encoding (RoPE) to ensure numerical stability.
+Mixed precision training refers to using different numerical precisions for different computation layers during training. Low precision formats such as BF16/FP16 are used for main computations (such as matrix multiplication) to improve throughput, while FP32 is retained for numerically sensitive operators like normalization, softmax, and rotation position encoding (RoPE) to ensure numerical stability.
 
 ### Application Scenarios
 
-Using BF16 for agentic computing on Ascend can significantly improve throughput. FP32 is retained for numerically sensitive operators such as normalization, softmax, and RoPE to balance speed and stability. Hybrid precision is controlled by a group of **dtype** fields in the `model` section.
+Using BF16 for main computation on Ascend can significantly improve throughput. FP32 is retained for numerically sensitive operators such as normalization, softmax, and RoPE to balance speed and stability. Mixed precision is controlled by a group of **dtype** fields in the `model` section.
 
 **The model section is extensible**: setting `allow_extra` to `True` in the `model` section. The fields vary with the model. **The available dtype field names may vary depending on the model**. For example, `router_dense_type` is meaningful only for MoE models. These **dtype** fields do not have built-in default values in the code. The actual values come from the model YAML file. The values in the following table and example are based on the DeepSeek-V3 configuration `pynative_ds3.yaml`. Use the actual fields of the model in practice.
 
@@ -166,7 +166,7 @@ Using BF16 for agentic computing on Ascend can significantly improve throughput.
 | Parameter                     | Data Type| Required/Optional| Default Value         | Description                           |
 |---------------------------|------|------|--------------|---------------------------------|
 | `params_dtype`            | String | Optional  | `"float32"`  | Storage precision of the parameter (master weight).                   |
-| `compute_dtype`           | String | Optional  | `"bfloat16"` | Agentic computing precision of matrix multiplication. Generally, BF16 is used to improve the throughput.      |
+| `compute_dtype`           | String | Optional  | `"bfloat16"` | Main computation precision of matrix multiplication. Generally, BF16 is used to improve the throughput.      |
 | `layernorm_compute_dtype` | String | Optional  | `"float32"`  | Normalization computation precision. FP32 is retained to ensure numerical stability.        |
 | `softmax_compute_dtype`   | String | Optional  | `"float32"`  | Softmax computation precision.                  |
 | `rotary_dtype`            | String | Optional  | `"float32"`  | RoPE computation precision.              |
@@ -185,7 +185,7 @@ model:
   model_type: deepseek_v3
   architectures: DeepseekV3ForCausalLM
   params_dtype: "float32"            # Master weight FP32
-  compute_dtype: "bfloat16"          # Agentic computing BF16
+  compute_dtype: "bfloat16"          # Main computation BF16
   layernorm_compute_dtype: "float32" # Normalized FP32
   softmax_compute_dtype: "float32"   # Softmax FP32
   rotary_dtype: "float32"            # RoPE FP32
@@ -194,12 +194,12 @@ model:
 
 **Scenario B: General Dense Model**
 
-Non-MoE models do not require `router_dense_type`. Retain the stable hybrid precision configuration for other fields.
+Non-MoE models do not require `router_dense_type`. Retain the stable mixed precision configuration for other fields.
 
 ```yaml
 model:
   params_dtype: "float32"            # Master weight FP32
-  compute_dtype: "bfloat16"          # Agentic computing BF16
+  compute_dtype: "bfloat16"          # Main computation BF16
   layernorm_compute_dtype: "float32"
   softmax_compute_dtype: "float32"
   rotary_dtype: "float32"
