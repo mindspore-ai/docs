@@ -2,7 +2,7 @@
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/training_hyperparameters.md)
 
-The hyperparameters for dynamic graph (PyNative) training are concentrated in three **top-level parallel sections** of the configuration file: `optimizer` (optimizers), `lr_scheduler` (learning rate strategies), and `training` (basic training parameters). They are parsed by `OptimizerConfig`, `LrSchedulerConfig`, and `TrainingConfig`, respectively. For details, see [Configuration File Description](./configuration.md).
+The hyperparameters for dynamic graph (PyNative) training are concentrated in three **top-level peer sections** of the configuration file: `optimizer` (optimizers), `lr_scheduler` (learning rate strategies), and `training` (basic training parameters). They are parsed by `OptimizerConfig`, `LrSchedulerConfig`, and `TrainingConfig`, respectively. For details, see [Configuration File Description](./configuration.md).
 
 This page describes the configuration and examples of optimizers, learning rate strategies, and basic training parameters, and provides combinations that can be directly used. For details about the overall training process, see [Overview](../introduction/overview.md) and [Quick Start](../quick_start/quick_start.md).
 
@@ -18,7 +18,7 @@ bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml --mod
 
 | Dimension                | AdamW                       | Muon                                               |
 |--------------------|-----------------------------|----------------------------------------------------|
-| Applicable model              | General without restriction                     | **Only** models with Multi-Latent Attention enabled (such as DeepSeek-V3)|
+| Applicable model              | General, no restriction                     | **Only** models with Multi-Latent Attention enabled (such as DeepSeek-V3)|
 | Whether SWAP is supported         | Supported                         | **Not supported**                                           |
 | Multi-device communication              | No additional communication policy is required.                   | Two-dimensional sharding weights require all-gather or P2P aggregation (`comm_strategy`).      |
 | Default `learning_rate`| `1e-5` (provided by `lr_scheduler`)| `1e-5` (provided by `lr_scheduler`)                       |
@@ -26,14 +26,14 @@ bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml --mod
 
 > AdamW is the default optimizer, compatible with all models and parallel strategies. Muon is applicable only to MLA models (such as DeepSeek-V3) and cannot be enabled together with SWAP. Otherwise, an error will be reported during optimizer construction.
 
-**Learning rate scheduler selection**: All schedulers with warmup first increase the learning rate linearly to the base learning rate. After the warmup, the behaviors vary.
+**Learning rate scheduler selection**: All schedulers with warmup first increase the learning rate linearly to the base learning rate. After the warmup, the behaviors differ.
 
 | Scheduler `type`                     | Behavior After Warmup    | Typical Use Case              | Key Extension Field                                          |
 |---------------------------------|-----------------|--------------------|--------------------------------------------------|
 | `ConstantWarmUpLR`              | Constant           | Debugging, resumable training alignment, and short tasks       | —                                                |
 | `LinearWithWarmUpLR`            | Linear decay to 0        | Simple fine-tuning              | —                                                |
 | `CosineWithWarmUpLR`            | Cosine decay           | **Most commonly used for pretrainings**        | `num_cycles`, `lr_end`, and `decay_steps`             |
-| `CosineWithRestartsAndWarmUpLR` | Cosine with restart         | Long training periodic restart          | `num_cycles` (number of restarts) and `decay_steps`                |
+| `CosineWithRestartsAndWarmUpLR` | Cosine with restarts         | Long training periodic restart          | `num_cycles` (number of restarts) and `decay_steps`                |
 | `PolynomialWithWarmUpLR`        | Polynomial decay          | Decay curve customization          | `power`, `lr_end`, and `decay_steps`                  |
 | `WarmUpStableDecayLR`           | Warmup → stable → decay (WSD)| Large-scale pretrainings, facilitating token expansion during the process| `lr_end` and `decay_start_steps`/`decay_start_ratio`|
 | `CosineAnnealingLR`             | Cosine annealing (without warmup)| Simple periodic annealing            | `t_max` and `eta_min` (Note that the field name of the basic learning rate is `base_lr`.)        |
@@ -63,9 +63,9 @@ optimizer:
 | Parameter                   | Data Type       | Required/Optional| Default Value          | Value Description                              |
 |-------------------------|-------------|------|---------------|------------------------------------|
 | `type`                  | str         | Optional  | `AdamW`       | Optimizer type.                            |
-| `betas`                 | list[float] | Optional  | `[0.9, 0.95]` | Exponential decay rate of the first-order or second-order moment. The length must be 2, and each value must be within `[0, 1)`.|
+| `betas`                 | list[float] | Optional  | `[0.9, 0.95]` | Exponential decay rate of the first- and second-order moments. The length must be 2, and each value must be within `[0, 1)`.|
 | `eps`                   | float       | Optional  | `1.0e-8`      | Denominator value stability term, which must be `> 0`.                  |
-| `weight_decay`          | float       | Optional  | `0.01`        | Weight decay for decoupling (AdamW-style L2 regularization), which must be `≥ 0`. |
+| `weight_decay`          | float       | Optional  | `0.01`        | Decoupled weight decay (AdamW-style L2 regularization), which must be `≥ 0`. |
 | `weight_decay_include`  | list[str]   | Optional  | `None`        | Parameter name matching rule for forcibly applying weight decay.                 |
 | `weight_decay_exclude`  | list[str]   | Optional  | `None`        | Parameter name matching rule for forcibly skipping weight decay.                |
 
@@ -74,7 +74,7 @@ optimizer:
 The recommended settings for each key parameter are as follows:
 
 - **`betas`**: The first item controls the first-order momentum smoothing, and the second item controls the second-order moment smoothing. `[0.9, 0.95]` is commonly used for pretraining large models. For fine-tuning small data, you can set this parameter to `[0.9, 0.999]`.
-- **`eps`**: This parameter is used only as a value backup and generally does not need to be modified. If a division by zero exception occurs during a training in BF16, you can increase the value of this parameter (for example, to `1e-6`).
+- **`eps`**: This parameter is used only as a value backup and generally does not need to be modified. If a division by zero exception occurs during a training in bf16, you can increase the value of this parameter (for example, to `1e-6`).
 - **`weight_decay`**: The value range for typical pretrainings is `0.01~0.1`. It works together with the `weight_decay_include` and `weight_decay_exclude` field to control the scope of effect.
 - **`weight_decay_include` and `weight_decay_exclude`**: Both are parameter name matching rule lists, used to override the default decay scope. Parameters matched by `include` are forcibly included in weight decay, and those matched by `exclude` are forcibly excluded. A common practice is to put LayerNorm, bias, and embedding into `exclude` and apply weight decay only to the weights of linear layers.
 
@@ -89,7 +89,7 @@ The recommended settings for each key parameter are as follows:
 
 ### 1.2 Muon
 
-Muon performs Newton-Schulz iterative orthogonalization on the two-dimensional or three-dimensional weights, and rolls back other weights such as word embedding and output layer to the built-in AdamW. It usually brings better convergence quality to the MLA model, but **has strict prerequisites**.
+Muon performs Newton-Schulz iterative orthogonalization on the two-dimensional or three-dimensional weights, and falls back other weights such as word embedding and output layer to the built-in AdamW. It usually brings better convergence quality to the MLA model, but **has strict prerequisites**.
 
 In `__init__`, Muon calls `_verify_model` and checks the SWAP configuration. If any of the following conditions is not met, `ValueError` is thrown in the **optimizer construction phase** and the training cannot be started.
 
@@ -126,8 +126,8 @@ optimizer:
 | `eps`               | float      | Optional  | `1.0e-7`                    | Numerical stability parameter for Newton-Schulz normalization.                                                                                   |
 | `ns_steps`          | int        | Optional  | `5`                         | Number of Newton-Schulz iterations (valid only for flat `ns_coefficients` format).                                                            |
 | `ns_coefficients`   | tuple/list | Optional  | `(3.4445, -4.7750, 2.0315)` | Newton-Schulz coefficient, which supports flat triplets or segmented scheduling.                                                                             |
-| `adamw_betas`       | tuple      | Optional  | `(0.95, 0.95)`              | `betas` used to roll back to AdamW weights.                                                                                     |
-| `adamw_eps`         | float      | Optional  | `1.0e-8`                    | `eps` for rolling back AdamW.                                                                                            |
+| `adamw_betas`       | tuple      | Optional  | `(0.95, 0.95)`              | `betas` used for falling back to AdamW weights.                                                                                     |
+| `adamw_eps`         | float      | Optional  | `1.0e-8`                    | `eps` for falling back to AdamW weights.                                                                                            |
 | `qk_clip_enabled`   | bool       | Optional  | `True`                      | Specifies whether to apply QK-Clip scaling to the attention logits.                                                                                |
 | `qk_clip_threshold` | float      | Optional  | `100`                       | QK-Clip threshold, which must be `> 0` (verified when `qk_clip_enabled=True`).                                                            |
 | `comm_strategy`     | str        | Optional  | `allgather`                 | Multi-device communication strategy. For details, see [comm_strategy Trade-off](#comm_strategy-trade-off).                                                    |
@@ -159,7 +159,7 @@ optimizer:
 | `allgather` (default)          | Each device performs all-gather on the full weight and independently runs Newton-Schulz. | The implementation is simple. However, **redundant NS computation** occurs when there are multiple devices (the same weights are computed repeatedly on each device).                                             |
 | `allgather_deredundency`  | The two-dimensional sharded weights are aggregated to a specified rank in P2P mode. NS is computed only on that rank and then distributed. | This option is enabled when **multi-device training** is performed and there are a large number of two-dimensional weights in Muon. It eliminates redundant NS computation and reduces HCCS traffic. However, it introduces P2P aggregation/distribution communication and inter-rank load allocation logic.|
 
-> For single-device training without communication, retain the default `allgather`. For large-scale multi-device training (especially when there are many two-dimensional weights in expert/tensor parallelism), evaluate the `allgather_deredundency`.
+> For single-device training without communication, retain the default `allgather`. For large-scale multi-device training (especially when there are many two-dimensional weights in expert/tensor parallelism), evaluate the `allgather_deredundency` option.
 
 ## 2. Learning Rate Strategy (lr_scheduler)
 
@@ -181,7 +181,7 @@ lr_scheduler:
   warmup_lr_init: 0.0
 ```
 
-Special fields are only warmup-related (`warmup_steps`, `warmup_ratio`, and `warmup_lr_init`), and the value is constant after warmup.
+Special fields are only warmup-related (`warmup_steps`, `warmup_ratio`, and `warmup_lr_init`), and the learning rate remains constant after warmup.
 
 ### 2.2 LinearWithWarmUpLR—Linear Decay After Warmup
 
@@ -301,7 +301,7 @@ That is, each data parallel device processes `local_batch_size` samples per step
 
 Before each optimizer update, the global L2 norm (`_calculate_global_grad_norm`) of all parameter gradients is calculated. When the global norm exceeds `max_norm`, all gradients are scaled in place by the ratio of `max_norm/global norm` to reduce the norm to the threshold, suppressing gradient spikes and stabilizing training. For large model pretrainings, `1.0` is often used.
 
-> **max_norm** should be kept positive. Do not use **0** or a negative value to disable clipping. The dynamic graph path does not have the clipping switch. The clipping logic is triggered when `clip_coef = max_norm/(Global norm + eps) < 1`. If `max_norm` is set to `0`, `clip_coef` is always less than 1, and the gradients are scaled to **0**, which means that the gradients are not updated. If it is set to a negative value, the gradients will be reversed. To perform weaker clipping, increase the value of `max_norm` instead of setting it to **0** or a negative value.
+> **max_norm** should be kept positive. Do not use **0** or a negative value to disable clipping. The dynamic graph path has no switch to disable clipping. The clipping logic is triggered when `clip_coef = max_norm/(Global norm + eps) < 1`. If `max_norm` is set to `0`, `clip_coef` is always less than 1, and the gradients are scaled to **0**, which means that the gradients are not updated. If it is set to a negative value, the gradients will be reversed. To perform weaker clipping, increase the value of `max_norm` instead of setting it to **0** or a negative value.
 
 ### 3.3 Reproducibility seed and deterministic
 

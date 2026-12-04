@@ -8,7 +8,7 @@ Resumable training does not require an additional training entry. It reuses the 
 
 > Resumable training depends on the fact that the weight and optimizer state have been flushed to disk before the interruption. Ensure that the previous training meets the following conditions:
 >- `enable_save` is set to `True` (default). Otherwise, no checkpoint will be generated during training.
->- `no_save_optim` is set to `False` (default). If the optimizer state is skipped during saving, the optimizer cannot be restored during resumable training. In this case, the training can only be retrained with weights as initialization.
+>- `no_save_optim` is set to `False` (default). If the optimizer state is skipped during saving, the optimizer cannot be restored when resuming. You can only restart training using the saved weights as initialization.
 
 ## 1 Resumable Training Mechanism
 
@@ -84,7 +84,7 @@ Resumption step = Saving step x (global_batch_size during saving/Current global_
 
 ### 1.5 Master Weight Alignment When Only Weights Are Loaded
 
-When `no_load_optim` is set to `True`, the optimizer state is not loaded, but the FP32 master weight in hybrid precision still retains the initial value before loading. To avoid misalignment between master weights and the newly loaded model parameters, the framework calls `optimizer.reload_main_params_from_model()` to update the FP32 master weight using the model parameters, ensuring that both start from the same initial point.
+When `no_load_optim` is set to `True`, the optimizer state is not loaded, but the FP32 master weight in mixed precision training still retains the initial value before loading. To avoid misalignment between master weights and the newly loaded model parameters, the framework calls `optimizer.reload_main_params_from_model()` to update the FP32 master weight using the model parameters, ensuring that both start from the same initial point.
 
 ## 2 Configuration Items for Resumable Training
 
@@ -107,9 +107,9 @@ When resuming training for the current task, ensure that these configurations ar
 
 | Parameter                    | Data Type| Required/Optional| Default Value    | Description                                                                                                 |
 |--------------------------|------|------|---------|-------------------------------------------------------------------------------------------------------|
-| `enable_save`            | Boolean| Optional  | `True`  | Specifies whether to enable weight saving. After this function is disabled, data is not flushed to disks during the entire training process. Disable this function only during debugging and when interruption recovery is not required.                                                               |
+| `enable_save`            | Boolean| Optional  | `True`  | Specifies whether to enable weight saving. After this function is disabled, data is not flushed to disk during the entire training process. Disable this function only during debugging and when interruption recovery is not required.                                                               |
 | `save_path`              | String | Required  | `""`    | Root directory for saving data. Each time data is saved, the `iteration_XXXXXXXX` subdirectory and a tracker file are generated in the root directory. Generally, set `load_path` to the same directory during resumable training.                     |
-| `save_interleaved_steps` | int  | Optional  | `1000`  | Number of steps between each saving. Data is flushed to disks only when `global_step % save_interleaved_steps == 0` is used. A smaller number of steps indicates a higher resistance to interruption risks, but higher I/O overhead. For large-scale pre-training, this parameter is usually set to hundreds to thousands of steps.|
+| `save_interleaved_steps` | int  | Optional  | `1000`  | Number of steps between each saving. Data is flushed to disk only when `global_step % save_interleaved_steps == 0`. A smaller number of steps indicates a higher resistance to interruption risks, but higher I/O overhead. For large-scale pre-training, this parameter is usually set to hundreds to thousands of steps.|
 | `no_save_optim`          | Boolean| Optional  | `False` | Specifies whether to skip the optimizer state during saving. If the value is `True`, only model weights are saved. The default value is `False`, which is used to ensure that the optimizer can be restored and the training can be resumed completely. Set this parameter to `True` only when you are sure that no further optimization is required (for example, you only want to export the weights).             |
 | `save_max`               | int  | Optional  | `5`     | Maximum number of checkpoints that can be retained for the current training job. If the number exceeds the maximum, the earliest checkpoints are automatically deleted. Set this parameter based on the disk capacity and rollback requirements.                                                   |
 

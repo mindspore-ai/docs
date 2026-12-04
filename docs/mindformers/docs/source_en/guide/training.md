@@ -29,15 +29,15 @@ The following describes the key processes of MindSpore Transformers in LLM pretr
 
 MindSpore Transformers supports different series of pretraining models, such as some typical specifications of DeepSeek and Qwen3 series. Currently, dynamic graphs (PyNative) support two types of model structures: **DeepSeek-V3** (MoE + MLA + MTP) and **Qwen3** (Dense), with the corresponding implementation located in `mindformers/models/*/modeling_*_pynative.py`. Other existing models are implemented as static graphs. For details, see [Model Support Library](../introduction/models.md).
 
-Dynamic graphs use a **layered abstraction + modular** design. `GPTModel` (general pretrained model) serves as the unified model interface, which combines modular interfaces such as `TransformerBlock`, `MoELayer`, `Attention`, `Linear`, `Embedding`, and `Norm` and uses the `ModuleSpec` mechanism to flexibly build models. The model structure and hyperparameters are explicitly configured in the `model` section of the YAML configuration file. (`model_type` and `architectures` are fixed fields, and other structure hyperparameters are transparently passed to the model class.) Currently, dynamic graphs do not support automatic combination of Hugging Face `config.json` through `pretrained_model_dir`. Structure parameters must be explicitly specified in the YAML file. For details about the overall structure of dynamic graphs, see [Overall Structure](../introduction/overview.md)
+Dynamic graphs use a **layered abstraction + modular** design. `GPTModel` (general pretrained model) serves as the unified model interface, which combines modular interfaces such as `TransformerBlock`, `MoELayer`, `Attention`, `Linear`, `Embedding`, and `Norm` and uses the `ModuleSpec` mechanism to flexibly build models. The model structure and hyperparameters are explicitly configured in the `model` section of the YAML configuration file. (`model_type` and `architectures` are fixed fields, and other structure hyperparameters are transparently passed to the model class.) Currently, dynamic graphs do not support automatic combination of Hugging Face `config.json` through `pretrained_model_dir`. Structure parameters must be explicitly specified in the YAML file. For details about the overall structure of dynamic graphs, see [Overall Structure](../introduction/overview.md).
 
 #### Preprocessing the Dataset
 
-In natural language processing (NLP) tasks, data preprocessing is a key prerequisite for model training. It not only solves problems like noises and inconsistent formats (which contain special characters and garbled characters) in the raw data, but also converts the original text into a numerical form that can be understood by the model through structured conversion (such as tokenization and vectorization). Although general data preprocessing may include full-process operations such as collection, cleaning, and tokenization, the input data in this phase is assumed to have basic quality (that is, "clean" data). Therefore, the focus is on the core objective of **token conversion**.
+In natural language processing (NLP) tasks, data preprocessing is a key prerequisite for model training. It not only solves problems like noises and inconsistent formats (which contain special characters and garbled characters) in the raw data, but also converts the original text into a numerical form that can be understood by the model through structured conversion (such as tokenization and vectorization). Although general data preprocessing may include full-process operations such as collection, cleaning, and tokenization, the input data in this phase is assumed to have basic quality (that is, "clean" data). Therefore, the focus is on the core objective of **tokenization conversion**.
 
 In dynamic graph mode, the dataset configuration is located in the `train_dataset` field of the YAML configuration file. Currently, the following two dataset loading modes are supported, covering common open-source and custom scenarios:
 
-- **Megatron dataset**: Datasets in the Megatron-LM format can be loaded, which is applicable to **pretraining** tasks of large-scale language models.
+- **Megatron dataset**: Datasets in the Megatron-LM format can be loaded; this format is applicable to **pretraining** tasks of large-scale language models.
 - **MindRecord dataset**: MindRecord is an efficient data storage and reading module provided by MindSpore. It can convert different public datasets into the MindRecord format for training.
 
 For details about the processing and configuration, see [Datasets](../feature/dataset.md).
@@ -59,8 +59,8 @@ Each pretraining task involves a high number of LLM parameters (usually ranging 
 - **Data configuration** (`train_dataset`): Specify the dataset obtained after preprocessing, and configure the dataset path, data loading mode, and other necessary information.
 - **Hyperparameter training** (`training`, `optimizer`, and `lr_scheduler`): Specify the optimizer type, loss function, learning rate, data batch size, and number of training epochs based on the model training strategy.
 - **Parallelism strategy** (`parallelism`): Configure data parallelism (including FSDP/HSDP), tensor parallelism (TP), pipeline parallelism (PP), context parallelism (CP), and expert parallelism (EP) based on the cluster scale and model parameters to support ultra-large model training or performance optimization.
-- **Status monitoring** (`monitor` and `profiler`): Set the loss printing interval and configure profiling to collect performance data. In precision debugging tasks, configure the printing/visualization of key values to locate precision problems, such as local norm, local loss, and optimizer status.
-- **High availability** (`checkpoint`): Set the number of steps for saving weights, resumable training weights, balancing loading, and other HA features to ensure stable training.
+- **Status monitoring** (`monitor` and `profiler`): Set the loss printing interval and configure profiling to collect performance data. In precision debugging tasks, configure the printing/visualization of key values to locate precision problems, such as local norm, local loss, and optimizer state.
+- **High availability** (`checkpoint`): Set the number of steps for saving weights, resumable training weights, balanced loading, and other HA features to ensure stable training.
 
 MindSpore Transformers classifies configurable parameters by configuration type and pre-training scenario, and describes the application scenarios and expected objectives of each layer. The following table describes the details.
 
@@ -165,14 +165,14 @@ When the pretraining phase may last for several weeks or months, you need to mon
 
 - **Performance**: number of training tokens/samples per second (throughput), NPU usage (computing power usage), and time consumed per step
 - **Precision**: loss function value, gradient norm (explosion/collapse prevention), and MaxLogits value health monitoring
-- **Checkpoint**: saves the intermediate model status periodically (for example, every *N* steps) to prevent data loss caused by training interruption.
+- **Checkpoint**: saves the intermediate model state periodically (for example, every *N* steps) to prevent data loss caused by training interruption.
 
 For different monitoring values, MindSpore Transformers prints detailed logs during dynamic graph training to view the intermediate process status and provides the following monitoring methods:
 
 - **Training metric monitoring**: Configure the grad/param norm, loss monitoring, and MoE monitoring in the `monitor` section. For details, see [Configuration File Description > monitor—Training Monitoring](../feature/configuration.md#monitortraining-monitoring).
 - **Performance analysis**: Enable profiling data collection (such as the operator time consumption, memory, and call stack) in the `profiler` section. For details, see [Configuration File Description > profiler—Performance Analysis](../feature/configuration.md#profilerperformance-analysis).
 
-After the checkpoint is saved during training or the training is complete, the model weights are saved to the specified path in `save_path`. Each time the weights are saved, a subdirectory named by step is generated in `save_path`, containing the Safetensors weight shards, `common.json` file for resumable training, and `metadata.json` file for shard layout metadata. You can use the saved weights for resumable training. For details, see [Weight Saving and Loading](../feature/save_load_checkpoint.md).
+After the checkpoint is saved during training or the training is complete, the model weights are saved to the specified path in `save_path`. Each time the weights are saved, a subdirectory named by step is generated in `save_path`, containing the Safetensors weight shards, `common.json` file for resumable training, and the shard layout metadata `metadata.json`. You can use the saved weights for resumable training. For details, see [Weight Saving and Loading](../feature/save_load_checkpoint.md).
 
 ## Training Practices
 

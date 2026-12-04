@@ -2,7 +2,7 @@
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/parallel_training.md)
 
-When the model size exceeds the capacity of a single device, dynamic graph (PyNative) training uses **multi-dimensional hybrid parallelism** to split the model and data into multiple devices for collaborative training in different dimensions. Multiple splitting methods can be combined as required: data splitting (data parallelism/FSDP), intra-operator weight splitting (tensor parallelism, TP), sequence splitting (context parallelism, CP), model layer splitting (pipeline parallelism, PP), and MoE expert splitting (expert parallelism, EP). All parallel configurations are written in the `parallelism` field of the configuration file.
+When the model size exceeds the capacity of a single device, dynamic graph (PyNative) training uses **multi-dimensional hybrid parallelism** to split the model and data across multiple devices for collaborative training in different dimensions. Multiple splitting methods can be combined as required: data splitting (data parallelism/FSDP), intra-operator weight splitting (tensor parallelism, TP), sequence splitting (context parallelism, CP), model layer splitting (pipeline parallelism, PP), and MoE expert splitting (expert parallelism, EP). All parallel configurations are written in the `parallelism` field of the configuration file.
 
 These parallel capabilities are provided by [HyperParallel](https://atomgit.com/mindspore/hyper-parallel/) and are required dependencies for dynamic graph training. The version of MindSpore must be 2.10 or later. For details about the installation method, see [Installation Guide > Installing HyperParallel](../installation.md#installing-hyperparallel-required-for-dynamic-graph-training).
 
@@ -21,7 +21,7 @@ The following table lists the parallel dimensions supported by dynamic graphs. Y
 | Data parallelism/FSDP| `data_parallel_shard`           | Sample dimension + parameter/gradient/optimizer state sharding.               | **Foundation for almost all training**. Increase the number of shards when the graphics memory is insufficient.     |
 | HSDP (replica + shard)| `data_parallel_shard` (smaller than the data parallelism dimension)| Intra-node sharding and cross-node replication.                       | Multi-node training, requiring intra-node bandwidth for sharding and inter-node replication.      |
 | TP    | `tensor_parallel`               | Intra-operator weight (attention/FFN linear layer).                | LLMs whose single-layer weights cannot be accommodated on a single device.              |
-| CP   | `context_parallel`              | Sequence dimension (including attention computing).                       | **Long sequence** (long context/long document), when the activated graphics memory exceeds the capacity of a single device.|
+| CP   | `context_parallel`              | Sequence dimension (including attention computing).                       | **Long sequence** (long context/long document), when the activation memory exceeds the capacity of a single device.|
 | PP   | `pipeline_parallel`             | Model is divided into multiple stages by layer.                    | The model has a large number of layers and cannot be accommodated on a single device. It is often used in combination with TP/DP.  |
 | EP    | `expert_parallel`               | MoE experts are distributed to different devices.                      | MoE models (such as DeepSeek-V3).        |
 | SP    | Automatically enabled with TP.                    | Sequence dimension of the TP-unsharded part (LayerNorm/Dropout/residual).| Automatically takes effect when TP is enabled. It cannot be configured separately.        |
@@ -59,7 +59,7 @@ The following is a configuration overview that covers the main `parallelism` fie
 parallelism:
   # -- Data parallelism/FSDP/HSDP --
   data_parallel_shard: -1                 # The only DP field that needs to be configured by the user. -1 indicates that all remaining devices are used for sharding (pure FSDP).
-  reshard_after_forward_policy: "default" # Specify whether to reshard devices after forward pass. The options are always, never, and default.
+  reshard_after_forward_policy: "default" # Specifies whether to reshard parameters after the forward pass. The options are always, never, and default.
   cpu_offload: False                      # Offload the sharded parameters/gradients to the CPU.
   disable_gradient_division: True         # Disable automatic gradient division of FSDP (aggregation by sum).
 
@@ -111,7 +111,7 @@ If both are greater than 1, it is **hybrid sharded data parallelism (HSDP)**: in
 | Parameter                          | Data Type | Required/Optional| Default Value        | Description                                                                                                                                          |
 |--------------------------------|-------|------|-------------|------------------------------------------------------------------------------------------------------------------------------------------------|
 | `data_parallel_shard`          | int   | Optional  | `-1`        | Shard degree (dp_shard). `-1` indicates that all remaining devices are used for sharding (pure FSDP, with a replica degree of 1). If a positive integer is entered, the framework infers the replica degree based on this value, forming HSDP.                                                                       |
-| `reshard_after_forward_policy` | String  | Optional  | `"default"` | Specifies whether to reshard devices after the forward pass. The options are `always`, `never`, and `default`. If `never` is used, the communication is performed by using the graphics memory (the aggregation weight is retained after the forward pass, and the all-gather operation is performed once less in the backward pass). If `always` is used, the aggregation weight is resharded. `default` is equivalent to `always` when PP is not used and `never` when PP is used.|
+| `reshard_after_forward_policy` | String  | Optional  | `"default"` | Specifies whether to reshard parameters after the forward pass. The options are `always`, `never`, and `default`. If `never` is used, the communication is performed by using the graphics memory (the aggregation weight is retained after the forward pass, and the all-gather operation is performed once less in the backward pass). If `always` is used, the aggregation weight is resharded. `default` is equivalent to `always` when PP is not used and `never` when PP is used.|
 | `cpu_offload`                  | Boolean | Optional  | `False`     | Specifies whether to offload the sharded parameters/gradients to the CPU memory to further save the graphics memory. The cost is H2D/D2H copy.                                                                                                  |
 | `disable_gradient_division`    | Boolean | Optional  | `True`      | Specifies whether to disable automatic gradient averaging of FSDP: aggregates gradients using **sum** instead of mean (setting **reduce op** to **"sum"** for all HSDP submodules).                                                                       |
 
@@ -200,9 +200,9 @@ parallelism:
 
 ### 3.2 Application Scenarios and Selection
 
-- It is mainly used for **long sequences/long contexts** (large `seq_length` and activated graphics memory exceeding the capacity of a single device). A larger CP group size results in shorter sequences per device and less activated graphics memory, but also more intra-group KV exchange communication.
+- It is mainly used for **long sequences/long contexts** (large `seq_length` and activation memory exceeding the capacity of a single device). A larger CP group size results in shorter sequences per device and less activation memory, but also more intra-group KV exchange communication.
 - `colossal`: preferred for general use, with direct sequence sharding and no limitation on head division.
-- `ulysses`: performs sharding in the head dimension, making it more suitable for models with a large number of heads. When async is enabled, ensure that the number of heads is exactly divided by the Ulysses degree.
+- `ulysses`: performs sharding in the head dimension, making it more suitable for models with a large number of heads. When async is enabled, ensure that the number of heads is divisible by the Ulysses degree.
 - `hybrid`: shards the CP into two layers: sequence block and head sharding. This is suitable for ultra-long sequence scenarios where both long sequence sharding and head dimension parallelism are required.
 
 **CP and FSDP coupling**: When CP is enabled, **FSDP also applies to the CP group**. The shard grid name is `fsdp` and the scale is `dp_shard * cp`, even if `dp_shard == 1` (see the `fsdp_enabled`/`fsdp` attribute in [parallel_dims.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/pynative/distributed/parallel_dims.py)). That is, enabling CP automatically shards parameters within the CP group, and no separate configuration is required.
@@ -219,7 +219,7 @@ Please enable use_attn_mask_compression for non-eod data, or
 create_compressed_eod_mask for eod data.
 ```
 
-**Reason for compression (graphics memory overhead)**: When compression is not performed, the attention mask is a `seq_length × seq_length` dense Boolean matrix. CP is mainly used in **long sequence** scenarios. When `seq_length` is large, the dense mask itself occupies a large amount of graphics memory (contradicting the goal of CP to reduce the activated graphics memory), and each CP rank needs to hold and shard the mask. The compressed mask retains only the compact information (such as the length of each subsequence) required to generate the causal/EOD mask, which is instantaneously reconstructed by the model within the attention operator, **avoiding the materialization of dense matrices**. Therefore, CP requires compression and recommends disabling dense mask construction on the dataset side.
+**Reason for compression (graphics memory overhead)**: When compression is not performed, the attention mask is a `seq_length × seq_length` dense Boolean matrix. CP is mainly used in **long sequence** scenarios. When `seq_length` is large, the dense mask itself occupies a large amount of graphics memory (contradicting the goal of CP to reduce the activation memory), and each CP rank needs to hold and shard the mask. The compressed mask retains only the compact information (such as the length of each subsequence) required to generate the causal/EOD mask, which is instantaneously reconstructed by the model within the attention operator, **avoiding the materialization of dense matrices**. Therefore, CP requires compression and recommends disabling dense mask construction on the dataset side.
 
 There are two configuration methods based on the **dataset type**. In end-of document (EOD) datasets, to improve throughput, multiple short documents are **packed** into the same fixed-length sequence during pre-training, and documents are separated by a **special token EOD**. Additionally, `reset_position_ids`/`reset_attention_mask` is used to ensure that attention **does not cross document boundaries** (causal attention is performed within each document). The mask of this type of dataset is no longer a single lower triangle segment, but a segmented block diagonal structure, which needs to be compactly expressed using `create_compressed_eod_mask` to record the length of each subsequence (`actual_seq_len`). Non-EOD datasets refer to regular data that is not concatenated and where one sequence is equivalent to one document. These datasets can be compressed using a general causal mask.
 
@@ -250,7 +250,7 @@ There are two configuration methods based on the **dataset type**. In end-of doc
 |------------------------------|------|------|--------------|-------------------------------------------------------------------------------------------------------------|
 | `context_parallel`           | int  | Optional  | `1`          | CP scale.                                                                                                   |
 | `context_parallel_method`    | String | Optional  | `"colossal"` | CP implementation method. The value can be `colossal`, `ulysses`, or `hybrid`.                                                                 |
-| `context_parallel_async`     | Boolean| Optional  | `False`      | Specifies whether to enable the asynchronous CP communication hook (Hyper-Parallel). When it is used together with `ulysses`, the number of heads must be exactly divided by Ulysses.                                       |
+| `context_parallel_async`     | Boolean| Optional  | `False`      | Specifies whether to enable the asynchronous CP communication hook (Hyper-Parallel). When it is used together with `ulysses`, the number of heads must be exactly divisible by Ulysses degree.                                       |
 | `ulysses_degree_in_cp`       | int  | Optional  | `None`       | Ulysses dimension. When `ulysses` is used, the value must be equal to `context_parallel`. When `hybrid` is used, the value must meet `1 < Value < context_parallel` and exactly divided by `context_parallel`.|
 | `context_parallel_mask_type` | String | Optional  | `"causal"`   | Mask type used for CP input preparation (by sequence dimension, see 3.2). **Only `causal` is supported.** Other values will directly throw `NotImplementedError`.                              |
 
@@ -282,14 +282,14 @@ parallelism:
   context_parallel: 4
   context_parallel_method: "ulysses"
   ulysses_degree_in_cp: 4          # It must be equal to context_parallel.
-  context_parallel_async: False    # If the values is True, ensure that num_attention_heads % 4 == 0 is met.
+  context_parallel_async: False    # If the value is True, ensure that num_attention_heads % 4 == 0 is met.
   tensor_parallel: 1
   pipeline_parallel: 1
 ```
 
 #### Scenario C: Hybrid CP (Sequence Block × Head Sharding)
 
-`cp=4` is used and the hybrid mode requires that `1 < ulysses_degree_in_cp < cp` be met and the value must be an integer multiple of `cp`. Therefore, the value is **2**. `1 * 2 * 4 * 1 * 1 == 8` is met.
+`cp=4` is used and the hybrid mode requires that `1 < ulysses_degree_in_cp < cp` be met and `cp` must be divisible by the value. Therefore, the value is **2**. `1 * 2 * 4 * 1 * 1 == 8` is met.
 
 ```yaml
 parallelism:
@@ -306,7 +306,7 @@ parallelism:
 
 ### 4.1 Overview
 
-`pipeline_parallel` shards the model **by layer into multiple stages** and works with the microbatch pipeline for execution. The dynamic graph internally uses the interleaved 1F1B scheduler (`ScheduleInterleaved1F1B`) by default. Each stage is sharded into multiple virtual model blocks through interleaving to reduce pipeline bubbles.
+`pipeline_parallel` shards the model **by layer into multiple stages** and executes via microbatch pipelining. The dynamic graph internally uses the interleaved 1F1B scheduler (`ScheduleInterleaved1F1B`) by default. Each stage is sharded into multiple virtual model blocks through interleaving to reduce pipeline bubbles.
 
 ### 4.2 Application Scenarios and Selection
 
@@ -325,7 +325,7 @@ parallelism:
 |----------------------------------------|----------|------|------------------|----------------------------------------------------------------------------------------------------------|
 | `pipeline_parallel`                    | int      | Optional  | `1`              | Number of pipeline stages.                                                                                            |
 | `pipeline_parallel_interleave_num`     | int      | Optional  | `1`              | Number of interleaved model blocks in each stage (number of virtual stages = `pp * interleave_num`). Increasing the value can reduce bubbles.                                           |
-| `pipeline_parallel_layers_per_stage`   | List/String| Optional  | `None`           | Layer allocation of each stage. It is **required** when `pp > 1`. If the number of layers can be exactly divided by `pp * interleave_num`, set this parameter to `auto` (evenly placed). Otherwise, set this parameter to a list to explicitly specify the layer range of each stage (see section 4.4).|
+| `pipeline_parallel_layers_per_stage`   | List/String| Optional  | `None`           | Layer allocation of each stage. It is **required** when `pp > 1`. If the number of layers can be exactly divisible by `pp * interleave_num`, set this parameter to `auto` (evenly placed). Otherwise, set this parameter to a list to explicitly specify the layer range of each stage (see section 4.4).|
 | `pipeline_parallel_overlap_p2p`        | Boolean    | Optional  | `False`          | Specifies whether to enable overlapping of inter-stage P2P communication and computation.                                                                                 |
 | `pipeline_parallel_overlap_b_f`        | Boolean    | Optional  | `False`          | Specifies whether to enable overlapping of backward (b) and forward (f) computation.                                                                                      |
 | `pipeline_parallel_microbatch_size`    | int      | Optional  | `1` (automatic inference)   | The value is automatically inferred by the framework and is overwritten by `num_accumulation_steps` at runtime. You do not need to manually set it. (See the preceding note.)                                                   |
@@ -338,14 +338,14 @@ When `pp > 1` is met, you must use `pipeline_parallel_layers_per_stage` to speci
 
 #### Scenario 1: Setting `auto` when layers can be evenly placed
 
-If `num_hidden_layers` can be exactly divided by the total number of virtual stages (`pp * interleave_num`), you only need to set `auto`. The framework evenly distributes the layers in sequence across the virtual stages (each virtual stage has `num_hidden_layers / (pp * interleave_num)` layers). For example, in an 8-layer model with `pp=2` and `interleave_num=2`, each of the 4 virtual stages holds 2 layers.
+If `num_hidden_layers` can be exactly divisible by the total number of virtual stages (`pp * interleave_num`), you only need to set `auto`. The framework evenly distributes the layers in sequence across the virtual stages (each virtual stage has `num_hidden_layers / (pp * interleave_num)` layers). For example, in an 8-layer model with `pp=2` and `interleave_num=2`, each of the 4 virtual stages holds 2 layers.
 
 ```yaml
 parallelism:
   data_parallel_shard: -1
   tensor_parallel: 4
   pipeline_parallel: 2
-  pipeline_parallel_interleave_num: 2     # Total number of virtual stages is 4 (2 *2 = 4).
+  pipeline_parallel_interleave_num: 2     # Total number of virtual stages is 4 (2 * 2 = 4).
   pipeline_parallel_layers_per_stage: auto
   pipeline_parallel_overlap_p2p: True
 ```
@@ -387,7 +387,7 @@ efsdp = dp_shard * cp * tp // expert_parallel
 | Dense              | `["pp", "dp_replicate", "fsdp", "tp"]`, `fsdp = dp_shard*cp`           | Non-expert parameters (attention/shared FFN, etc.)|
 | Sparse (constructed during `ep > 1`)| `["pp", "dp_replicate", "efsdp", "ep"]`, `efsdp = dp_shard*cp*tp // ep`| MoE expert parameters             |
 
-Therefore, **`expert_parallel` must be exactly divided by `dp_shard * cp * tp`**. Otherwise, `efsdp` is not a positive integer, and an error is reported when the framework constructs the grid. A larger `ep` results in a smaller `efsdp`, fewer experts per device, and less graphics memory usage, but more all-to-all communications. Whether experts are sharded with TP does not need to be configured separately. It is automatically determined by the relative value of `tensor_parallel`/`expert_parallel` in the preceding `efsdp` formula.
+Therefore, **`expert_parallel` must evenly divide `dp_shard * cp * tp`**. Otherwise, `efsdp` is not a positive integer, and an error is reported when the framework constructs the grid. A larger `ep` results in a smaller `efsdp`, fewer experts per device, and less graphics memory usage, but more all-to-all communications. Whether experts are sharded with TP does not need to be configured separately. It is automatically determined by the relative value of `tensor_parallel`/`expert_parallel` in the preceding `efsdp` formula.
 
 ### 5.2 Application Scenarios and Selection
 
@@ -449,12 +449,12 @@ Therefore, **you do not need to configure SP separately**. After TP (`tensor_par
 The total scale of the device mesh must meet the following requirements. Otherwise, the framework reports an error during startup.
 
 - **Total scale**: `dp_replicate * dp_shard * cp * tp * pp == world_size` (`world_size` indicates the total number of `msrun` devices.) `dp_replicate` (replica degree) and `dp_shard` (sharding degree) are automatically inferred by the framework. You only need to configure `data_parallel_shard`.
-- **Data parallel dimension**: `data_parallel = world_size // (tp * pp * cp)`. The value must be greater than or equal to 1 and can be exactly divided by the inferred `dp_shard`.
+- **Data parallel dimension**: `data_parallel = world_size // (tp * pp * cp)`. The value must be greater than or equal to 1 and can be exactly divisible by the inferred `dp_shard`.
 - **Batch size**: `data_parallel * local_batch_size ≤ global_batch_size`. Otherwise, an error is reported. The framework infers the number of gradient accumulation steps based on `num_accumulation_steps = global_batch_size // (data_parallel * local_batch_size)`. Increasing the degree of parallelism reduces the value of `data_parallel`, and the number of accumulated steps increases when the batch size remains unchanged.
 - **TP/SP**: They are valid only when `tensor_parallel > 1` is met. SP is automatically enabled with TP (there is no independent switch, and currently, it cannot be disabled. For details, see section 6).
-- **CP method**: `ulysses` requires `ulysses_degree_in_cp == context_parallel`. `hybrid` requires `1 < ulysses_degree_in_cp < context_parallel` and `ulysses_degree_in_cp` can be exactly divided. `ulysses + async` also requires `num_attention_heads % ulysses_degree == 0`. When CP is enabled, the FSDP shard group size is `dp_shard * cp`.
+- **CP method**: `ulysses` requires `ulysses_degree_in_cp == context_parallel`. `hybrid` requires `1 < ulysses_degree_in_cp < context_parallel` and `ulysses_degree_in_cp` must evenly divide `context_parallel`. `ulysses + async` also requires `num_attention_heads % ulysses_degree == 0`. When CP is enabled, the FSDP shard group size is `dp_shard * cp`.
 - **(Required) CP mask compression**: When `context_parallel > 1` is met, mask compression must be enabled. For non-EOD data, set `use_attn_mask_compression` to `true` in the `model` field. For EOD data, set `create_compressed_eod_mask` to `true` and set `create_attention_mask` to `false` in the `dataloader.config` field of the dataset. Otherwise, the error message "requires a compressed attention mask" is displayed. For details, see section 3.3.
-- **EP**: `expert_parallel` must be exactly divided by `dp_shard * cp * tp` (the expert grid `efsdp = dp_shard * cp * tp // ep` must be a positive integer). EP is not included in the product of `dp_replicate * dp_shard * cp * tp * pp == world_size`. `moe_token_dispatcher_type = alltoall_deredundancy` requires `expert_parallel ≥ npu_nums_per_device`.
+- **EP**: `expert_parallel` must evenly divide `dp_shard * cp * tp` (the expert grid `efsdp = dp_shard * cp * tp // ep` must be a positive integer). EP is not included in the product of `dp_replicate * dp_shard * cp * tp * pp == world_size`. `moe_token_dispatcher_type = alltoall_deredundancy` requires `expert_parallel ≥ npu_nums_per_device`.
 
 ## Startup
 

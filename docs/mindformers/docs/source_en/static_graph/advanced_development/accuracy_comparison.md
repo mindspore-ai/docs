@@ -84,10 +84,10 @@ For each configuration parameter of Megatron-LM, the corresponding configuration
     | `rotary-seq-len-interpolation-factor`      | Rotary sequence length interpolation factor.                                                                      | `rotary_seq_len_interpolation_factor`          | Rotary sequence length interpolation factor.                                                                                                            |
     | `use-rope-scaling`                         | Specifies whether to enable RoPE scaling.                                                                         | `use_rope_scaling`                             | Specifies whether to enable RoPE scaling.                                                                                                               |
     | `rope-scaling-factor`                      | RoPE scaling factor.                                                                                              | `scaling_factor`                               | RoPE scaling factor.                                                                                                                                    |
-    | `no-position-embedding`                    | Specifies whether to disable location encoding.                                                                   | `no-position-embedding`                        | Specifies whether to disable location encoding.                                                                                                         |
+    | `no-position-embedding`                    | Specifies whether to disable position encoding.                                                                   | `no_position_embedding`                        | Specifies whether to disable position encoding.                                                                                                         |
     | `disable-bias-linear`                      | Disables bias in linear layers.                                                                                   | `add_bias_linear`                              | Enables bias in linear layers.                                                                                                                          |
     | `mrope-section`                            | Information of multiple RoPE sections.                                                                            | Not supported.                                 |                                                                                                                                                         |
-    | `make-vocab-size-divisible-by`             | Divides the size of the word table by a specified number.                                                         | Not supported.                                 | By default, the dictionary size is not changed.                                                                                                         |
+    | `make-vocab-size-divisible-by`             | Divides the size of the word table by a specified number.                                                         | Not supported.                                 | By default, the vocabulary size is not changed.                                                                                                         |
     | `init-method-std`                          | Standard deviation of the normal distribution used during model parameter initialization.                         | `init_method_std`                              | Standard deviation of the normal distribution used during model parameter initialization.                                                               |
     | `attention-dropout`                        | Dropout probability applied in the multi-head self-attention mechanism.                                           | `attention_dropout`                            | Dropout probability applied in the multi-head self-attention mechanism.                                                                                 |
     | `hidden-dropout`                           | Dropout probability in the hidden layer.                                                                          | `hidden_dropout`                               | Dropout probability in the hidden layer.                                                                                                                |
@@ -143,7 +143,7 @@ For each configuration parameter of Megatron-LM, the corresponding configuration
     | `weight-decay`            | Weight decay coefficient.                           | `weight-decay`         | Weight decay coefficient.                            |
     | `start-weight-decay`      | Initial weight decay.                          | Not supported.                 |                                    |
     | `end-weight-decay`        | Final weight decay.                          | Not supported.                 |                                    |
-    | `weight-decay-incr-style` | Weight decay adjustment policy, which can be **constant**, **linear**, and **cosine**.| Not supported.                 |                                    |
+    | `weight-decay-incr-style` | Weight decay adjustment policy, which can be **constant**, **linear**, or **cosine**.| Not supported.                 |                                    |
     | `clip-grad`               | Gradient clipping threshold.                           | `clip_grad`            | Gradient clipping threshold, which is configured in **runner_wrapper**. The value is usually **1.0**.|
     | `lr`                      | Learning rate.                              | `learning_rate`        | Learning rate.                               |
     | `lr-decay-style`          | Learning rate decay mode.                          | `type`                 | Learning rate decay mode.                           |
@@ -170,7 +170,7 @@ For each configuration parameter of Megatron-LM, the corresponding configuration
 
     | Megatron-LM                 | Description                                    | MindSpore Transformers | Description                      |
     |-----------------------------|----------------------------------------|------------------------|--------------------------|
-    | `attention-backend`         | Attention implementation backend, which can be **flash**, **fused**, **unfused**, **local**, and **auto**.| Not supported.                 |                          |
+    | `attention-backend`         | Attention implementation backend, which can be **flash**, **fused**, **unfused**, **local**, or **auto**.| Not supported.                 |                          |
     | `use-flash-attn`            | Specifies whether to enable FlashAttention.                   | `use_flash_attention`  | Specifies whether to enable FlashAttention. FlashAttention is enabled by default.|
     | `no-masked-softmax-fusion`  | Disables masked softmax fusion.                  | Not supported.                 |                          |
     | `no-bias-gelu-fusion`       | Disables bias+GELU fusion.                     | Not supported.                 |                          |
@@ -282,7 +282,7 @@ In the precision comparison process, ensure that the two frameworks use the same
 
 Both frameworks support loading the Megatron dataset. The dataset is preprocessed, serialized into a binary format (for example, `.bin` or `.idx` file), and accompanied by a specific indexing mechanism, which facilitates efficient parallel loading and data segmentation in a distributed cluster environment.
 
-- Dataset download: [wikitext-103 dataset](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens)
+- Dataset download: [WikiText-103 dataset](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens)
 
 - Tokenizer model download: [tokenizer.json](https://huggingface.co/deepseek-ai/DeepSeek-V3/resolve/main/tokenizer.json?download=true)
 
@@ -392,6 +392,12 @@ The weight formats, parameter naming modes, and tensor arrangements of MindSpore
 2. MindSpore Transformers to Megatron-LM
 
    To accurately map the weights of MindSpore Transformers to the equivalent weights that can be loaded by Megatron-LM, a weight conversion script is provided. You can obtain the equivalent weights by executing the weight conversion script.
+
+   Notes:
+
+   Since Megatron-LM loads weights using the bf16 type, to ensure consistency, when using MindSpore Transformers, the weights need to be converted to the bf16 type before loading.
+
+   Currently, only weight conversion for GPT-like models composed of SelfAttention and MLP is supported; MLA and MoE are not supported yet. If the weights are distributed weights, please first merge them into complete weights before conversion.
 
 ### 3.4 Viewing Results
 

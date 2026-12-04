@@ -2,7 +2,7 @@
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/save_load_checkpoint.md)
 
-For MindSpore Transformers dynamic graph (PyNative) training, weights are saved and loaded in **Safetensors** format. The framework centrally configures the saving and loading behavior in the `checkpoint` section (`CheckpointConfig`): The saving is triggered by `CheckpointCallback` of [mindformers/pynative/callback/checkpoint_callback.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/pynative/callback/checkpoint_callback.py) step by step during training, and the loading is completed by `Trainer` during the training startup phase. The underlying layers of the two modes call `mindformers.checkpoint.save_checkpoint` and `mindformers.checkpoint.load_checkpoint`, and use the `common.json` file in the weight directory to connect the resumable training.
+For MindSpore Transformers dynamic graph (PyNative) training, weights are saved and loaded in **Safetensors** format. The framework centrally configures the saving and loading behavior in the `checkpoint` section (`CheckpointConfig`): The saving is triggered by `CheckpointCallback` of [mindformers/pynative/callback/checkpoint_callback.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/pynative/callback/checkpoint_callback.py) step by step during training, and the loading is completed by `Trainer` during the training startup phase. At the underlying level, the two respectively call `mindformers.checkpoint.save_checkpoint` and `mindformers.checkpoint.load_checkpoint`, and use the `common.json` file in the weight directory to connect the resumable training.
 
 > **Dynamic graph using only Safetensors**
 >
@@ -43,14 +43,14 @@ Do you need to resume training from the interruption point?
 │
 └── No
     │
-    ├── Perform only for model inference.
+    ├── Model inference only.
     │   └── Save only the weights.
     │
-    └── Perform for fine-tuning a new task.
+    └── Fine-tuning a new task.
         └── Load the model weights, but not the optimizer state.
 ```
 
-Common scenario mapping
+Common scenario mapping:
 
 | Scenario     | Recommendation Mode |
 |---------|-------|
@@ -68,9 +68,9 @@ The following table helps you quickly locate the fields that need to be paid att
 |----------------------|-----------------------------------------------------|---------------------------------------|
 | Disabling saving (Only the loss is displayed and the weight is not saved.)| `enable_save: False`                                | Retains only the loss/monitor. No weight is saved.             |
 | Basic periodic saving              | `save_path`/`save_interleaved_steps`/`save_max` | Saves by step and retains the latest several copies.                          |
-| Asynchronous saving                | `async_save: True`                                  | Overlaps between flushing and computation, reducing saving blocking.                       |
+| Asynchronous saving                | `async_save: True`                                  | Overlaps flushing with computation, reducing saving blocking.                       |
 | Weight-only saving (without saving optimizer weights)      | `no_save_optim: True`                               | Occupies smaller size. However, the optimizer state cannot be saved.                      |
-| Redundancy-free saving               | `remove_redundancy: True`                           | Performs multi-device segmentation and deduplication, reducing occupation.                          |
+| Redundancy-free saving               | `remove_redundancy: True`                           | Performs multi-device sharding and deduplication, reducing disk usage.                          |
 | Multi-device layout cache              | `save_global_layout_cache`                          | Reuses shard metadata to avoid recomputing each time.                       |
 | Full resumable training              | `load_path` + `no_load_optim: False`                | Restores the weight, optimizer, step, and data cursor.                  |
 | Fine-tuning loading only weights             | `load_path` + `no_load_optim: True`                 | Only the weight is loaded, and the optimizer starts from the beginning.                         |
@@ -78,7 +78,7 @@ The following table helps you quickly locate the fields that need to be paid att
 
 > **Field Ownership**
 >
-> The fields for saving are consumed by `CheckpointCallback`, and the fields for loading are consumed by `Trainer._load_checkpoint`. Both types of fields are written under the same `checkpoint` field and do not affect each other.
+> The fields for saving are consumed by `CheckpointCallback`, and the fields for loading are consumed by `Trainer._load_checkpoint`. Both types of fields are written under the same `checkpoint` section and do not affect each other.
 
 ## Saving
 
@@ -110,7 +110,7 @@ The saving logic is all in `CheckpointCallback`. The key behaviors are as follow
 | `enable_save`              | Boolean | Optional  | `True`         | Specifies whether to enable weight saving. If this parameter is set to `False`, the weight is not saved.                                                       |
 | `save_path`                | String  | Optional  | `""`           | Specifies the save directory. This parameter is required when saving is enabled. If this parameter is left empty, `ValueError` is reported.                                                   |
 | `save_max`                 | int   | Optional  | `5`            | Specifies the maximum number of weights to be saved. If the number of weights exceeds the maximum, the earliest weights are deleted by time. Only the weights saved for the current training are deleted each time. (Special scenario: If a checkpoint has been saved for the current step, the directory corresponding to the step is overwritten.)|
-| `save_interleaved_steps`   | int   | Optional  | `1000`         | Specifies the number of steps between each save. The save is triggered when the number of steps is an integer multiple of `global_step`.                                                   |
+| `save_interleaved_steps`   | int   | Optional  | `1000`         | Specifies the save interval in steps. Saving is triggered when `global_step` is an integer multiple of this value.                                                   |
 | `no_save_optim`            | Boolean | Optional  | `False`        | If this parameter is set to `True`, only the model weights are saved, and the optimizer state is not saved.                                                      |
 | `async_save`               | Boolean | Optional  | `False`        | If this parameter is set to `True`, asynchronous saving is enabled, and flushing to disk overlaps with computation.                                                        |
 | `prefix`                   | String  | Optional  | `"checkpoint"` | Specifies the prefix of the saved file name.                                                                         |
@@ -121,7 +121,7 @@ The saving logic is all in `CheckpointCallback`. The key behaviors are as follow
 
 #### Scenario 1: Basic Periodic Saving
 
-Most commonly used configuration: Save a replica of data at a fixed step interval and retain the latest several replicas. This configuration is suitable for most training tasks.
+Most commonly used configuration: Save a copy of the weights at a fixed step interval and retain the latest several copies. This configuration is suitable for most training tasks.
 
 ```yaml
 checkpoint:
@@ -168,7 +168,7 @@ checkpoint:
 
 > **⚠️ Impact on resumable training**
 >
-> If `no_save_optim` is set to `True`, the saved weights do not contain optimizer weights and cannot be used for strict restoration of optimizer momentum and second-order moment during the entire resumable training process. If you want to resume training from this weight, use `no_load_optim: True` on the loading side.
+> If `no_save_optim` is set to `True`, the saved weights do not contain optimizer weights and cannot be used for strict restoration of optimizer momentum and second moment during the entire resumable training process. If you want to resume training from this weight, use `no_load_optim: True` on the loading side.
 
 #### Scenario 4: Redundancy-Free Saving (Reducing Memory Usage)
 

@@ -55,7 +55,7 @@ The parameters of the script are described as follows.
 |        Parameter        | Data Type| Required/Optional|         Default Value         | Description                         |
 |:-------------------:|:----:|:----:|:--------------------:|:------------------------------|
 |   `EXECUTE_ORDER`   | String |  Required |          None          | Python script command parameter to be executed in distributed mode.         |
-|    `WORKER_NUM`     | int  |  Optional |         `8`          | Total number of worker processes that should be started on each node.          |
+|    `WORKER_NUM`     | int  |  Optional |         `8`          | Total number of worker processes participating in the distributed task.          |
 |   `LOCAL_WORKER`    | int  |  Optional |         `8`          | Number of worker processes started on the current node.           |
 |    `MASTER_ADDR`    | String |  Optional |    `"127.0.0.1"`     | IP address or host name of the scheduler.       |
 |    `MASTER_PORT`    | int  |  Optional |        `8118`        | Port number bound to the scheduler.            |
