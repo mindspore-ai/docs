@@ -602,6 +602,36 @@ if (build_ret != mindspore::kSuccess) {
 }
 ```
 
+### Memory Takeover and Aligned Allocation
+
+The [Allocator](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_Allocator.html) registered through the `SetAllocator` API of [DeviceInfoContext](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_DeviceInfoContext.html) takes over the framework's internal dynamic allocations at runtime (operator parameters, kernel temporary memory, packed weights, model buffers, etc.) in addition to sharing a memory pool. If no Allocator is registered, the system default allocator is used.
+
+Note the following conventions:
+
+- `Free` and `FreeAlign` may receive foreign pointers not allocated by the Allocator (for example, memory allocated by the system before registration); the implementation must tolerate them.
+- Aligned memory (for example, 64-byte-aligned packed weights) is allocated only through `MallocAlign` and never falls back to `Malloc`. This API returns `nullptr` by default; the returned address must be aligned to `aligned_size`, and `nullptr` or an unaligned address is treated as an allocation failure. Override it for a complete memory takeover.
+- `FreeAlign` forwards to `Free` by default, which suits implementations such as `posix_memalign` that can be released directly; override it as well if the aligned path encodes ownership differently (for example, an over-allocated block).
+- Internal framework allocations do not go through the reference count protocol, so `Free` must not refuse to release memory based on reference counts.
+- Allocator registration is process-global and unique: a process should register only one memory hook, before `Build`; the first registered Allocator wins, and other Allocators injected by later Contexts do not replace it. When multiple Contexts or components share memory, implement the Allocator as a singleton and reuse the same instance so that buffers never cross ownership boundaries.
+
+In the following example, the aligned memory can be released directly by `Free`, so `FreeAlign` does not need to be overridden:
+
+```cpp
+class MyAllocator : public mindspore::Allocator {
+ public:
+  // Implement Malloc, Free, and the RefCount APIs according to your memory management. Omitted here.
+  void *MallocAlign(size_t size, size_t aligned_size) override {
+    void *ptr = nullptr;
+    if (posix_memalign(&ptr, aligned_size, size) != 0) {
+      return nullptr;
+    }
+    return ptr;
+  }
+};
+```
+
+Inject the custom Allocator into the Context in the same way as for sharing a memory pool.
+
 ### Calling Back a Model During the Running Process
 
 MindSpore Lite can pass two [MSKernelCallBack](https://www.mindspore.cn/lite/api/en/master/generate/typedef_mindspore_MSKernelCallBack-1.html) function pointers to [Predict](https://www.mindspore.cn/lite/api/en/master/generate/classmindspore_Model.html) to call back a model for inference. Compared with common graph execution, callback execution can obtain additional information during the running process to help developers analyze performance and debug bugs. Additional information includes:

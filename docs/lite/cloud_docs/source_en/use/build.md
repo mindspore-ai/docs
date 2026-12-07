@@ -34,7 +34,7 @@ Cloud-side MindSpore Lite contains modules:
     - [NumPy](https://numpy.org/) >= 1.17.0 (If installation with pip fails, please upgrade the pip version first: `python -m pip install -U pip`)
     - [wheel](https://pypi.org/project/wheel/) >= 0.32.0 (If installation with pip fails, please upgrade the pip version first: `python -m pip install -U pip`)
 
-> Gradle recommends using [gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all), and configuring other versions of gradle will use the gradle wrapper mechanism to automatically download `gradle-6.6.1-complete`.
+> Gradle is recommended to use the [gradle-6.6.1-complete](https://gradle.org/next-steps/?version=6.6.1&format=all) version. The Gradle available in the `PATH` environment variable is used directly during compilation, and the specified version is no longer downloaded automatically by the Gradle wrapper.
 
 ## Compilation Options
 

@@ -73,6 +73,7 @@
 | Resize                 | 对输入张量进行上采样或调整大小                               | Resize、Upsample                                             | -                                                            |
 | ReverseSequence        | 对输入张量的可变长度序列进行部分反转                         | ReverseSequence                                              | -                                                            |
 | Round                  | 四舍五入到最接近的整数数值                                   | Round                                                        | -                                                            |
+| ScatterElements        | 沿指定轴根据索引将更新张量中的元素散射到输出张量的对应位置   | ScatterElements                                              | 不支持reduction属性（仅支持reduction=none）。                |
 | ScatterNd              | 根据索引将更新张量中的值散射到输出张量的指定位置             | ScatterND                                                    | -                                                            |
 | ScatterNdUpdate        | 使用给定值以及输入索引更新输入数据的值                       | ScatterNdUpdate                                              | -                                                            |
 | Shape                  | 获得张量shape                                                | Shape                                                        | -                                                            |

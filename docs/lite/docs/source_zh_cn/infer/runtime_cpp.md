@@ -602,6 +602,36 @@ if (build_ret != mindspore::kSuccess) {
 }
 ```
 
+### 内存接管与对齐分配
+
+通过[DeviceInfoContext](https://www.mindspore.cn/lite/api/zh-CN/master/generate/classmindspore_DeviceInfoContext.html)的`SetAllocator`注册[Allocator](https://www.mindspore.cn/lite/api/zh-CN/master/generate/classmindspore_Allocator.html)后，框架运行时的内部动态内存分配（算子参数、Kernel临时内存、打包权重、模型缓冲区等）也会交由该Allocator处理；未注册时使用系统默认分配器。
+
+进行内存接管时需注意：
+
+- `Free`和`FreeAlign`可能收到并非由该Allocator分配的外部指针（例如注册前由系统分配的内存），实现时需容忍这类指针。
+- 对齐内存（例如按64字节对齐的打包权重）只通过`MallocAlign`申请，不会退化到`Malloc`。该接口默认返回`nullptr`；返回地址须按`aligned_size`对齐，返回`nullptr`或地址未对齐均视为分配失败，完整内存接管需重写该接口。
+- `FreeAlign`默认转调`Free`，适用于`posix_memalign`等可直接释放的实现；若对齐路径采用不同的所有权编码（例如超额分配），需同时重写`FreeAlign`。
+- 框架内部的内存分配不经过引用计数协议，`Free`不应以引用计数为由拒绝释放。
+- Allocator注册为进程级且唯一：一个进程只应注册一个内存钩子，且应在`Build`前完成；首个注册的Allocator生效，后续Context注入的其它Allocator不会替换它。存在多个Context或组件共享内存时，建议将Allocator实现为单例并复用同一实例，避免不同实例分配的内存发生所有权错配。
+
+以下示例中，对齐内存可由`Free`直接释放，因此无需重写`FreeAlign`：
+
+```cpp
+class MyAllocator : public mindspore::Allocator {
+ public:
+  // Malloc、Free、RefCount系列接口按实际内存管理实现，此处省略。
+  void *MallocAlign(size_t size, size_t aligned_size) override {
+    void *ptr = nullptr;
+    if (posix_memalign(&ptr, aligned_size, size) != 0) {
+      return nullptr;
+    }
+    return ptr;
+  }
+};
+```
+
+自定义Allocator的注入方式与共享内存池相同。
+
 ### 回调运行
 
 MindSpore Lite可以在调用[Predict](https://www.mindspore.cn/lite/api/zh-CN/master/generate/classmindspore_Model.html#predict)时，传入两个[MSKernelCallBack](https://www.mindspore.cn/lite/api/zh-CN/master/generate/typedef_mindspore_MSKernelCallBack-1.html)类型的函数指针来回调推理模型，相比于一般的模型执行，回调运行可以在运行过程中获取额外的信息，帮助开发者进行性能分析、Bug调试等。额外的信息包括：
