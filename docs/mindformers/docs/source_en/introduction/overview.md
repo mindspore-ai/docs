@@ -65,14 +65,14 @@ The sub-modules of the dynamic graph implementation and their responsibilities a
 
 | Module | Path | Responsibility |
 |------|------|------|
-| Trainer | `pynative/trainer/` | Training controller `Trainer`: Builds model/data/optimizer, executes forward/backward, gradient synchronization, saving, and state tracking. |
+| Trainer | `pynative/trainer/` | Training controller `Trainer`: Builds model/data/optimizer, and performs forward/backward, gradient synchronization, saving, and state tracking. |
 | Configuration | `pynative/config/` | Centralized configuration management via dataclasses, supports loading from YAML and validation. |
 | Distributed | `pynative/distributed/` | Device mesh construction and sharding for multi-dimensional parallelism, as well as various memory optimizations. |
 | Optimizer | `pynative/optimizer/` | `AdamW` and `Muon` optimizer implementations, supporting distributed synchronization and mixed precision. |
 | Loss | `pynative/loss/` | Dynamic graph fused cross-entropy `CrossEntropyLoss`, implemented via custom `_LogSoftmax` + `_NLLLoss` (with manual backward). |
 | Base Model | `pynative/base_models/gpt/` | General `GPTModel`, uniformly supports Dense and MoE, uses `ModuleSpec` mechanism to build models according to configuration; `common/embeddings` provides RoPE, YaRN and other positional encodings. |
 | Transformer Components | `pynative/transformers/` | Attention, MLA, MTP, TransformerLayer/Block, MLP, and MoE sub-modules. |
-| Primitive Layer | `pynative/layers/` | Fused operators such as Linear, LayerNorm/RMSNorm, SwiGlu, Flash Attention, mask generation, etc. |
+| Primitive Layer | `pynative/layers/` | Fused operators such as Linear, LayerNorm/RMSNorm, SwiGlu, Flash Attention, and mask generation. |
 | Callback | `pynative/callback/` | Checkpoint saving, Loss monitoring, training metric monitoring, MaxLogits health check. |
 | Tools | `pynative/tools/` | Metric monitoring aggregation (`MonitorGroup`) and Profiling. |
 
@@ -111,7 +111,7 @@ The dynamic graph already covers both Dense and MoE (including MLA and MTP) mode
 
 ## Training Capabilities
 
-The dynamic graph training stack provides the following capabilities:
+The dynamic graph training stack provides the following capabilities (for an overview, see [Feature Overview](../feature/overview.md)):
 
 - **Multi-dimensional Hybrid Parallelism**: Flexible combination of data parallelism (including FSDP/HSDP parameter sharding), tensor parallelism (TP), pipeline parallelism (PP, supporting 1F1B and interleave), context parallelism (CP, Colossal method), expert parallelism (EP), and sequence parallelism (SP).
 - **Optimizers and Learning Rates**: AdamW, Muon; multiple learning rate strategies with warmup.
@@ -124,4 +124,4 @@ The dynamic graph training stack provides the following capabilities:
 
 - Install and verify MindSpore Transformers: [Installation](../installation.md)
 - Supported models: [Model Support Library](./models.md)
-- Capabilities provided by the static graph (inference/quantisation, etc.): [Static Graph Implementation](../static_graph/introduction/overview.md)
+- Capabilities provided by the static graph (inference/quantization, etc.): [Static Graph Implementation](../static_graph/introduction/overview.md)

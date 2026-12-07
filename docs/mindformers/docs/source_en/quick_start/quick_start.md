@@ -18,7 +18,7 @@ For details about the complete process and detailed configuration of each capabi
 
 - MindSpore and MindSpore Transformers have been installed. For details, see [Installation Guide](../installation.md).
 - The Ascend hardware environment has been set up, and the CANN has been correctly configured.
-- A **Megatron dataset** (`.bin`/`.idx`) has been prepared. The repository script [`preprocess_indexed_dataset.py`](https://atomgit.com/mindspore/mindformers/blob/master/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) can be used to create a dataset (JSON is transmitted to BIN/IDX). For details, see "Dataset."
+- A **Megatron dataset** (`.bin`/`.idx`) has been prepared. The repository script [`preprocess_indexed_dataset.py`](https://atomgit.com/mindspore/mindformers/blob/master/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) can be used to create a dataset (converting JSON to BIN/IDX). For details, see [Datasets](../feature/dataset.md).
 
 > **Configuring the Data Path Connection**
 >
@@ -26,7 +26,7 @@ For details about the complete process and detailed configuration of each capabi
 
 ## Step 1: Preparing the Configuration File
 
-The dynamic graph uses the YAML configuration in dataclass style. The top-level sections correspond to the weight, training, parallelism, optimizer, learning rate, data, and model. This page provides a complete example configuration for two devices [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml), which can be directly downloaded and used. The content of each section is as follows (for details about the complete field description, see "Configuration File Description"):
+The dynamic graph uses the YAML configuration in dataclass style. The top-level sections correspond to the weight, training, parallelism, optimizer, learning rate, data, and model. This page provides a complete example configuration for two devices [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml), which can be directly downloaded and used. The content of each section is as follows (for details about the complete field description, see [Configuration File Description](../feature/configuration.md)):
 
 ```yaml
 checkpoint:
@@ -92,11 +92,11 @@ model:
 
 ```
 
-> Precise meaning of `global_batch_size`: The framework infers the number of gradient accumulation steps based on `num_accumulation_steps = global_batch_size // (data_parallel x local_batch_size)`. When gradient accumulation is not enabled (that is, the product of the three values is exactly equal), `global_batch_size` is equal to `local_batch_size x Data parallelism degree`. Once `global_batch_size` is greater than this product, the excess multiple is the number of gradient accumulation steps. For the exact definition, see "Configuration File Description."
+> Precise meaning of `global_batch_size`: The framework infers the number of gradient accumulation steps based on `num_accumulation_steps = global_batch_size // (data_parallel x local_batch_size)`. When gradient accumulation is not enabled (that is, the product of the three values is exactly equal), `global_batch_size` is equal to `local_batch_size x Data parallelism degree`. Once `global_batch_size` is greater than this product, the excess multiple is the number of gradient accumulation steps. For the exact definition, see [Configuration File Description](../feature/configuration.md).
 
 ### Dataset Segments
 
-When `BlendedMegatronDatasetDataLoader` is running, all of the following are `datasets_type`, `sizes`, and nested `config` blocks (including `seq_length`/`split`/`eod`/`pad`/`data_path`/`create_compressed_eod_mask`) **are required**.
+When `BlendedMegatronDatasetDataLoader` is running, all of the following **are required**: `datasets_type`, `sizes`, and nested `config` blocks (including `seq_length`/`split`/`eod`/`pad`/`data_path`/`create_compressed_eod_mask`).
 
 | Field| Description|
 |---|---|
@@ -107,7 +107,7 @@ When `BlendedMegatronDatasetDataLoader` is running, all of the following are `da
 | `config.eod` / `config.pad` | Token ID of EOD (EOS)/pad, which is obtained from the tokenizer during preprocessing.|
 | `config.data_path` | List. Every two elements (sampling weight and bin prefix) form a group. The weight is a relative value and is automatically normalized (the sum does not need to be 1). The bin prefix contains the `_text_document` suffix.|
 
-> For details about the meaning of each field, multi-data source combination, and scenario-specific configurations such as compressed EOD mask, see "Dataset." This page provides only the minimum configuration.
+> For details about the meaning of each field, multi-data source combination, and scenario-specific configurations such as compressed EOD mask, see [Datasets](../feature/dataset.md). This page provides only the minimum configuration.
 
 ### Model Section
 
@@ -131,7 +131,7 @@ msrun --worker_num=2 --local_worker_num=2 --master_port=8118 \
 
 > To enter dynamic graph training, **`--mode 1` must be explicitly passed in the startup command**. (The entry reads only the command line `--mode` and does not read the YAML file.) The `context` section in the YAML file can be omitted. By default, the dynamic graph mode (`mode: 1`) and Ascend backend are used. If you need to adjust `max_device_memory`, explicitly configure it.
 
-For details about how to start clusters of different scales (single-device and multi-node), see "Starting Tasks."
+For details about how to start clusters of different scales (single-device and multi-node), see [Starting Tasks](../feature/start_task.md).
 
 ## Step 3: Viewing the Result
 
@@ -152,7 +152,7 @@ Key points for judgment:
 In addition:
 
 - **Weight**: If `checkpoint.enable_save` is enabled, the weight is saved to `checkpoint.save_path` in the Safetensors format.
-- **More metrics**: You can use `monitor.train_state` to collect per-parameter norms and local/device-level loss. (Note: Currently, dynamic graph monitoring metrics are output only through training logs, and the TensorBoard configuration does not take effect.) For details, see "Training Metric Monitoring and Profiling."
+- **More metrics**: You can use `monitor.train_state` to collect per-parameter norms and local/device-level loss. (Note: Currently, dynamic graph monitoring metrics are output only through training logs, and the TensorBoard configuration does not take effect). For details, see [Training Metric Monitoring and Profiling](../feature/monitor.md).
 
 ## Related Documents
 

@@ -7,7 +7,7 @@ This page serves as the unified **Model Support Library** for MindSpore Transfor
 - **Dynamic Graph (PyNative Mode)**: Enabled via `--mode 1`. Operations are dispatched and executed eagerly on-the-fly, facilitating debugging and development. Models currently supporting PyNative are marked in the table below, with corresponding implementations located at `mindformers/models/*/modeling_*_pynative.py`.
 - **Static Graph (Graph Mode)**: The entire graph is compiled and executed as a whole. For details, refer to [Static Graph Implementation](../static_graph/introduction/overview.md).
 
-Currently, PyNative is supported for: **DeepSeek-V3** (MoE + MLA + MTP). All other existing models are implemented for static graph execution.
+Currently, PyNative is supported for: **DeepSeek-V3** (MoE + MLA + MTP). All other existing models are implemented as static graphs.
 
 ## Model List
 
