@@ -53,7 +53,7 @@
     ],
     "extra_whl_name" : [
         "mindspore-.*-cp312-cp312-linux_x86_64.whl$",
-        "hyper_parallel-*-cp312-cp312-linux_x86_64.whl"
+        "hyper_parallel-.*-cp312-cp312-linux_x86_64.whl$"
     ]
 },
 {
