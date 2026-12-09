@@ -201,13 +201,50 @@ def release_download(release_url, path, name, whl_dir):
         download_url = release_url + path + name
     return fetch_file(download_url, name, whl_dir)
 
+def find_latest_subdir(session, url, pattern, user, pd):
+    """请求目录页，返回匹配 pattern 且以 / 结尾的子目录中名字最大的一个（字典序=最新），没有则返回 None。"""
+    res = session.get(url, auth=(user, pd), verify=False)
+    links = etree.HTML(res.text, parser=etree.HTMLParser()).xpath("//a[@title]")
+    candidates = [l.get("href", "") for l in links
+                  if l.get("href", "").endswith("/") and re.findall(pattern, l.get("title", ""))]
+    return max(candidates) if candidates else None
+
+def download_hyper_parallel_latest(user, pd, whl_dir, name_pattern, base):
+    """从 base 目录逐级找最新 YYYYMM/ -> YYYYMMMDD/ -> r*_newest/，
+    进 unified/x86_64/ 下载匹配 name_pattern 的 wheel 到 whl_dir。"""
+    s = requests.session()
+    s.auth = (user, pd) if user else None
+    s.verify = False
+
+    path = base
+    for pat in (r"\d{6}", r"\d{8}", r"r\d+\.\d+\.\d+_.*_newest"):
+        sub = find_latest_subdir(s, path, pat, user, pd)
+        if not sub:
+            print(f"[hyper_parallel] 找不到 {pat} 目录: {path}")
+            return
+        path += sub
+
+    wheel_url = path + "unified/x86_64/"
+    res = s.get(wheel_url, auth=(user, pd), verify=False)
+    for link_ in etree.HTML(res.text, parser=etree.HTMLParser()).xpath("//a[@title]"):
+        title = link_.get("title", "")
+        if re.findall(name_pattern, title):
+            if not os.path.exists(os.path.join(whl_dir, title)):
+                fetch_file(wheel_url + link_.get("href", ""), title, whl_dir, user, pd)
+            return
+    print(f"[hyper_parallel] {wheel_url} 下没找到匹配 {name_pattern} 的 whl")
+
+
 def release_download_extra(user, pd, base_url, path, name, whl_dir, release_url=None):
     """
+    - path 包含 hyper-parallel -> download_hyper_parallel_latest
     - path 是 http(s):// -> release_download 直拼
     - path 相对路径 + release_url 非None -> release_download(release_url, path, name)
     - path 相对路径 + release_url 为None -> extra_download(daily 列目录 + 正则）
     """
-    if path.startswith("http://") or path.startswith("https://"):
+    if "mindspore/hyper-parallel/version/" in path:
+        download_hyper_parallel_latest(user, pd, whl_dir, name, path)
+    elif path.startswith("http://") or path.startswith("https://"):
         release_download("", path, name, whl_dir)
     elif release_url is not None:
         release_download(release_url, path, name, whl_dir)

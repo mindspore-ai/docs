@@ -296,18 +296,11 @@ def content_replace(file_path):
     with open(file_path, 'w', encoding='utf-8') as f:
         f.writelines(new_content)
 
-replace_list = ["mindformers/generation/text_generator.py",
-                "mindformers/parallel_core/inference/utils.py",
-                "mindformers/parallel_core/inference/tensor_parallel/layers.py",
-                "mindformers/parallel_core/inference/transformer/moe/router.py",
-                "mindformers/parallel_core/inference/transformer/moe/shared_experts.py",
-                "mindformers/parallel_core/inference/quantization/golden_stick/a8w8.py",
-                "mindformers/parallel_core/inference/transformer/multi_latent_attention.py",
-                "mindformers/parallel_core/inference/tensor_parallel/batch_invariant_layers.py",
-                ]
+replace_list = ["mindformers/generation/text_generator.py"]
 for file in replace_list:
     file_path = os.path.join(base_path, file)
-    content_replace(file_path)
+    if os.path.exists(file_path):
+        content_replace(file_path)
 
 # 发版本时这里启用
 # re_url = r"(((atomgit.com/mindspore/docs)|(github.com/mindspore-ai/(mindspore|docs))|" + \
@@ -349,18 +342,7 @@ for file in replace_list:
 #     f.truncate()
 #     f.write(content)
 
-with open(os.path.join(base_path, 'mindformers/pynative/distributed/style.py'), 'r+', encoding='utf-8') as f:
-    content = f.read()
-    old_content = """input_layouts: Placement | None = None,
-        output_layouts: Placement | None = None,"""
-    new_content = """input_layouts: Union[Placement, None] = None,
-        output_layouts: Union[Placement, None] = None,"""
-    content = content.replace(old_content, new_content)
-    f.seek(0)
-    f.truncate()
-    f.write(content)
-
-with open(os.path.join(base_path, 'mindformers/pynative/distributed/tensor_parallel.py'), 'r+', encoding='utf-8') as f:
+with open(os.path.join(base_path, 'mindformers/distributed/tensor_parallel.py'), 'r+', encoding='utf-8') as f:
     content = f.read()
     old_content = """def __init__(
             self,
