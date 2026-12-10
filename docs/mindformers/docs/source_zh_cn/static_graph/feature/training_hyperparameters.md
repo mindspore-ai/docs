@@ -36,44 +36,6 @@ lr_schedule:
   total_steps: -1 # -1 means it will load the total steps of the dataset
 ```
 
-**主要配置参数介绍**
-
-各学习率需配置的参数不同，MindSpore Transformers 目前支持了以下学习率：
-
-1. [恒定预热学习率](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.ConstantWarmUpLR.html)
-2. [线性预热学习率](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.LinearWithWarmUpLR.html)
-3. [余弦预热学习率](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.CosineWithWarmUpLR.html)
-4. [余弦重启与预热学习率](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.CosineWithRestartsAndWarmUpLR.html)
-5. [带有预热阶段的多项式衰减学习率](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.PolynomialWithWarmUpLR.html)
-6. [SGDR 的余弦退火部分](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.CosineAnnealingLR.html)
-7. [使用余弦退火调度设置每个参数组的学习率](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.CosineAnnealingWarmRestarts.html)
-8. [学习率分层模块](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.LearningRateWiseLayer.html)
-
-以余弦预热学习率（CosineWithWarmUpLR）为例，需要关注的主要参数如下表所列：
-
-| 参数             | 描述             | 取值说明                                                       |
-|----------------|----------------|------------------------------------------------------------|
-| type           | 使用学习率的类型。      | (str, 必选) - 如 `ConstantWarmUpLR` 、 `CosineWithWarmUpLR` 等。 |
-| learning_rate  | 学习率的初始值。       | (float, 必选) - 默认值： `None` 。                                |
-| warmup_steps   | 预热阶段的步数。       | (int, 可选) - 默认值： `None` 。                                  |
-| warmup_lr_init | 预热阶段的初始学习率。    | (float, 可选) - 默认值： `0.0` 。                                 |
-| warmup_ratio   | 预热阶段占总训练步数的比例。 | (float, 可选) - 默认值： `None` 。                                |
-| total_steps    | 总的预热步数。        | (int, 可选) - 默认值： `None` 。                                  |
-| lr_end         | 学习率的最终值。       | (float, 可选) - 默认值： `0.0` 。                                 |
-
-在 yaml 中，可做如下配置，表示使用初始值为 1e-5 的余弦预热学习率，总预热 20 步，预热阶段占总训练步数的 1%：
-
-```yaml
-# lr schedule
-lr_schedule:
-  type: CosineWithWarmUpLR
-  learning_rate: 1e-5
-  warmup_lr_init: 0.0
-  warmup_ratio: 0.01
-  warmup_steps: 0
-  total_steps: 20 # -1 means it will load the total steps of the dataset
-```
-
 更多关于学习率 API 的介绍（如 `type` 的配置名称、学习率算法的介绍），可参见 [MindSpore Transformers API 文档：学习率部分](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/mindformers.core.html#%E5%AD%A6%E4%B9%A0%E7%8E%87) 的相关链接。
 
 ### 分组学习率
@@ -145,10 +107,6 @@ optimizer:
   eps: 1.e-8
   weight_decay: 0.01
 ```
-
-#### 主要配置参数介绍
-
-有关 AdamW 优化器配置的主要参数，可参见 [MindSpore Transformers API 文档：AdamW优化器部分](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/core/mindformers.core.AdamW.html#mindformers.core.AdamW) 的相关链接。
 
 ### Muon 优化器
 

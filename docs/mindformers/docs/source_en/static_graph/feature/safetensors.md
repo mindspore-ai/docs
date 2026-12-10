@@ -170,8 +170,6 @@ The main parameters concerning the preservation of the weight configuration are 
 | remove_redundancy     | Whether redundancy is removed when saving model weights.                                 | (bool, optional) - Default: `False` .                           |
 | save_network_params   | Whether to additionally save only network parameters.                                     | (bool, optional) - Whether to additionally save only network parameters. Default: `False` .   |
 
-If you want to know more about CheckpointMonitor, you can refer to [CheckpointMonitor API documentation](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.CheckpointMonitor.html).
-
 ## Weight Loading
 
 ### Overview

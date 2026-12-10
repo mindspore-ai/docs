@@ -245,56 +245,6 @@ MindSpore每次运行分布式任务后都会在`output/strategy`文件夹下生
 
 如果当前没有分布式策略文件，可以通过这种方式快速生成：在原有分布式训练/推理任务的基础上，在yaml配置文件中设置`only_save_strategy:True`来生成策略文件。设置之后任务会在生成分布式策略文件后立即停止，而不会实际执行训练或推理。
 
-**单进程转换**
-
-使用[mindformers/tools/ckpt_transform/transform_checkpoint.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/tools/ckpt_transform/transform_checkpoint.py)对载入权重进行单进程转换。
-
-**运行命令**：
-
-```bash
-python transform_checkpoint.py \
-  --src_checkpoint /worker/checkpoint/qwen2_5-7b-2layer/rank_0/qwen2_5-7b.ckpt \
-  --dst_checkpoint_dir /worker/transform_ckpt/qwen2_5-7b_1to8/ \
-  --dst_strategy /worker/mindformers/output/strategy/ \
-  --prefix "checkpoint_"
-```
-
-**多进程转换**
-
-使用[mindformers/tools/ckpt_transform/transform_checkpoint.sh](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/tools/ckpt_transform/transform_checkpoint.sh)对载入权重进行多进程转换。
-
-**运行命令**：
-
-```bash
-bash transform_checkpoint.sh \
-  /worker/checkpoint/qwen2_5-7b-2layer/rank_0/qwen2_5-7b.ckpt \
-  None \
-  /worker/transform_ckpt/qwen2_5-7b_1to8/ \
-  /worker/mindformers/output/strategy/ \
-  8 2 "checkpoint_"
-```
-
-> 参数顺序为src_checkpoint、src_strategy、dst_checkpoint_dir、dst_strategy、world_size、transform_process_num、prefix。
-
-**参数说明**
-
-- 单进程转换使用参数
-
-  | 参数名称           | 说明                                                         |
-  | ------------------ | ------------------------------------------------------------ |
-  | src_checkpoint     | 源权重的绝对路径或文件夹路径。<br> - 如果是**完整权重**，则填写**绝对路径**；<br> - 如果是**分布式权重**，则填写**文件夹路径**，分布式权重须按照`model_dir/rank_x/xxx.ckpt`格式存放，文件夹路径填写为`model_dir`。<br>**如果rank_x文件夹下存在多个ckpt，将会使用文件名默认排序最后的ckpt文件用于转换。** |
-  | src_strategy       | 源权重对应的分布式策略文件路径。<br> - 如果是完整权重，则**不填写**；<br> - 如果是分布式权重，且使用了流水线并行，则填写**合并的策略文件路径**或**分布式策略文件夹路径**；<br> - 如果是分布式权重，且未使用流水线并行，则填写任一**ckpt_strategy_rank_x.ckpt**路径； |
-  | dst_checkpoint_dir | 保存目标权重的文件夹路径。                                   |
-  | dst_strategy       | 目标权重对应的分布式策略文件路径。<br> - 如果是完整权重，则**不填写**；<br> - 如果是分布式权重，且使用了流水线并行，则填写**合并的策略文件路径**或**分布式策略文件夹路径**；<br> - 如果是分布式权重，且未使用流水线并行，则填写任一**ckpt_strategy_rank_x.ckpt**路径； |
-  | prefix             | 目标权重保存的前缀名，权重保存为”{prefix}rank_x.ckpt”，默认”checkpoint_”。 |
-
-- 多进程转换额外使用参数
-
-  | 参数名称              | 说明                                                         |
-  | --------------------- | ------------------------------------------------------------ |
-  | world_size            | 目标权重的切片总数，一般等于dp \* mp \* pp。                 |
-  | transform_process_num | 离线权重转换使用的进程数，默认为1。<br/> - 如果process_num = 1，使用**单进程转换**；<br/>- 如果process_num > 1，使用**多进程转换**，比如转换的目标权重为8卡分布式权重，process_num=2时，会启动两个进程分别负责rank_0/1/2/3和rank_4/5/6/7切片权重的转换； |
-
 ### 特殊场景
 
 #### 物理机多机多卡训练
