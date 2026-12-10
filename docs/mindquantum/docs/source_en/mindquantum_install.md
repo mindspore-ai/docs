@@ -6,15 +6,15 @@
 
 Before you begin, please confirm that your software and hardware environment meets the following requirements:
 
-- **Python Version**: Please ensure your Python environment is version **3.9, 3.10, or 3.11**. You can check your version with the `python --version` command.
+- **Python Version**: Please ensure your Python environment is version **3.10, 3.11, or 3.12**. You can check your version with the `python --version` command.
 
 ### Version Compatibility
 
 Before installing MindQuantum, you must first install the corresponding version of MindSpore based on the compatibility table below. A version mismatch may cause installation or runtime issues.
 
-| MindQuantum Version | Required MindSpore Version                   |
-| :------------------ | :------------------------------------------- |
-| 0.12.0              | MindSpore >= 2.2.0 (2.8.0 is recommended) |
+| MindQuantum Version | Required MindSpore Version                    |
+| :------------------ | :-------------------------------------------- |
+| 0.13.0              | MindSpore >= 2.2.0 (2.11.0 is recommended)    |
 
 - Please refer to the [MindSpore Installation Guide](https://www.mindspore.cn/install/en) to install the recommended version of MindSpore.
 
@@ -36,7 +36,7 @@ pip install mindquantum
 
 You can also download a specific version's `whl` package from the MindSpore community and install it manually.
 
-Please select the appropriate `mindquantum-0.12.0` version from the table below based on your system environment.
+Please select the appropriate `mindquantum-0.13.0` version from the table below based on your system environment.
 
 <table class="colwidths-auto">
   <thead>
@@ -52,85 +52,85 @@ Please select the appropriate `mindquantum-0.12.0` version from the table below 
     <tr>
       <td rowspan="6" style="text-align: center">Linux</td>
       <td rowspan="3" style="text-align: center">x86_64 (CPU/GPU)</td>
-      <td style="text-align: center">3.9</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp39-cp39-linux_x86_64.whl">mindquantum-0.12.0-cp39-cp39-linux_x86_64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp39-cp39-linux_x86_64.whl.sha256">sha256</a></td>
-    </tr>
-    <tr>
       <td style="text-align: center">3.10</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp310-cp310-linux_x86_64.whl">mindquantum-0.12.0-cp310-cp310-linux_x86_64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp310-cp310-linux_x86_64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp310-cp310-linux_x86_64.whl">mindquantum-0.13.0-cp310-cp310-linux_x86_64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp310-cp310-linux_x86_64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td style="text-align: center">3.11</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp311-cp311-linux_x86_64.whl">mindquantum-0.12.0-cp311-cp311-linux_x86_64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp311-cp311-linux_x86_64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp311-cp311-linux_x86_64.whl">mindquantum-0.13.0-cp311-cp311-linux_x86_64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp311-cp311-linux_x86_64.whl.sha256">sha256</a></td>
+    </tr>
+    <tr>
+      <td style="text-align: center">3.12</td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp312-cp312-linux_x86_64.whl">mindquantum-0.13.0-cp312-cp312-linux_x86_64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp312-cp312-linux_x86_64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td rowspan="3" style="text-align: center">aarch64 (CPU)</td>
-      <td style="text-align: center">3.9</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp39-cp39-linux_aarch64.whl">mindquantum-0.12.0-cp39-cp39-linux_aarch64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp39-cp39-linux_aarch64.whl.sha256">sha256</a></td>
-    </tr>
-    <tr>
       <td style="text-align: center">3.10</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp310-cp310-linux_aarch64.whl">mindquantum-0.12.0-cp310-cp310-linux_aarch64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp310-cp310-linux_aarch64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp310-cp310-linux_aarch64.whl">mindquantum-0.13.0-cp310-cp310-linux_aarch64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp310-cp310-linux_aarch64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td style="text-align: center">3.11</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp311-cp311-linux_aarch64.whl">mindquantum-0.12.0-cp311-cp311-linux_aarch64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp311-cp311-linux_aarch64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp311-cp311-linux_aarch64.whl">mindquantum-0.13.0-cp311-cp311-linux_aarch64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp311-cp311-linux_aarch64.whl.sha256">sha256</a></td>
+    </tr>
+    <tr>
+      <td style="text-align: center">3.12</td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp312-cp312-linux_aarch64.whl">mindquantum-0.13.0-cp312-cp312-linux_aarch64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp312-cp312-linux_aarch64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td rowspan="3" style="text-align: center">Windows</td>
       <td rowspan="3" style="text-align: center">x86_64 (CPU)</td>
-      <td style="text-align: center">3.9</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp39-cp39-win_amd64.whl">mindquantum-0.12.0-cp39-cp39-win_amd64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp39-cp39-win_amd64.whl.sha256">sha256</a></td>
-    </tr>
-    <tr>
       <td style="text-align: center">3.10</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp310-cp310-win_amd64.whl">mindquantum-0.12.0-cp310-cp310-win_amd64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp310-cp310-win_amd64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp310-cp310-win_amd64.whl">mindquantum-0.13.0-cp310-cp310-win_amd64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp310-cp310-win_amd64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td style="text-align: center">3.11</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp311-cp311-win_amd64.whl">mindquantum-0.12.0-cp311-cp311-win_amd64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp311-cp311-win_amd64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp311-cp311-win_amd64.whl">mindquantum-0.13.0-cp311-cp311-win_amd64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp311-cp311-win_amd64.whl.sha256">sha256</a></td>
+    </tr>
+    <tr>
+      <td style="text-align: center">3.12</td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp312-cp312-win_amd64.whl">mindquantum-0.13.0-cp312-cp312-win_amd64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp312-cp312-win_amd64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td rowspan="6" style="text-align: center">macOS</td>
       <td rowspan="3" style="text-align: center">x86_64 (CPU)</td>
-      <td style="text-align: center">3.9</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp39-cp39-macosx_10_15_x86_64.whl">mindquantum-0.12.0-cp39-cp39-macosx_10_15_x86_64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp39-cp39-macosx_10_15_x86_64.whl.sha256">sha256</a></td>
-    </tr>
-    <tr>
       <td style="text-align: center">3.10</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp310-cp310-macosx_10_15_x86_64.whl">mindquantum-0.12.0-cp310-cp310-macosx_10_15_x86_64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp310-cp310-macosx_10_15_x86_64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp310-cp310-macosx_10_15_x86_64.whl">mindquantum-0.13.0-cp310-cp310-macosx_10_15_x86_64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp310-cp310-macosx_10_15_x86_64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td style="text-align: center">3.11</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp311-cp311-macosx_10_15_x86_64.whl">mindquantum-0.12.0-cp311-cp311-macosx_10_15_x86_64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/x86_64/mindquantum-0.12.0-cp311-cp311-macosx_10_15_x86_64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp311-cp311-macosx_10_15_x86_64.whl">mindquantum-0.13.0-cp311-cp311-macosx_10_15_x86_64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp311-cp311-macosx_10_15_x86_64.whl.sha256">sha256</a></td>
+    </tr>
+    <tr>
+      <td style="text-align: center">3.12</td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp312-cp312-macosx_10_15_x86_64.whl">mindquantum-0.13.0-cp312-cp312-macosx_10_15_x86_64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/x86_64/mindquantum-0.13.0-cp312-cp312-macosx_10_15_x86_64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td rowspan="3" style="text-align: center">arm64 (CPU)</td>
-      <td style="text-align: center">3.9</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp39-cp39-macosx_11_0_arm64.whl">mindquantum-0.12.0-cp39-cp39-macosx_11_0_arm64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp39-cp39-macosx_11_0_arm64.whl.sha256">sha256</a></td>
-    </tr>
-    <tr>
       <td style="text-align: center">3.10</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp310-cp310-macosx_11_0_arm64.whl">mindquantum-0.12.0-cp310-cp310-macosx_11_0_arm64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp310-cp310-macosx_11_0_arm64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp310-cp310-macosx_11_0_arm64.whl">mindquantum-0.13.0-cp310-cp310-macosx_11_0_arm64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp310-cp310-macosx_11_0_arm64.whl.sha256">sha256</a></td>
     </tr>
     <tr>
       <td style="text-align: center">3.11</td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp311-cp311-macosx_11_0_arm64.whl">mindquantum-0.12.0-cp311-cp311-macosx_11_0_arm64.whl</a></td>
-      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/aarch64/mindquantum-0.12.0-cp311-cp311-macosx_11_0_arm64.whl.sha256">sha256</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp311-cp311-macosx_11_0_arm64.whl">mindquantum-0.13.0-cp311-cp311-macosx_11_0_arm64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp311-cp311-macosx_11_0_arm64.whl.sha256">sha256</a></td>
+    </tr>
+    <tr>
+      <td style="text-align: center">3.12</td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp312-cp312-macosx_11_0_arm64.whl">mindquantum-0.13.0-cp312-cp312-macosx_11_0_arm64.whl</a></td>
+      <td style="text-align: center"><a href="https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/aarch64/mindquantum-0.13.0-cp312-cp312-macosx_11_0_arm64.whl.sha256">sha256</a></td>
     </tr>
   </tbody>
 </table>
@@ -142,8 +142,8 @@ Please select the appropriate `mindquantum-0.12.0` version from the table below 
 You can install directly via URL using pip, or download the whl package and its sha256 checksum file to install locally.
 
 ```bash
-# Method 1: Install directly from URL (e.g., for Linux x86_64, Python 3.9)
-pip install https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.8.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.12.0-cp39-cp39-linux_x86_64.whl
+# Method 1: Install directly from URL (e.g., for Linux x86_64, Python 3.10)
+pip install https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/mindquantum-0.13.0-cp310-cp310-linux_x86_64.whl
 ```
 
 **Installation and Verification from Local Download**
