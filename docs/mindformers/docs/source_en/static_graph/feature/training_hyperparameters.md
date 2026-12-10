@@ -41,44 +41,6 @@ lr_schedule:
   total_steps: -1 # -1 means it will load the total steps of the dataset
 ```
 
-**Key Parameters Introduction**
-
-Different learning rates require different configuration parameters. MindSpore Transformers currently supports the following learning rates:
-
-1. [Constant Warm Up Learning Rate](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.ConstantWarmUpLR.html)
-2. [Linear with Warm Up Learning Rate](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.LinearWithWarmUpLR.html)
-3. [Cosine with Warm Up Learning Rate](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.CosineWithWarmUpLR.html)
-4. [Cosine with Restarts and Warm Up Learning Rate](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.CosineWithRestartsAndWarmUpLR.html)
-5. [Polynomial with Warm Up Learning Rate](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.PolynomialWithWarmUpLR.html)
-6. [The cosine annealing part of SGDR](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.CosineAnnealingLR.html)
-7. [Set the learning rate of each parameter group using a cosine annealing schedule](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.CosineAnnealingWarmRestarts.html)
-8. [Learning Rate Wise Layer](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.LearningRateWiseLayer.html)
-
-Taking the cosine warm-up learning rate (CosineWithWarmUpLR) as an example, the main parameters that need to be paid attention to are listed in the following table:
-
-| Parameter      | Description                                    | Value Description                                                        |
-|----------------|------------------------------------------------|--------------------------------------------------------------------------|
-| type           | Type of learning rate to use.                  | (str, required) - Such as `ConstantWarmUpLR`, `CosineWithWarmUpLR`, etc. |
-| learning_rate  | Initial value of learning rate.                | (float, required) - Default value: `None`.                               |
-| warmup_steps   | Number of steps in the warmup phase.           | (int, optional) - Default value: `None`.                                 |
-| warmup_lr_init | Initial learning rate in the warmup phase.     | (float, optional) - Default value: `0.0`.                                |
-| warmup_ratio   | Ratio of warmup phase to total training steps. | (float, optional) - Default value: `None`.                               |
-| total_steps    | Total number of warmup steps.                  | (int, optional) - Default value: `None`.                                 |
-| lr_end         | Final value of the learning rate.              | (float, optional) - Default value: `0.0`.                                |
-
-In yaml file, the following configuration can be made, indicating that the cosine warmup learning rate with an initial value of 1e-5 is used, the total warmup steps are 20, and the warmup phase accounts for 1% of the total training steps:
-
-```yaml
-# lr schedule
-lr_schedule:
-  type: CosineWithWarmUpLR
-  learning_rate: 1e-5
-  warmup_lr_init: 0.0
-  warmup_ratio: 0.01
-  warmup_steps: 0
-  total_steps: 20 # -1 means it will load the total steps of the dataset
-```
-
 For more details about the learning rate API (such as `type` configuration names and introductions to learning rate algorithms), please refer to the related links in the [MindSpore Transformers API Documentation: Learning Rate](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/mindformers.core.html#learning-rate).
 
 ### Grouped Learning Rate
@@ -150,10 +112,6 @@ optimizer:
   eps: 1.e-8
   weight_decay: 0.01
 ```
-
-#### Key Parameters Introduction
-
-For the main parameters of optimizer configuration, see the relevant link in [MindSpore Transformers API Documentation: Optimizer](https://www.mindspore.cn/mindformers/docs/en/master/static_graph/core/mindformers.core.AdamW.html#mindformers.core.AdamW).
 
 ### Muon Optimizer
 

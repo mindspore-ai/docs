@@ -22,20 +22,16 @@ MindSpore Transformers中大模型的基本组成包含配置、模型、分词�
 
 MindSpore Transformers提供了[PretrainedConfig](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.PretrainedConfig.html)类，负责提供一些配置的通用方法。所有模型的配置类都应该继承于PretrainedConfig类，开发者只需关心定义所有帮助构建大模型的配置参数：Transformer类大模型通常拥有`seq_length`、`hidden_size`、`num_layers`、`num_heads`等配置参数，文本类的大模型通常还有`vocab_size`等。
 
-可以参考MindSpore Transformers中Llama模型的配置类[LlamaConfig](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.LlamaConfig.html)。
-
 > 如果您的模型与库内的模型非常相似，可以复用与该模型相同的配置。
 
 ### 编写模型
 
 MindSpore Transformers的大模型基于MindSpore框架进行开发，其中开发者只需要关心模型网络本身的实现。
 
-MindSpore Transformers提供了[PreTrainedModel](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.PreTrainedModel.html)类，负责存储模型配置并处理加载、保存模型的方法。所有模型的类都应该继承于PreTrainedModel类，并且模型的输入应该是统一的，即模型的`construct`方法的入参应该一致，具体入参和含义可以参考MindSpore Transformers中的Llama模型类[LlamaForCausalLM](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.LlamaForCausalLM.html)。同时，模型类必须实现基类的一些抽象方法，包括：
+MindSpore Transformers提供了[PreTrainedModel](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.PreTrainedModel.html)类，负责存储模型配置并处理加载、保存模型的方法。同时，模型类必须实现基类的一些抽象方法，包括：
 
 - `prepare_inputs_for_generation`：为模型推理构建输入的方法。
 - `prepare_inputs_for_predict_layout`：为分布式加载模型权重构建虚拟输入的方法。
-
-关于它们的具体含义，可以参考[LlamaForCausalLM](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.LlamaForCausalLM.html)中的描述。
 
 > 如果您的模型结构与库内的模型非常相似，可以复用该模型的实现。
 
@@ -47,8 +43,6 @@ MindSpore Transformers提供了[PreTrainedTokenizer](https://www.mindspore.cn/mi
 
 - 在进行批量处理时速度显著提高；
 - 额外包含一些在文本字符串和词元空间映射的方法（例如，获取包含给定字符的词元的索引或与给定词元相对应的字符跨度）
-
-所有分词器的类应该继承于PreTrainedTokenizer类或PreTrainedTokenizerFast类，具体实现可以参考[LlamaTokenizer](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.LlamaTokenizer.html)和[LlamaTokenizerFast](https://www.mindspore.cn/mindformers/docs/zh-CN/master/static_graph/models/mindformers.models.LlamaTokenizerFast.html)。
 
 > 如果您的分词器与库内的分词器非常相似，可以复用该分词器的实现。
 
