@@ -2,7 +2,7 @@
 
 [![View Source](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/installation.md)
 
-This guide is intended for the **PyNative (Dynamic Graph)** scenario and covers the environment dependencies, installation methods, and verification for MindSpore Transformers. Dynamic graph tasks are launched via `msrun ... run_mindformer.py --config xxx.yaml --mode 1` (`--mode 1` enables PyNative mode). Currently supported models include DeepSeek-V3 and others (see the [Model Library](introduction/models.md) for a complete list).
+This guide is intended for the **PyNative (Dynamic Graph)** scenario and covers the environment dependencies, installation methods, and verification for MindSpore Transformers. Dynamic graph tasks are launched via `run_mindformer.py --config xxx.yaml` (the entry point starts the PyNative Trainer directly, with no `--mode` needed). Currently supported models include DeepSeek-V3 and others (see the [Model Library](introduction/models.md) for a complete list).
 
 Installation consists of four main steps: **① Prepare Ascend hardware and install drivers/firmware → ② Install CANN and MindSpore according to the version compatibility table → ③ Install MindSpore Transformers → ④ Install HyperParallel (required for dynamic graph training)**. For step 3, you may choose any one of three methods: source, pip, or Docker.
 
@@ -29,12 +29,12 @@ The host machine must have NPU drivers and firmware pre-installed. Refer to [Asc
 
 ### Version Compatibility
 
-Dynamic graph (r2.0.0 / WIP) requires the following components. Due to the dependency on HyperParallel, **MindSpore must be >= 2.10** (latest version recommended). CANN and drivers/firmware must correspond to the selected MindSpore version.
+Dynamic graph (master in-development version) requires the following components. Due to the dependency on HyperParallel, **MindSpore must be >= 2.10** (latest version recommended). CANN and drivers/firmware must correspond to the selected MindSpore version.
 
 | Component | Version Requirement | Acquisition Method |
 |---|---|---|
-| MindSpore Transformers | WIP (master branch) | [Source Installation](#source-installation) |
-| HyperParallel | WIP (matching MindSpore) | [Source Installation](#installing-hyperparallel-required-for-dynamic-graph-training) |
+| MindSpore Transformers | In-development version (master branch) | [Source Installation](#source-installation) |
+| HyperParallel | In-development version matching MindSpore | [Source Installation](#installing-hyperparallel-required-for-dynamic-graph-training) |
 | MindSpore | **>= 2.10** (latest recommended) | [MindSpore Installation](https://www.mindspore.cn/install/) |
 
 ## Installing MindSpore Transformers
@@ -45,24 +45,17 @@ After completing CANN and MindSpore installation, proceed to install MindSpore T
 
 | Method | Use Case | Version Obtained |
 |---|---|---|
-| **Source Installation** | Need the latest master-branch features, want to modify source code, or debug | Current master branch code |
+| **Source Installation** | Want the latest in-development (master) features, or need to modify source code or debug | Current master branch code |
 | **pip Installation** | Prefer to use a stable released version with an already-set-up environment | Published version on PyPI |
 | **Docker Installation** | Prefer not to modify the host's Python/CANN/MindSpore environment and want a ready-to-use solution | Pre-installed released version in the image |
 
-> The WIP (master) version currently **only supports source installation**; pip installation corresponds to published versions. Please select the version number according to the [Version Compatibility](#version-compatibility) table.
+> The in-development version (master) currently **supports source installation only**; pip installation corresponds to released versions. Select the version number according to the [Version Compatibility](#version-compatibility) table.
 
 ### Source Installation
 
 ```bash
-# WIP version (master branch, latest features)
+# In-development version (master branch, latest features)
 git clone -b master https://atomgit.com/mindspore/mindformers.git
-cd mindformers
-bash build.sh
-```
-
-```bash
-# r2.0.0 version (r2.0.0 branch, corresponding to 2.0.0 release)
-git clone -b r2.0.0 https://atomgit.com/mindspore/mindformers.git
 cd mindformers
 bash build.sh
 ```
@@ -97,14 +90,12 @@ pip install mindformers
 ```
 
 > Specifying a version number ensures compatibility with your installed CANN/MindSpore; omitting the version number will install the latest released version, in which case you must verify compatibility with your local MindSpore installation.
->
-> `2.0.0` has not yet been released to PyPI, so installation via pip is currently unavailable. For now, please use the [“Install from Source”](#Install from Source) method described above to obtain the code from the master branch.
 
 ## Installing HyperParallel (Required for Dynamic Graph Training)
 
 The dynamic graph (PyNative) training stack depends on [HyperParallel](https://atomgit.com/mindspore/hyper-parallel/), a distributed parallel acceleration library optimized for Ascend supernodes. It provides core capabilities for dynamic graphs, including `DTensor` / `DeviceMesh`, FSDP/HSDP, pipeline parallelism (PP, 1F1B/VPP) scheduling, and the MindSpore dynamic graph backward compatibility layer.
 
-Trainers, optimizers, and parallel splitting and fusion operators under `mindformers/pynative/` all directly `import hyper_parallel`; therefore, **without HyperParallel installed, no dynamic graph tasks will run** (including single-card training).
+Trainers, optimizers, and parallel splitting and fusion operators in modules such as `mindformers/distributed/` and `mindformers/base_models/` all directly `import hyper_parallel`; therefore, **without HyperParallel installed, no dynamic graph tasks will run** (including single-card training).
 
 > **Version Requirements**
 >
@@ -172,7 +163,7 @@ docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/mindformers:2.0.0-<chip a
 
 ### Method 2: Build the Image Yourself
 
-If you need a custom combination of CANN, MindSpore, and MindSpore Transformers versions, use the official Dockerfile in the repository (`docker/Dockerfile`) to build the image. This Dockerfile is based on the official CANN base image `quay.io/ascend/cann` and installs dependencies, MindSpore, and MindSpore Transformers in sequence.
+If you need a custom combination of CANN, MindSpore, and MindSpore Transformers versions, use the official Dockerfile in the repository (`docker/Dockerfile`) to build the image. This Dockerfile is based on the official CANN base image `quay.io/ascend/cann` and installs dependencies, MindSpore, HyperParallel, and MindSpore Transformers in sequence.
 
 ```bash
 docker build \
@@ -181,6 +172,7 @@ docker build \
   --build-arg OS_SYSTEM=ubuntu22.04 \
   --build-arg PY_VERSION=py3.12 \
   --build-arg MINDSPORE_VERSION=2.10.0 \
+  --build-arg HYPER_PARALLEL_VERSION=1.0.0 \
   --build-arg MINDFORMERS_VERSION=2.0.0 \
   --build-arg PIP_INDEX_URL=https://mirrors.huaweicloud.com/repository/pypi/simple \
   -t mindformers:2.0.0-<chip architecture>-ubuntu22.04-py3.12 \
@@ -196,6 +188,7 @@ Meaning of each `build-arg` (consistent with the `docker/Dockerfile` repository)
 | `OS_SYSTEM` | Yes | Base image operating system and version | `ubuntu22.04` / `openeuler24.03` |
 | `PY_VERSION` | Yes | Python version pre-installed in the base image | `py3.12` |
 | `MINDSPORE_VERSION` | Yes | MindSpore version (select from the corresponding table) | `2.10.0` |
+| `HYPER_PARALLEL_VERSION` | Yes | HyperParallel version (must match MindSpore; `docker/Dockerfile` sets no default, so omitting it causes the build to fail) | `1.0.0` |
 | `MINDFORMERS_VERSION` | Yes | MindSpore Transformers version | `2.0.0` |
 | `PIP_INDEX_URL` | No | pip installation source URL; Huawei Cloud source by default | `https://mirrors.huaweicloud.com/repository/pypi/simple` |
 
@@ -279,11 +272,10 @@ Common Troubleshooting Steps:
 
 ### Running a One-Step Dynamic Graph Self-Check
 
-After `run_check` passes, it is recommended to use a minimal dynamic graph task to confirm that the end-to-end workflow can be launched. Start the dynamic graph task with `--mode 1` (PyNative) and launch it on a single machine with multiple GPUs using `msrun`, for example:
+After `run_check` passes, it is recommended to use a minimal dynamic graph task to confirm that the end-to-end workflow can be launched. The `run_mindformer.py` entry point starts the PyNative Trainer directly and accepts only `--config` and `--register_path`; for multi-device training on a single host, use the bundled `scripts/msrun_launcher.sh`, for example:
 
 ```bash
-msrun --worker_num=8 --local_worker_num=8 --master_port=8118 \
-  run_mindformer.py --config <your-configuration>.yaml --mode 1
+bash scripts/msrun_launcher.sh "run_mindformer.py --config <your-configuration>.yaml" 8
 ```
 
 For complete task launch steps and a minimal working example, see [Quick Start](quick_start/quick_start.md).

@@ -137,9 +137,8 @@ if __name__ == '__main__':
     writer.add_schema(schema)
 
     transforms_count = 0
-    word_tokenizer = build_tokenizer(use_legacy=False,
-                               pretrained_model_dir=args.tokenizer_dir,
-                               trust_remote_code=args.trust_remote_code)
+    word_tokenizer = build_tokenizer(pretrained_model_dir=args.tokenizer_dir,
+                                     trust_remote_code=args.trust_remote_code)
 
 
     for x in tokenize_qa(word_tokenizer, args.input_glob, args.seq_length + 1):

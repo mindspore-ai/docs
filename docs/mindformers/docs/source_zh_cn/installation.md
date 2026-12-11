@@ -2,7 +2,7 @@
 
 [![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/installation.md)
 
-本指南面向 **动态图（PyNative）** 场景，介绍 MindSpore Transformers 的环境依赖、安装方式与安装校验。动态图任务通过 `msrun ... run_mindformer.py --config xxx.yaml --mode 1` 启动（`--mode 1` 即 PyNative 模式），当前已支持 DeepSeek-V3等模型（完整模型清单见 [模型库](introduction/models.md)）。
+本指南面向 **动态图（PyNative）** 场景，介绍 MindSpore Transformers 的环境依赖、安装方式与安装校验。动态图任务通过 `run_mindformer.py --config xxx.yaml` 启动（入口直接拉起 PyNative Trainer，无需指定 `--mode`），当前已支持 DeepSeek-V3等模型（完整模型清单见 [模型库](introduction/models.md)）。
 
 安装总体分四步：**① 准备昇腾硬件并装好驱动/固件 → ② 按版本配套表安装 CANN 与 MindSpore → ③ 安装 MindSpore Transformers 本体 → ④ 安装 HyperParallel（动态图训练必需）**。其中第三步可在源码、pip、Docker 三种方式中任选其一。
 
@@ -29,12 +29,12 @@
 
 ### 版本配套关系
 
-动态图（r2.0.0 / 在研版本）需安装以下组件。由于依赖 HyperParallel，**MindSpore 必须 >= 2.10**（建议使用最新版本），CANN 与固件/驱动需与所选 MindSpore 版本对应。
+动态图（master 分支在研版本）需安装以下组件。由于依赖 HyperParallel，**MindSpore 必须 >= 2.10**（建议使用最新版本），CANN 与固件/驱动需与所选 MindSpore 版本对应。
 
 | 组件 | 版本要求 | 获取方式 |
 |---|---|---|
 | MindSpore Transformers | 在研版本（master 分支） | [源码安装](#源码安装) |
-| HyperParallel | 在研版本（与 MindSpore 配套） | [源码安装](#安装-hyperparallel动态图训练必需) |
+| HyperParallel | 与 MindSpore 配套的在研版本 | [源码安装](#安装-hyperparallel动态图训练必需) |
 | MindSpore | **>= 2.10**（建议最新版本） | [MindSpore 安装](https://www.mindspore.cn/install/) |
 
 ## 安装 MindSpore Transformers
@@ -56,13 +56,6 @@
 ```bash
 # 在研版本（master 分支，最新特性）
 git clone -b master https://atomgit.com/mindspore/mindformers.git
-cd mindformers
-bash build.sh
-```
-
-```bash
-# r2.0.0 版本（r2.0.0 分支，对应 2.0.0 发布版本）
-git clone -b r2.0.0 https://atomgit.com/mindspore/mindformers.git
 cd mindformers
 bash build.sh
 ```
@@ -97,14 +90,12 @@ pip install mindformers
 ```
 
 > 指定版本号能确保与已装的 CANN/MindSpore 配套；不带版本号时会安装最新发布版，需自行确认是否与本机 MindSpore 匹配。
->
-> `2.0.0` 当前暂未发布到 PyPI，pip 安装尚不可用。现阶段请使用上述[「源码安装」](#源码安装)方式获取 master 分支代码。
 
 ## 安装 HyperParallel（动态图训练必需）
 
 动态图（PyNative）训练栈依赖 [HyperParallel](https://atomgit.com/mindspore/hyper-parallel/) —— 昇腾超节点亲和的分布式并行加速库。它为动态图提供 `DTensor` / `DeviceMesh`、FSDP/HSDP、流水线并行（PP，1F1B/VPP）调度，以及 MindSpore 动态图反向兼容层等核心能力。
 
-`mindformers/pynative/` 下的训练器、优化器、并行切分与融合算子均直接 `import hyper_parallel`，因此**未安装 HyperParallel 将无法运行任何动态图任务**（包括单卡训练）
+`mindformers/distributed/`、`mindformers/base_models/` 等模块中的训练器、优化器、并行切分与融合算子均直接 `import hyper_parallel`，因此**未安装 HyperParallel 将无法运行任何动态图任务**（包括单卡训练）
 
 > **版本要求**
 >
@@ -172,7 +163,7 @@ docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/mindformers:2.0.0-<芯片
 
 ### 方式二：自行构建镜像
 
-需要自定义 CANN/MindSpore/MindSpore Transformers 版本组合时，使用仓库内官方 Dockerfile（`docker/Dockerfile`）构建。该 Dockerfile 基于 CANN 官方基础镜像 `quay.io/ascend/cann`，依次安装依赖、MindSpore 与 MindSpore Transformers。
+需要自定义 CANN/MindSpore/MindSpore Transformers 版本组合时，使用仓库内官方 Dockerfile（`docker/Dockerfile`）构建。该 Dockerfile 基于 CANN 官方基础镜像 `quay.io/ascend/cann`，依次安装依赖、MindSpore、HyperParallel 与 MindSpore Transformers。
 
 ```bash
 docker build \
@@ -181,6 +172,7 @@ docker build \
   --build-arg OS_SYSTEM=ubuntu22.04 \
   --build-arg PY_VERSION=py3.12 \
   --build-arg MINDSPORE_VERSION=2.10.0 \
+  --build-arg HYPER_PARALLEL_VERSION=1.0.0 \
   --build-arg MINDFORMERS_VERSION=2.0.0 \
   --build-arg PIP_INDEX_URL=https://mirrors.huaweicloud.com/repository/pypi/simple \
   -t mindformers:2.0.0-<芯片架构>-ubuntu22.04-py3.12 \
@@ -196,6 +188,7 @@ docker build \
 | `OS_SYSTEM` | 是 | 基础镜像操作系统及版本 | `ubuntu22.04` / `openeuler24.03` |
 | `PY_VERSION` | 是 | 基础镜像内置 Python 版本 | `py3.12` |
 | `MINDSPORE_VERSION` | 是 | MindSpore 版本号（按配套表选取） | `2.10.0` |
+| `HYPER_PARALLEL_VERSION` | 是 | HyperParallel 版本号（须与 MindSpore 配套；`docker/Dockerfile` 未设默认值，不指定会导致构建失败） | `1.0.0` |
 | `MINDFORMERS_VERSION` | 是 | MindSpore Transformers 版本号 | `2.0.0` |
 | `PIP_INDEX_URL` | 否 | pip 安装源地址，默认华为云源 | `https://mirrors.huaweicloud.com/repository/pypi/simple` |
 
@@ -279,11 +272,10 @@ python -c "import mindformers as mf;mf.run_check()"
 
 ### 运行一步动态图自检
 
-`run_check` 通过后，建议再用一个最小动态图任务确认端到端可拉起。动态图任务以 `--mode 1`（PyNative）启动，单机多卡通过 `msrun` 拉起，例如：
+`run_check` 通过后，建议再用一个最小动态图任务确认端到端可拉起。`run_mindformer.py` 入口会直接拉起 PyNative Trainer，仅接受 `--config` 与 `--register_path` 两个参数；单机多卡可借助仓库自带的 `scripts/msrun_launcher.sh` 拉起，例如：
 
 ```bash
-msrun --worker_num=8 --local_worker_num=8 --master_port=8118 \
-  run_mindformer.py --config <你的配置>.yaml --mode 1
+bash scripts/msrun_launcher.sh "run_mindformer.py --config <你的配置>.yaml" 8
 ```
 
 完整的任务拉起步骤与最小可运行示例，见 [快速开始](quick_start/quick_start.md)。

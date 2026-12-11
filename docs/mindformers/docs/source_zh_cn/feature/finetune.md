@@ -4,7 +4,7 @@
 
 MindSpore Transformers 动态图（PyNative）支持**全参微调**与 **LoRA 高效微调**。全参微调更新模型的全部参数；LoRA 微调冻结基座参数，仅训练注入到普通 `Linear` 和 MoE 路由专家 `GroupedMLP` 中的低秩适配器。
 
-两种微调都通过 `run_mindformer.py --mode 1` 启动，与预训练共用 `PynativeTrainer`。开始前请准备：
+两种微调都通过 `run_mindformer.py --config <yaml>` 启动，与预训练共用 `Trainer`。开始前请准备：
 
 - 与模型结构匹配的完整 Safetensors 基座权重；
 - 模型的完整动态图 YAML，不能只使用本文展示的增量片段；
@@ -178,11 +178,11 @@ python mindformers/tools/transform_safetensors_lora.py \
 
 ```bash
 # 单卡
-python run_mindformer.py --config /path/to/finetune.yaml --mode 1
+python run_mindformer.py --config /path/to/finetune.yaml
 
 # 单机 8 卡
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config /path/to/finetune.yaml --mode 1" 8
+  "run_mindformer.py --config /path/to/finetune.yaml" 8
 ```
 
 多卡时，`dp_replicate * dp_shard * cp * tp * pp` 必须等于进程数；`global_batch_size`、`local_batch_size` 与并行维度也必须满足[分布式并行训练](./parallel_training.md)中的约束。启动日志出现 `Running MindFormers in PYNATIVE_MODE.` 表示已进入动态图训练。

@@ -126,7 +126,7 @@ monitor:
 
 ### 1.3 MaxLogits Health Monitoring (callbacks: MaxLogitsMonitor)
 
-During large-scale long-term training, attention logits value overflow and gradient spikes can undermine training stability. `MaxLogitsMonitor` is a health monitoring callback that actually takes effect in the dynamic graph. For the source code, see `mindformers/pynative/callback/max_logits_monitor.py`. Unlike the sub-configurations under the `monitor` section, it is registered through the **`callbacks` section**.
+During large-scale long-term training, attention logits value overflow and gradient spikes can undermine training stability. `MaxLogitsMonitor` is a health monitoring callback that actually takes effect in the dynamic graph. For the source code, see `mindformers/callback/max_logits_monitor.py`. Unlike the sub-configurations under the `monitor` section, it is registered through the **`callbacks` section**.
 
 MaxLogitsMonitor collects the **maximum attention logit** of each layer of the model at each training step, prints the logit by layer to the log, and outputs the mean and maximum values of all layers. Then, it resets the accumulated value within each layer at the end of each step, facilitating the observation of whether the attention value increases abnormally step by step.
 
@@ -163,12 +163,12 @@ Behavior details (`on_step_end` and `max_logits_monitor.py:58-78`):
 
 #### Scenario: Enabling the Automatic Tracking with Muon and QK Clip
 
-`model.track_max_attention_logit` is used to specify whether to collect the max attention logit on the model side. The framework automatically specifies whether to enable this function in `configure_max_logits_tracking` (`max_logits_monitor.py:120-132`).
+`model.track_max_attention_logit` is used to specify whether to collect the max attention logit on the model side. The framework automatically specifies whether to enable this function in `configure_max_logits_tracking` (`max_logits_monitor.py:130-143`).
 
 - The optimizer is **Muon** and `qk_clip_enabled` is `True`.
 - `MaxLogitsMonitor` has been configured in `callbacks`.
 
-When either of the preceding condition is met, `track_max_attention_logit` is set to `True`. This assembly is triggered during Trainer initialization (`pynative/trainer/trainer.py:153`), and ensures that a `MaxLogitsMonitor` is present in `ensure_max_logits_reset_callback` to handle the reset (`trainer.py:536-538`).
+When either of the preceding condition is met, `track_max_attention_logit` is set to `True`. This assembly is triggered during Trainer initialization (`trainer/trainer.py:230`), and ensures that a `MaxLogitsMonitor` is present in `ensure_max_logits_reset_callback` to handle the reset (`trainer.py:918`).
 
 Therefore, in the **Muon + QK clip** scenario, even if no `MaxLogitsMonitor` is explicitly written, the framework automatically adds one for resetting. To view layer-by-layer logs, it is still recommended to explicitly write one and set `step_interval`.
 

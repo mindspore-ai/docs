@@ -19,7 +19,7 @@
 
 > **动态图（PyNative）实现主线**
 >
-> 自 **r2.0.0** 起，MindSpore Transformers 以 **动态图（PyNative）实现** 作为演进主线，本文档默认面向动态图。动态图聚焦 **预训练** 训练场景；推理、服务化部署、量化等动态图尚未覆盖的能力，请查阅[静态图实现特性](../feature/static_graph_features.md)章节。
+> 自 **r2.0.0** 起，MindSpore Transformers 以 **动态图（PyNative）实现** 作为演进主线，本文档默认面向动态图。动态图聚焦 **预训练** 训练场景。
 
 ## 训练流程
 
@@ -53,7 +53,7 @@ MindSpore Transformers 支持不同系列的预训练模型。动态图（PyNati
 
 ### 2. 配置文件准备
 
-在进行一次预训练任务时，大模型参数量庞大（通常数十亿至万亿级），需依赖分布式计算资源高效训练以及对各项超参的修改，用于保证任务的正常执行及模型的最终性能指标。动态图（PyNative）训练使用一个 YAML 文件集中管理所有可配置项，由 [mindformers/pynative/config/config.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/pynative/config/config.py) 的 **dataclass 配置体系**（`TrainConfig` 及其子配置类）对 YAML 加载时进行解析与校验。一份完整配置主要由以下顶层段组成（详见[配置文件说明](../feature/configuration.md)）：
+在进行一次预训练任务时，大模型参数量庞大（通常数十亿至万亿级），需依赖分布式计算资源高效训练以及对各项超参的修改，用于保证任务的正常执行及模型的最终性能指标。动态图（PyNative）训练使用一个 YAML 文件集中管理所有可配置项，由 [mindformers/config/config.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/config/config.py) 的 **dataclass 配置体系**（`TrainConfig` 及其子配置类）对 YAML 加载时进行解析与校验。一份完整配置主要由以下顶层段组成（详见[配置文件说明](../feature/configuration.md)）：
 
 - **模型配置**（`model`）：根据预定的模型规格，修改配置文件中与模型架构相关的参数，如层数、头数、隐藏层维度等；
 - **数据配置**（`train_dataset`）：指定预处理得到的数据集，配置数据集路径、数据加载方式等；
@@ -138,7 +138,7 @@ MindSpore Transformers 支持不同系列的预训练模型。动态图（PyNati
 
 ### 3. 启动训练任务
 
-MindSpore Transformers动态图训练支持单机多卡、多机多卡分布式训练，集群规模支持从单机8卡至万卡的超大规模分布式训练。动态图训练统一通过 [run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py) 拉起，须通过 `--mode 1` 显式指定使用 PYNATIVE_MODE。
+MindSpore Transformers动态图训练支持单机多卡、多机多卡分布式训练，集群规模支持从单机8卡至万卡的超大规模分布式训练。动态图训练统一通过 [run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py) 拉起，入口固定以 PYNATIVE_MODE 运行，无需指定模式参数。
 
 - **单卡启动**：使用 `run_mindformer.py` 拉起任务，可通过环境变量 `ASCEND_RT_VISIBLE_DEVICES` 选择具体某张卡：
 
@@ -147,14 +147,14 @@ MindSpore Transformers动态图训练支持单机多卡、多机多卡分布式�
   ```bash
   # 指定使用 7 号卡执行单卡训练
   export ASCEND_RT_VISIBLE_DEVICES=7
-  python run_mindformer.py --config /path/to/your.yaml --mode 1
+  python run_mindformer.py --config /path/to/your.yaml
   ```
 
 - **单机多卡/多机多卡启动**：通过 `scripts/msrun_launcher.sh` 脚本基于 [msrun](https://www.mindspore.cn/tutorials/zh-CN/master/parallel/msrun_launcher.html) 工具拉起分布式任务：
 
   ```bash
   # 单机8卡
-  bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml --mode 1" 8
+  bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" 8
   ```
 
 具体启动方式（含多机多卡、自定义脚本启动、启动期排障等）参照[启动任务](../feature/start_task.md)文档。最小可运行端到端示例（DeepSeek-V3 2卡预训练）参照[快速开始](../quick_start/quick_start.md)。

@@ -4,7 +4,7 @@
 
 MindSpore Transformers' dynamic graph (PyNative) mode supports **full-parameter fine-tuning** and **LoRA efficient fine-tuning**. Full-parameter fine-tuning updates all model parameters; LoRA fine-tuning freezes the base model parameters and only trains low-rank adapters injected into regular `Linear` layers and MoE routed expert `GroupedMLP` layers.
 
-Both fine-tuning methods are launched via `run_mindformer.py --mode 1` and share the `PynativeTrainer` with pre-training. Before starting, prepare:
+Both fine-tuning methods are launched via `run_mindformer.py --config <yaml>` and share the `Trainer` with pre-training. Before starting, prepare:
 
 - Complete Safetensors base weights matching the model architecture;
 - The model's complete dynamic graph YAML — you cannot use only the incremental snippets shown in this document;
@@ -178,11 +178,11 @@ Run from the root of the MindSpore Transformers repository:
 
 ```bash
 # Single card
-python run_mindformer.py --config /path/to/finetune.yaml --mode 1
+python run_mindformer.py --config /path/to/finetune.yaml
 
 # Single machine, 8 cards
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config /path/to/finetune.yaml --mode 1" 8
+  "run_mindformer.py --config /path/to/finetune.yaml" 8
 ```
 
 For multi-card, `dp_replicate * dp_shard * cp * tp * pp` must equal the number of processes; `global_batch_size`, `local_batch_size`, and the parallelism dimensions must also satisfy the constraints in [Distributed Parallel Training](./parallel_training.md). The appearance of `Running MindFormers in PYNATIVE_MODE.` in the startup logs indicates that dynamic graph training has been entered.

@@ -2,7 +2,7 @@
 
 [![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/feature/overview.md)
 
-MindSpore Transformers 动态图（PyNative）实现面向 **预训练/微调** 全流程，提供丰富的功能特性，便于配置化开发与调优。本章按 **通用功能** 与 **训练功能** 分类汇总；推理与部署相关能力当前由静态图提供，集中列在「静态图实现特性」。
+MindSpore Transformers 动态图（PyNative）实现面向 **预训练/微调** 全流程，提供丰富的功能特性，便于配置化开发与调优。本章按 **通用功能** 与 **训练功能** 分类汇总。
 
 ## 通用功能
 
@@ -25,6 +25,3 @@ MindSpore Transformers 动态图（PyNative）实现面向 **预训练/微调** 
 | 训练指标监控与 Profiling | grad/param 范数、Loss 监控、MaxLogits 数值健康监测与性能分析。                                 |
 | 其它训练特性            | 梯度累积、梯度裁剪、融合算子等。                                                             |
 
-## 静态图实现特性
-
-推理、部署等尚未在动态图覆盖的能力清单，见[静态图实现特性](./static_graph_features.md)。

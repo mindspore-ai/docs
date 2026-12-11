@@ -46,7 +46,7 @@ output/
 
 ```bash
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config /path/to/pretrain_xxx.yaml --mode 1" \
+  "run_mindformer.py --config /path/to/pretrain_xxx.yaml" \
   8 8 8118 output/msrun_log False 300
 ```
 
@@ -60,7 +60,7 @@ bash scripts/msrun_launcher.sh \
 
 ```bash
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config /path/to/pretrain_xxx.yaml --mode 1" \
+  "run_mindformer.py --config /path/to/pretrain_xxx.yaml" \
   16 8 192.168.1.1 8118 0 output/msrun_log False 300
 ```
 
@@ -74,7 +74,7 @@ bash scripts/msrun_launcher.sh \
 
 ## 日志中的关键字段
 
-PyNative 训练循环每隔若干步，由 `LossCallback` 回调（`mindformers/pynative/callback/loss_callback.py` 的 `_print_log`）打印一行训练指标到标准输出，而后被 `msrun` 收集到 `worker_{i}.log` 中。一条典型记录形如：
+PyNative 训练循环每隔若干步，由 `LossCallback` 回调（`mindformers/callback/loss_callback.py` 的 `_print_log`）打印一行训练指标到标准输出，而后被 `msrun` 收集到 `worker_{i}.log` 中。一条典型记录形如：
 
 ```text
 [INFO] 2026-06-09 10:20:30 [.../loss_callback.py:231] _print_log: { step:[  100/ 1000], loss:   2.345678, per_step_time:    850ms, lr: 1.000000e-04, grad_norm:   1.234000, throughput:  12.34T }
@@ -98,7 +98,7 @@ PyNative 训练循环每隔若干步，由 `LossCallback` 回调（`mindformers/
 > 逐 step 行由动态图的 `LossCallback._print_log` 拼接，字段名是 **`grad_norm`**（不是 `global_norm`），且 **没有** `Epoch`、`loss_scale`、`overflow cond` 等字段，`loss` 为单值（非「本步/滑动均值」两段式）。MoE / MTP 模型在开启分项 loss 时，行内会额外追加 `load_balancing_loss`、`mtp_{i}_loss`（如 `mtp_1_loss`）等字段。
 >
 > - 需要逐参数 / 逐 micro-step 的 `local_norm`、`local_loss`，或 MoE 的 tokens-per-expert 等更细指标时，通过 `monitor` 配置开启（动态图下这些指标输出到训练日志，暂不写入 TensorBoard）。详见 [训练指标监控与 Profiling](./monitor.md)。
-> - 确认是否运行在动态图：启动阶段会打印 banner `Running MindFormers in PYNATIVE_MODE.`（来源 `run_mindformer.py`，对应 `--mode 1`）以确认进入动态图；未出现该 banner 则说明未以 `--mode 1` 启动。
+> - 确认是否运行在动态图：`run_mindformer.py` 会在启动阶段无条件打印 banner `Running MindFormers in PYNATIVE_MODE.` 以确认进入动态图；未出现该 banner 则说明并非通过 `run_mindformer.py` 启动。
 
 ## 排查建议
 

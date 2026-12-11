@@ -6,10 +6,10 @@ Starting with **r2.0.0**, MindSpore Transformers has adopted a **dynamic graph (
 
 > **The Limits of Dynamic Graph Capabilities**
 >
-> - The source code for the dynamic graph is located in `mindformers/pynative/`.
-> - The current dynamic graph focuses on **pre-training and fine-tuning** scenarios; capabilities such as inference, service deployment, and quantization are still provided by the static graph. For more details, see [Static Graph Implementation](../static_graph/introduction/overview.md).
+> - The source code for the dynamic graph is located in `mindformers/`, with core modules in `trainer/`, `models/`, `distributed/`, and other directories.
+> - The current dynamic graph covers **pre-training and fine-tuning** training scenarios.
 
-The following figure shows the overall architecture of the dynamic graph training stack. From top to bottom, the **entry layer** (`run_mindformer.py --mode 1`) routes through the **control layer** (`Trainer`) to the MindSpore Transformers dynamic graph training stack. Its core capabilities consist of **model architecture** (GPTModel → transformers → layers), **training components** (configuration, optimizer, loss, callbacks, and tools), and **distributed training** (multi-dimensional parallelism and memory optimization), built on MindSpore, CANN, and Ascend AI hardware.
+The following figure shows the overall architecture of the dynamic graph training stack. From top to bottom, the **entry layer** (`run_mindformer.py --config`) routes through the **control layer** (`Trainer`) to the MindSpore Transformers dynamic graph training stack. Its core capabilities consist of **model architecture** (GPTModel → transformers → layers), **training components** (configuration, optimizer, loss, callbacks, and tools), and **distributed training** (multi-dimensional parallelism and memory optimization), built on MindSpore, CANN, and Ascend AI hardware.
 
 ![Overall architecture of the MindSpore Transformers dynamic graph (PyNative) training stack](./images/overall_architecture_pynative.svg)
 
@@ -19,8 +19,8 @@ In the figure, Hyper-Parallel refers to the hyper-parallel layer. DP, TP, PP, CP
 
 The dynamic graph implementation adopts a **layered, modular** design:
 
-- **Entry Layer**: Unified script `run_mindformer.py`, routes to dynamic graph trainer via `--mode 1` (the `config.mode == 1` branch in the source code of `run_mindformer.py`).
-- **Control Layer**: `mindformers.pynative.trainer.Trainer` is responsible for building the model/dataset/optimizer, and drives the training loop.
+- **Entry Layer**: Unified script `run_mindformer.py`, which directly creates the dynamic graph trainer `Trainer` (the `run_mode` in the YAML determines training or inference).
+- **Control Layer**: `mindformers.trainer.Trainer` is responsible for building the model/dataset/optimizer, and drives the training loop.
 - **Configuration Layer**: Centralized management of YAML configurations using dataclasses, with parsing and validation completed during loading.
 - **Capability Layer**: Implements multi-dimensional parallelism, fused operators, and memory optimization based on MindSpore's dynamic graph capabilities.
 
@@ -29,10 +29,10 @@ First, look at the "Execution Flowchart", then the "Module Layering Diagram".
 ### Execution Flow
 
 ```text
-run_mindformer.py --mode 1            # Entry, PYNATIVE_MODE routing
+run_mindformer.py --config xxx.yaml  # Entry, PYNATIVE_MODE routing
         │
         ▼
-mindformers.pynative.trainer.Trainer  # Builds model/dataset/optimizer, drives training loop
+mindformers.trainer.Trainer  # Builds model/dataset/optimizer, drives training loop
         │
         ├── config/        YAML → dataclass configuration system
         ├── base_models/   GPTModel (Unified interface for Dense/MoE)
@@ -65,22 +65,22 @@ The sub-modules of the dynamic graph implementation and their responsibilities a
 
 | Module | Path | Responsibility |
 |------|------|------|
-| Trainer | `pynative/trainer/` | Training controller `Trainer`: Builds model/data/optimizer, and performs forward/backward, gradient synchronization, saving, and state tracking. |
-| Configuration | `pynative/config/` | Centralized configuration management via dataclasses, supports loading from YAML and validation. |
-| Distributed | `pynative/distributed/` | Device mesh construction and sharding for multi-dimensional parallelism, as well as various memory optimizations. |
-| Optimizer | `pynative/optimizer/` | `AdamW` and `Muon` optimizer implementations, supporting distributed synchronization and mixed precision. |
-| Loss | `pynative/loss/` | Dynamic graph fused cross-entropy `CrossEntropyLoss`, implemented via custom `_LogSoftmax` + `_NLLLoss` (with manual backward). |
-| Base Model | `pynative/base_models/gpt/` | General `GPTModel`, uniformly supports Dense and MoE, uses `ModuleSpec` mechanism to build models according to configuration; `common/embeddings` provides RoPE, YaRN and other positional encodings. |
-| Transformer Components | `pynative/transformers/` | Attention, MLA, MTP, TransformerLayer/Block, MLP, and MoE sub-modules. |
-| Primitive Layer | `pynative/layers/` | Fused operators such as Linear, LayerNorm/RMSNorm, SwiGlu, Flash Attention, and mask generation. |
-| Callback | `pynative/callback/` | Checkpoint saving, Loss monitoring, training metric monitoring, MaxLogits health check. |
-| Tools | `pynative/tools/` | Metric monitoring aggregation (`MonitorGroup`) and Profiling. |
+| Trainer | `trainer/` | Training controller `Trainer`: Builds model/data/optimizer, and performs forward/backward, gradient synchronization, saving, and state tracking. |
+| Configuration | `config/` | Centralized configuration management via dataclasses, supports loading from YAML and validation. |
+| Distributed | `distributed/` | Device mesh construction and sharding for multi-dimensional parallelism, as well as various memory optimizations. |
+| Optimizer | `optimizer/` | `AdamW` and `Muon` optimizer implementations, supporting distributed synchronization and mixed precision. |
+| Loss | `loss/` | Dynamic graph fused cross-entropy `CrossEntropyLoss`, implemented via custom `_LogSoftmax` + `_NLLLoss` (with manual backward). |
+| Base Model | `base_models/gpt/` | General `GPTModel`, uniformly supports Dense and MoE, uses `ModuleSpec` mechanism to build models according to configuration; `common/embeddings` provides RoPE, YaRN and other positional encodings. |
+| Transformer Components | `transformers/` | Attention, MLA, MTP, TransformerLayer/Block, MLP, and MoE sub-modules. |
+| Primitive Layer | `layers/` | Fused operators such as Linear, LayerNorm/RMSNorm, SwiGlu, Flash Attention, and mask generation. |
+| Callback | `callback/` | Checkpoint saving, Loss monitoring, training metric monitoring, MaxLogits health check. |
+| Tools | `tools/` | Metric monitoring aggregation (`MonitorGroup`) and Profiling. |
 
 The following sections expand on the "Configuration" and "Distributed" modules, which contain more detailed information.
 
 ### Configuration Module Dataclasses
 
-`pynative/config/` maps each section of YAML into independent dataclasses, facilitating validation and default value management. Commonly used configuration classes:
+`config/` maps each section of YAML into independent dataclasses, facilitating validation and default value management. Commonly used configuration classes:
 
 | dataclass | Corresponding Responsibility |
 |---|---|
@@ -94,14 +94,14 @@ The following sections expand on the "Configuration" and "Distributed" modules, 
 
 ### Distributed Module Capabilities
 
-`pynative/distributed/` undertakes both "parallelism sharding" and "memory optimization" responsibilities:
+`distributed/` undertakes both "parallelism sharding" and "memory optimization" responsibilities:
 
 - **Parallelism Dimensions**: Data Parallelism (DP, including Fully Sharded Data Parallelism, FSDP, and Hybrid Sharded Data Parallelism, HSDP), Tensor Parallelism (TP), Pipeline Parallelism (PP), Context Parallelism (CP), Expert Parallelism (EP), and Sequence Parallelism (SP). The device mesh is constructed based on the product of each dimension, satisfying `dp_replicate * dp_shard * cp * tp * pp == world_size` (`parallel_dims.py`).
 - **Memory Optimization**: Activation checkpointing and fine-grained SWAP.
 
 > **About LoRA**
 >
-> Dynamic graph LoRA is implemented in `pynative/pet/`, supporting adapter input for regular `Linear` and MoE routed expert `GroupedMLP`, as well as adapter-only saving, resumable training from checkpoints, and weight merging. For configuration and usage, see [Full-Parameter Fine-Tuning and LoRA Fine-Tuning](../feature/finetune.md).
+> Dynamic graph LoRA is implemented in `pet/`, supporting adapter input for regular `Linear` and MoE routed expert `GroupedMLP`, as well as adapter-only saving, resumable training from checkpoints, and weight merging. For configuration and usage, see [Full-Parameter Fine-Tuning and LoRA Fine-Tuning](../feature/finetune.md).
 
 ## Model Architecture
 
@@ -124,4 +124,3 @@ The dynamic graph training stack provides the following capabilities (for an ove
 
 - Install and verify MindSpore Transformers: [Installation](../installation.md)
 - Supported models: [Model Support Library](./models.md)
-- Capabilities provided by the static graph (inference/quantization, etc.): [Static Graph Implementation](../static_graph/introduction/overview.md)

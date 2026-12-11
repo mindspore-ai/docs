@@ -126,7 +126,7 @@ monitor:
 
 ### 1.3 MaxLogits 健康监测（callbacks: MaxLogitsMonitor）
 
-大规模长时训练中，注意力 logits 数值溢出、梯度尖刺等会破坏训练稳定性。`MaxLogitsMonitor` 是动态图中**真正被消费的数值健康监测回调**，源码见 `mindformers/pynative/callback/max_logits_monitor.py`。与 `monitor` 段下的子配置不同，它通过 **`callbacks` 段**注册。
+大规模长时训练中，注意力 logits 数值溢出、梯度尖刺等会破坏训练稳定性。`MaxLogitsMonitor` 是动态图中**真正被消费的数值健康监测回调**，源码见 `mindformers/callback/max_logits_monitor.py`。与 `monitor` 段下的子配置不同，它通过 **`callbacks` 段**注册。
 
 MaxLogitsMonitor 在每个训练步收集模型各层的**最大注意力 logit**（max attention logit），分层打印到日志，并汇总输出全部层的均值（mean）与最大值（max），随后在每步结束时重置层内累计值，便于逐步观察注意力数值是否异常增大。
 
@@ -163,12 +163,12 @@ callbacks:
 
 #### 场景：配合 Muon + QK clip 自动开启追踪
 
-模型侧是否采集 max attention logit，由 `model.track_max_attention_logit` 开关控制。框架在 `configure_max_logits_tracking`（`max_logits_monitor.py:120-132`）中自动判定是否需要开启：
+模型侧是否采集 max attention logit，由 `model.track_max_attention_logit` 开关控制。框架在 `configure_max_logits_tracking`（`max_logits_monitor.py:130-143`）中自动判定是否需要开启：
 
 - 优化器为 **Muon** 且 `qk_clip_enabled` 为真；**或**
 - `callbacks` 中已配置 `MaxLogitsMonitor`。
 
-满足任一条件时，`track_max_attention_logit` 被置为 `True`。该装配在 Trainer 初始化时触发（`pynative/trainer/trainer.py:153`），并在 `ensure_max_logits_reset_callback` 中确保存在一个 `MaxLogitsMonitor` 负责重置（`trainer.py:536-538`）。
+满足任一条件时，`track_max_attention_logit` 被置为 `True`。该装配在 Trainer 初始化时触发（`trainer/trainer.py:230`），并在 `ensure_max_logits_reset_callback` 中确保存在一个 `MaxLogitsMonitor` 负责重置（`trainer.py:918`）。
 
 因此在 **Muon + QK clip** 场景下，即使没有显式写 `MaxLogitsMonitor`，框架也会自动补一个用于重置；若想看到逐层日志，仍建议显式声明并设置 `step_interval`：
 

@@ -6,10 +6,10 @@ The hyperparameters for dynamic graph (PyNative) training are concentrated in th
 
 This page describes the configuration and examples of optimizers, learning rate strategies, and basic training parameters, and provides combinations that can be directly used. For details about the overall training process, see [Overview](../introduction/overview.md) and [Quick Start](../quick_start/quick_start.md).
 
-When a training is started, the configuration file is passed as `--config`. In dynamic graph mode, `--mode 1` must be explicitly specified.
+To start a training, simply pass the configuration file with `--config`:
 
 ```shell
-bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml --mode 1" ...
+bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml" ...
 ```
 
 ## Quick Reference for Selection

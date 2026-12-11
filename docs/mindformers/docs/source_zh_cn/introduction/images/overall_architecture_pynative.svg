@@ -17,7 +17,7 @@
   <text x="120" y="62" font-size="20" font-weight="700" fill="#2A2E5A" text-anchor="middle">入口层</text>
   <rect x="230" y="38" width="1128" height="36" rx="8" fill="#FFFFFF" stroke="#DEE2F1" filter="url(#soft)"/>
   <text x="794" y="62" font-size="17" fill="#303F9F" text-anchor="middle">
-    <tspan font-weight="700">run_mindformer.py --mode 1</tspan><tspan fill="#5b5f86">　·　PYNATIVE_MODE 路由（config.mode == 1）</tspan>
+    <tspan font-weight="700">run_mindformer.py --config</tspan><tspan fill="#5b5f86">　·　PYNATIVE_MODE 路由</tspan>
   </text>
 
   <!-- chevron -->
@@ -26,7 +26,7 @@
   <!-- ============ CONTROL LAYER (Trainer) ============ -->
   <rect x="32" y="104" width="1336" height="72" rx="12" fill="#E3E7FA" stroke="#B9C0EA"/>
   <text x="120" y="136" font-size="20" font-weight="700" fill="#2A2E5A" text-anchor="middle">总控层</text>
-  <text x="120" y="158" font-size="12.5" fill="#6165a0" text-anchor="middle">pynative.trainer</text>
+  <text x="120" y="158" font-size="12.5" fill="#6165a0" text-anchor="middle">mindformers.trainer</text>
   <rect x="230" y="116" width="1128" height="48" rx="9" fill="#FFFFFF" stroke="#DEE2F1" filter="url(#soft)"/>
   <text x="794" y="139" font-size="17" font-weight="700" fill="#303F9F" text-anchor="middle">Trainer · 训练总控</text>
   <text x="794" y="157" font-size="12.5" fill="#5b5f86" text-anchor="middle">构建 模型 / 数据集 / 优化器　·　驱动训练循环（前向 → 反向 → 梯度同步 → 保存）　·　状态跟踪 / 断点续训</text>
@@ -37,7 +37,7 @@
   <!-- ============ MAIN CONTAINER : MindSpore Transformers 动态图（PyNative）训练栈 ============ -->
   <rect x="20" y="196" width="1360" height="604" rx="16" fill="#F6F7FD" stroke="#C7CCEC" stroke-width="1.5"/>
   <text x="44" y="228" font-size="18" font-weight="700" fill="#2A2E5A">MindSpore Transformers · 动态图（PyNative）训练栈</text>
-  <text x="1356" y="228" font-size="13" fill="#8085b5" text-anchor="end">源码：mindformers/pynative/</text>
+  <text x="1356" y="228" font-size="13" fill="#8085b5" text-anchor="end">源码：mindformers/</text>
 
   <!-- ===== LEFT : 模型架构 (green) ===== -->
   <rect x="40" y="246" width="860" height="428" rx="12" fill="#E7F5EA" stroke="#BBE0C2"/>
