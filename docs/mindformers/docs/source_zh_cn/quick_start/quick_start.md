@@ -6,7 +6,7 @@
 
 本章帮助你快速使用动态图（PyNative）完成一次大模型训练，建立对整体流程的直观认识。我们以 **DeepSeek-V3** 为例，在 2 卡上执行最小规模的预训练。
 
-动态图训练以统一脚本 `run_mindformer.py` 为入口，通过 `--mode 1` 路由到动态图训练器 `mindformers.pynative.trainer.Trainer`，由其完成模型、数据集、优化器的构建并驱动训练循环。一次任务可归纳为三步：
+动态图训练以统一脚本 `run_mindformer.py` 为入口，调用动态图训练器 `mindformers.trainer.Trainer`，由其完成模型、数据集、优化器的构建并驱动训练循环。一次任务可归纳为三步：
 
 1. **准备配置文件** —— 准备包含模型、数据集、并行策略和优化器等设置的动态图 YAML 文件；
 2. **启动训练** —— 使用 `scripts/msrun_launcher.sh` 启动多卡训练；
@@ -63,13 +63,13 @@ train_dataset:
   dataloader:
     type: BlendedMegatronDatasetDataLoader
     datasets_type: "GPTDataset"
-    sizes: [1000, 0, 0]           # [训练, 测试, 评估] 样本数；当前仅训练集生效
+    sizes: [1000, 0, 0]           # [训练, 验证, 测试] 样本数；本示例仅使用训练集
     column_names: ["input_ids", "labels", "loss_mask", "position_ids"]
     shuffle: false
     config:
       seed: 1234
       seq_length: 4096            # 须与 model.seq_length 一致
-      split: "1, 0, 0"            # [训练,测试,评估] 划分；设了 data_path 即必填，缺失会报错
+      split: "1, 0, 0"            # 训练/验证/测试划分比例，设置 data_path 时必填
       eod: 1                      # 数据集中 eod(eos) 的 token id
       pad: -1                     # 数据集中 pad 的 token id
       eod_mask_loss: False
@@ -96,14 +96,14 @@ model:
 
 ### 关于数据集段
 
-`BlendedMegatronDatasetDataLoader` 运行时**必须**有 `datasets_type`、`sizes` 以及嵌套的 `config` 块（含 `seq_length`/`split`/`eod`/`pad`/`data_path`/`create_compressed_eod_mask` 等），缺一不可。其中：
+以下是 `BlendedMegatronDatasetDataLoader` 在本预训练示例中使用的配置项。
 
 | 字段 | 说明 |
 | --- | --- |
 | `datasets_type` | 数据集类型，预训练用 `"GPTDataset"` |
-| `sizes` | `[训练，测试，评估]` 样本数，当前仅训练集生效 |
+| `sizes` | `[训练，验证，测试]` 样本数，本示例仅使用训练集 |
 | `config.seq_length` | 返回序列长度，**须与 `model.seq_length` 一致** |
-| `config.split` | 训练/测试/评估划分比例（如 `"1, 0, 0"`）；设了 `data_path` 即必填 |
+| `config.split` | 训练、验证、测试集的划分比例。设置 `data_path` 时必填。本例只使用训练集，设为 `"1, 0, 0"`。通过 `train_data_path` 等字段按分集提供路径时，省略 `split`。 |
 | `config.eod` / `config.pad` | eod(eos)/pad 的 token id，取自预处理时的 tokenizer |
 | `config.data_path` | 列表，每两个元素为一组「采样权重，bin 前缀」，权重为相对值、自动归一化（不要求之和为 1）；bin 前缀含 `_text_document` 后缀 |
 
@@ -113,7 +113,7 @@ model:
 
 DeepSeek-V3 的 `model` 段包含数十个结构超参（`hidden_size`、`num_hidden_layers`、MoE 路由等），逐一手写既冗长又易错。本页配套的完整示例配置 [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml) 已包含全部 `model` 段字段（dataclass 风格、结构超参平铺），直接下载使用即可；仅需确认 `seq_length` 与数据集一致。
 
-> 注意：`configs/deepseek3/` 下的配置是静态图 legacy 结构（结构超参嵌套在 `model.model_config` 下、`architectures` 为列表、`context.mode: 0`），不能整段复制到动态图配置——需把结构超参「上提一层」平铺到 `model:` 下，并把 `architectures` 改成字符串。
+> 仓库中的 `configs/deepseek3/pretrain_deepseek3_1b_8p.yaml` 也采用 PyNative 配置结构。模型超参数直接写在 `model` 下，`architectures` 是字符串。
 
 ## 第二步：启动训练
 
@@ -121,14 +121,13 @@ DeepSeek-V3 的 `model` 段包含数十个结构超参（`hidden_size`、`num_hi
 
 ```bash
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config pynative_ds3.yaml --mode 1" 2
+  "run_mindformer.py --config pynative_ds3.yaml" 2
 ```
 
 - 命令末尾的 `2`：总卡数（单机运行时也表示本机卡数）；
-- `--config`：上一步的 YAML；
-- `--mode 1`：使用动态图。
+- `--config`：上一步的 YAML。
 
-> 进入动态图训练**必须在启动命令显式传入 `--mode 1`**（入口只读取命令行 `--mode`，不读取 YAML）。YAML 的 `context` 段可省略：默认即动态图模式（`mode: 1`）、Ascend 后端；如需调整 `max_device_memory` 等再显式配置。
+> YAML 的 `context` 段可省略，默认使用 Ascend 后端。可在 `context` 中设置 `max_device_memory`。
 
 更多集群规模（单卡、多机）的启动方式见[启动任务](../feature/start_task.md)。
 

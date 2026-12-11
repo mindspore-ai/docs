@@ -9,18 +9,14 @@ MindSpore Transformers dynamic graph (PyNative) training provides the one-click 
 
 ## 1 One-Click Startup Script run_mindformer
 
-In the root directory of the MindSpore Transformers code, use Python to execute the `run_mindformer.py` script to start the task. The script supports the following parameters. **If an optional parameter is not set or is set to `None`, the configuration with the same name in the YAML configuration file is used.**
+Run `run_mindformer.py` with Python from the MindSpore Transformers repository root.
 
 ### Basic Parameters
 
-|       Parameter      | Data Type| Required/Optional| Default Value      | Description                                                                                                                       |
-|:----------------:|:----:|:----:|:----------|:----------------------------------------------------------------------------------------------------------------------------|
-|    `--config`    | String |  Required | None        | Path of the YAML configuration file of a task.                                                                                                             |
-|     `--mode`     | int  |  Required | `1`       | Backend execution mode. You need to specify `1` to use PYNATIVE_MODE.                                                                                         |
-|   `--run_mode`   | String |  Optional | Obtained from the YAML configuration. | Running mode of the model. The value can be `train`.                                                                                                      |
-| `--use_parallel` | Boolean|  Optional | Obtained from the YAML configuration. | Specifies whether to enable the parallel mode.                                                                                                                  |
-|  `--output_dir`  | String |  Optional | Obtained from the YAML configuration. | Path for storing files such as logs, weights, and sharding strategies.                                                                                                      |
-|    `--seed`      | int  | Optional  | Obtained from the YAML configuration. | Global seed. For details, see [mindspore.set_seed](https://www.mindspore.cn/docs/en/master/api_python/mindspore/mindspore.set_seed.html). |
+| Parameter | Data Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `--config` | str | Yes | None | Path to the task YAML configuration file. |
+| `--register_path` | str | No | None | Registration path for custom components. |
 
 ## 2 Distributed Task Startup Script
 
@@ -81,7 +77,7 @@ export ASCEND_RT_VISIBLE_DEVICES=7 # Select device 7 to execute the task.
 Execute the Python script in the root directory of the MindSpore Transformers code to perform single-device training. The following is an example of the single-device startup command:
 
 ```bash
-python run_mindformer.py --config /path/to/your.yaml --mode 1
+python run_mindformer.py --config /path/to/your.yaml
 ```
 
 > `ASCEND_RT_VISIBLE_DEVICES=0` indicates that only physical device 0 is visible to the process. To use device 3, write `=3`. For multiple devices, you can use a list format such as `=0,1,2,3`.
@@ -131,9 +127,7 @@ train_dataset:
 After configuring the YAML file, use the `msrun_launcher.sh` script to start the task.
 
 ```bash
-bash scripts/msrun_launcher.sh "run_mindformer.py \
---config /path/to/your.yaml \
---mode 1" 8
+bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" 8
 ```
 
 **Configuration sharding correspond to 8 devices**: The framework first computes the data parallelism degree and then shards it into `dp_replicate * dp_shard`:
@@ -162,9 +156,7 @@ The following uses a two-node system with 16 devices (8 devices per node) as an 
 
 ```bash
 # Node 0 serves as the primary node. There are a total of 16 devices, with 8 devices allocated per node.
-bash scripts/msrun_launcher.sh "run_mindformer.py \
-  --config /path/to/your.yaml \
-  --mode 1" \
+bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" \
   16 8 192.168.1.1 8118 0 output/msrun_log False 7200
 ```
 
@@ -172,9 +164,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 ```bash
 # Node 1, with primary node IP address 192.168.1.1, has the same launch command as node 0, with the only difference being the NODE_RANK parameter.
-bash scripts/msrun_launcher.sh "run_mindformer.py \
-  --config /path/to/your.yaml \
-  --mode 1" \
+bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" \
   16 8 192.168.1.1 8118 1 output/msrun_log False 7200
 ```
 
@@ -191,12 +181,12 @@ Before starting a multi-node task, ensure that the network between nodes is norm
 PyNative training allows you to directly build and start a trainer in a custom script. For example, you can write the following custom script and specify `config` as the corresponding YAML address to start PyNative training:
 
 ```python
-from mindformers.pynative.trainer import Trainer as PynativeTrainer
+from mindformers.trainer import Trainer
 
 def main():
     my_config = "/path/to/your.yaml"
 
-    trainer = PynativeTrainer(config=my_config)
+    trainer = Trainer(config=my_config)
     trainer.train()
 
 if __name__ == "__main__":
@@ -205,9 +195,9 @@ if __name__ == "__main__":
 
 > **Differences between the unified entry of custom scripts and run_mindformer:**
 >
-> - Both `run_mindformer.py --mode 1` and custom scripts **build the same `PynativeTrainer` and call `train()`**. The running behavior is the same.
+> - For training tasks, both `run_mindformer.py --config` and custom scripts **build the same `Trainer` and call `train()`**. The running behavior is the same.
 > - The only difference lies in who parses the command line and assembles the configuration. The unified entry is implemented by `run_mindformer.py`. The custom script is implemented by specifying `config` and other input parameters, which is more flexible and allows you to modify the configuration and perform tests in the script.
-> - The test case in the repository (for example, `tests/st/test_multi_cards_cases/test_pynative/test_models/test_deepseek3/run_deepseek3.py`) is a custom script. Therefore, when you run the repository command, `bash scripts/msrun_launcher.sh "run_deepseek3.py --config xxx.yaml"` instead of `--mode 1` is displayed.
+> - The repository test script `tests/st/test_multi_cards_cases/test_pynative/test_models/test_deepseek3/run_deepseek3.py` is a custom entry point. Launch it with `bash scripts/msrun_launcher.sh "run_deepseek3.py --config xxx.yaml"`.
 
 ## 5 Troubleshooting During Startup
 

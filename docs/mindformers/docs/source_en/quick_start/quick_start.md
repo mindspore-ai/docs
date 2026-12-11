@@ -6,7 +6,7 @@
 
 This section helps you quickly use dynamic graphs (PyNative) to complete an LLM training and gain an intuitive understanding of the overall process. The following uses **DeepSeek-V3** as an example to perform the minimum-scale pre-training on two devices.
 
-Dynamic graph training uses the unified script `run_mindformer.py` as the entry point and routes to the dynamic graph trainer `mindformers.pynative.trainer.Trainer` through `--mode 1`. The trainer builds the model, dataset, and optimizer and drives the training loop. A task can be summarized into three steps:
+Dynamic graph training uses the unified script `run_mindformer.py` as the entry point and calls the dynamic graph trainer `mindformers.trainer.Trainer`. The trainer builds the model, dataset, and optimizer and drives the training loop. A task can be summarized into three steps:
 
 1. **Preparing the configuration file**: Compile a dynamic graph YAML file to connect the model, data, parallelism, and optimizer.
 2. **Starting training**: Use `msrun` to start multi-device training.
@@ -63,13 +63,13 @@ train_dataset:
   dataloader:
     type: BlendedMegatronDatasetDataLoader
     datasets_type: "GPTDataset"
-    sizes: [1000, 0, 0]           # Number of samples for [Training, Testing, Evaluation]. Currently, this parameter takes effect only for the training set.
+    sizes: [1000, 0, 0]           # Number of samples for [Training, Validation, Test]. This example uses only the training set.
     column_names: ["input_ids", "labels", "loss_mask", "position_ids"]
     shuffle: false
     config:
       seed: 1234
       seq_length: 4096            # The value must be the same as that of model.seq_length.
-      split: "1, 0, 0"            # Split based on [Training, Testing, Evaluation]. This parameter is required if data_path is set. If this parameter is missing, an error will be reported.
+      split: "1, 0, 0"            # Train/validation/test ratio, required with data_path
       eod: 1                      # Token ID of the eod(eos) in the dataset.
       pad: -1                     # Token ID of the pad in the dataset.
       eod_mask_loss: False
@@ -96,14 +96,14 @@ model:
 
 ### Dataset Segments
 
-When `BlendedMegatronDatasetDataLoader` is running, all of the following **are required**: `datasets_type`, `sizes`, and nested `config` blocks (including `seq_length`/`split`/`eod`/`pad`/`data_path`/`create_compressed_eod_mask`).
+The following settings configure `BlendedMegatronDatasetDataLoader` in this pretraining example.
 
 | Field| Description|
 |---|---|
 | `datasets_type` | Dataset type. `"GPTDataset"` is used for pre-training.|
-| `sizes` | Number of samples for `[Training, Testing, Evaluation]`. Currently, this parameter takes effect only for the training set.|
+| `sizes` | Number of samples for `[Training, Validation, Test]`. This example uses only the training set.|
 | `config.seq_length` | Length of the returned sequence. **This value must be the same as that of `model.seq_length`.**|
-| `config.split` | Training/Testing/Evaluation sharding ratio (for example, `"1, 0, 0"`). This parameter is required if `data_path` is set.|
+| `config.split` | Train, validation, and test ratios. Required with `data_path`. This example uses only the training set, so set the ratio to `"1, 0, 0"`. Omit `split` when supplying per-split paths such as `train_data_path`. |
 | `config.eod` / `config.pad` | Token ID of EOD (EOS)/pad, which is obtained from the tokenizer during preprocessing.|
 | `config.data_path` | List. Every two elements (sampling weight and bin prefix) form a group. The weight is a relative value and is automatically normalized (the sum does not need to be 1). The bin prefix contains the `_text_document` suffix.|
 
@@ -113,29 +113,27 @@ When `BlendedMegatronDatasetDataLoader` is running, all of the following **are r
 
 The `model` section of DeepSeek-V3 contains dozens of structure hyperparameters (`hidden_size`, `num_hidden_layers`, MoE routing, etc.), making manual writing both tedious and error-prone. The complete example configuration [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml) provided on this page already includes all `model` section fields (dataclass style and structure hyperparameter tiling). You can directly download and use it. You only need to ensure that `seq_length` is consistent with the dataset.
 
-> Note: The configuration under `configs/deepseek3/` is the static graph legacy structure (the structure hyperparameters are nested under `model.model_config`, `architectures` is a list, and `context.mode` is set to `0`). You cannot replicate the entire section to the dynamic graph configuration. Instead, you need to move the structure hyperparameters up one level and tile them under `model:`, and change `architectures` to a string.
+> The repository's `configs/deepseek3/pretrain_deepseek3_1b_8p.yaml` also uses the PyNative configuration structure. Model hyperparameters are defined directly under `model`, and `architectures` is a string.
 
 ## Step 2: Starting Training
 
-Dynamic graph training uses `msrun` to start multiple devices. Run the following command in the **root directory of the MindFormers repository** (place the downloaded `pynative_ds3.yaml` file in this directory) to start training on two devices:
+Use `scripts/msrun_launcher.sh` to launch PyNative training on multiple devices. Run the following command in the **root directory of the MindFormers repository** (place the downloaded `pynative_ds3.yaml` file in this directory) to start training on two devices:
 
 ```bash
-msrun --worker_num=2 --local_worker_num=2 --master_port=8118 \
-      --join=True --log_dir=./msrun_log \
-      run_mindformer.py --config pynative_ds3.yaml --mode 1
+bash scripts/msrun_launcher.sh \
+  "run_mindformer.py --config pynative_ds3.yaml" 2
 ```
 
-- `--worker_num`/`--local_worker_num`: Total number of devices/Number of devices on the local node.
+- The final argument, `2`, specifies the total number of devices. On a single node, it also specifies the number of local devices.
 - `--config`: YAML file in the previous step.
-- `--mode 1`: uses dynamic graphs.
 
-> To enter dynamic graph training, **`--mode 1` must be explicitly passed in the startup command**. (The entry reads only the command line `--mode` and does not read the YAML file.) The `context` section in the YAML file can be omitted. By default, the dynamic graph mode (`mode: 1`) and Ascend backend are used. If you need to adjust `max_device_memory`, explicitly configure it.
+> The YAML `context` section is optional, and the default backend is Ascend. Set `max_device_memory` in `context` if needed.
 
 For details about how to start clusters of different scales (single-device and multi-node), see [Starting Tasks](../feature/start_task.md).
 
 ## Step 3: Viewing the Result
 
-The training logs are output to the specified directory in `--log_dir`. Each worker has a subdirectory (for example, `./msrun_log/worker_0.log`). Open any worker log. If the following output is displayed, the training is running properly:
+By default, the launcher writes one log file per worker to `output/msrun_log/` (for example, `output/msrun_log/worker_0.log`). Open any worker log. If the following output is displayed, the training is running properly:
 
 ```text
 { step:[    1/   10], loss:  11.813965, per_step_time:  13570ms, load_balancing_loss:   1.093977, lr: 1.000000e-05, grad_norm:  13.831877, throughput:   1.36T }
