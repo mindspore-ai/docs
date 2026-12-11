@@ -146,11 +146,11 @@ train_dataset:
     datasets_type: GPTDataset
     sizes:
       - 8000   # Number of training set data samples
-      - 0      # Number of test set data samples, which cannot be configured currently.
-      - 0      # Number of evaluation set data samples, which cannot be configured currently.
+      - 0      # Number of validation samples, set to 0 in this example
+      - 0      # Number of test samples, set to 0 in this example
     config:
       seed: 1234                         # Random seed for data sampling
-      split: "1, 0, 0"                   # Ratio of the used training, test, and evaluation sets, which cannot be configured currently.
+      split: "1, 0, 0"                   # Train/validation/test ratio, required with data_path
       seq_length: 8192                   # Sequence length of the data returned by the dataset
       eod_mask_loss: false               # Whether to compute the loss at the eod
       reset_position_ids: false          # Whether to reset **position_ids** at the eod
@@ -179,9 +179,9 @@ The configuration items of `BlendedMegatronDatasetDataLoader` are described as f
 | Parameter                               | Data Type| Required/Optional|     Default Value    | Value Description                                                                                |
 |-------------------------------------|:----:|:----:|:-----------:|--------------------------------------------------------------------------------------|
 | `datasets_type`                     | str  |  Required |      -      | Type of the Megatron dataset. Currently, only `GPTDataset` is supported.                                                   |
-| `sizes`                             | list |  Required |      -      | A list of three elements, indicating the number of samples in the training set, test set, and evaluation set, respectively. Currently, only the training set is valid.                                              |
+| `sizes`                             | list |  Required |      -      | A list of three elements, indicating the number of samples in the training, validation, and test sets, respectively. This pretraining example uses only the training set.                                              |
 | `config.seed`                       | int  |  Optional |   `1234`    | Random seed for dataset sampling. The Megatron dataset randomly samples and concatenates samples based on this value.                                            |
-| `config.split`                      | str  |  Optional | `"1, 0, 0"` | Ratio of the used training set, test set, and evaluation set, separated by commas (,). Currently, this parameter cannot be configured.                                                         |
+| `config.split` | str | Required with `data_path` | None | Comma-separated train, validation, and test ratios. This pretraining example uses only the training set, so set the ratio to `"1, 0, 0"`. Omit `split` when supplying per-split paths such as `train_data_path`. |
 | `config.seq_length`                 | int  |  Required |      -      | Sequence length of the data returned by the dataset, which must be the same as the sequence length of the training model.                                                          |
 | `config.eod_mask_loss`              | bool |  Optional |   `false`   | Specifies whether to compute the loss at the end of the eod.                                                                    |
 | `config.reset_position_ids`         | bool |  Optional |   `false`   | Specifies whether to reset **position_ids** at the end of the eod.                                                            |

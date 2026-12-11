@@ -9,18 +9,14 @@ MindSpore Transformers 动态图（PyNative）训练提供了一键启动脚本 
 
 ## 一、run_mindformer 一键启动脚本
 
-在 MindSpore Transformers 代码根目录下，使用 Python 执行 `run_mindformer.py` 脚本拉起任务，脚本支持的参数如下。**当可选参数未设置或设置为 ``None`` 时，取 YAML 配置文件中的同名配置**。
+在 MindSpore Transformers 代码根目录下，使用 Python 执行 `run_mindformer.py` 脚本拉起任务。
 
 ### 基础参数
 
-|       参数名称       | 数据类型 | 是否可选 | 默认值       | 取值说明                                                                                                                        |
-|:----------------:|:----:|:----:|:----------|:----------------------------------------------------------------------------------------------------------------------------|
-|    `--config`    | str  |  必选  | 无         | 任务yaml配置文件的路径。                                                                                                              |
-|     `--mode`     | int  |  必选  | `1`       | 设置后端执行模式，需指定 `1` 使用 PYNATIVE_MODE。                                                                                          |
-|   `--run_mode`   | str  |  可选  | 取自YAML配置  | 设置模型的运行模式，可选 `train`。                                                                                                       |
-| `--use_parallel` | bool |  可选  | 取自YAML配置  | 是否开启并行模式。                                                                                                                   |
-|  `--output_dir`  | str  |  可选  | 取自YAML配置  | 设置保存日志、权重、切分策略等文件的路径。                                                                                                       |
-|    `--seed`      | int  | 可选   | 取自YAML配置  | 设置全局种子。详情可参考[mindspore.set_seed](https://www.mindspore.cn/docs/zh-CN/master/api_python/mindspore/mindspore.set_seed.html)。  |
+| 参数名称 | 数据类型 | 是否必选 | 默认值 | 取值说明 |
+| --- | --- | --- | --- | --- |
+| `--config` | str | 必选 | 无 | 任务 YAML 配置文件的路径。 |
+| `--register_path` | str | 可选 | 无 | 自定义组件的注册路径。 |
 
 ## 二、分布式任务拉起脚本
 
@@ -81,7 +77,7 @@ export ASCEND_RT_VISIBLE_DEVICES=7 # 指定选择 7 号卡执行任务
 在 MindSpore Transformers 代码根目录下执行 Python 脚本，进行单卡训练。单卡启动命令示例如下：
 
 ```bash
-python run_mindformer.py --config /path/to/your.yaml --mode 1
+python run_mindformer.py --config /path/to/your.yaml
 ```
 
 > `ASCEND_RT_VISIBLE_DEVICES=0` 表示只让进程看到 0 号物理卡；若想使用 3 号卡则写 `=3`。多卡时可写成 `=0,1,2,3` 这样的列表形式。
@@ -131,9 +127,7 @@ train_dataset:
 配置好 YAML 项后，使用 `msrun_launcher.sh` 脚本拉起任务：
 
 ```bash
-bash scripts/msrun_launcher.sh "run_mindformer.py \
---config /path/to/your.yaml \
---mode 1" 8
+bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" 8
 ```
 
 **配置切分如何对应 8 卡？** 框架首先计算数据并行度，再将其拆分为 `dp_replicate * dp_shard`：
@@ -162,9 +156,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 ```bash
 # 节点0作为主节点, 总共16卡且每个节点8卡
-bash scripts/msrun_launcher.sh "run_mindformer.py \
-  --config /path/to/your.yaml \
-  --mode 1" \
+bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" \
   16 8 192.168.1.1 8118 0 output/msrun_log False 7200
 ```
 
@@ -172,9 +164,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 ```bash
 # 节点1，主节点ip为192.168.1.1，节点0与节点1启动命令仅参数NODE_RANK不同
-bash scripts/msrun_launcher.sh "run_mindformer.py \
-  --config /path/to/your.yaml \
-  --mode 1" \
+bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" \
   16 8 192.168.1.1 8118 1 output/msrun_log False 7200
 ```
 
@@ -191,12 +181,12 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 PyNative 训练支持在自定义脚本里直接构建并启动训练器。例如可编写如下自定义脚本，指定 `config` 为对应 YAML 地址后，即可启动 PyNative 训练：
 
 ```python
-from mindformers.pynative.trainer import Trainer as PynativeTrainer
+from mindformers.trainer import Trainer
 
 def main():
     my_config = "/path/to/your.yaml"
 
-    trainer = PynativeTrainer(config=my_config)
+    trainer = Trainer(config=my_config)
     trainer.train()
 
 if __name__ == "__main__":
@@ -205,9 +195,9 @@ if __name__ == "__main__":
 
 > **自定义脚本和 run_mindformer 统一入口的区别：**
 >
-> - `run_mindformer.py --mode 1` 与「自定义脚本」**最终都构建同一个 `PynativeTrainer` 并调用 `train()`**，运行行为一致。
+> - 训练场景下，`run_mindformer.py --config` 与「自定义脚本」**最终都构建同一个 `Trainer` 并调用 `train()`**，运行行为一致。
 > - 区别仅在于「谁来解析命令行、装配配置」：统一入口由 `run_mindformer.py` 完成；自定义脚本由您自己指定 `config` 及其他入参完成，更灵活，便于在脚本里修改配置、进行测试。
-> - 仓库中的测试用例（如 `tests/st/test_multi_cards_cases/test_pynative/test_models/test_deepseek3/run_deepseek3.py`）即为自定义脚本，因此按照仓库命令操作时看到的不是 `--mode 1`，而是 `bash scripts/msrun_launcher.sh "run_deepseek3.py --config xxx.yaml"`。
+> - 仓库中的测试脚本（如 `tests/st/test_multi_cards_cases/test_pynative/test_models/test_deepseek3/run_deepseek3.py`）也是自定义入口，可以用 `bash scripts/msrun_launcher.sh "run_deepseek3.py --config xxx.yaml"` 启动。
 
 ## 五、启动期排障
 

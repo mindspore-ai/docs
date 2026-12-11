@@ -146,11 +146,11 @@ train_dataset:
     datasets_type: GPTDataset
     sizes:
       - 8000   # 训练集数据样本数
-      - 0      # 测试集数据样本数，当前不支持配置
-      - 0      # 评测集数据样本数，当前不支持配置
+      - 0      # 验证集数据样本数，本示例设为 0
+      - 0      # 测试集数据样本数，本示例设为 0
     config:
       seed: 1234                         # 数据采样随机种子
-      split: "1, 0, 0"                   # 训练、测试、评测集使用比例，当前不支持配置
+      split: "1, 0, 0"                   # 训练/验证/测试划分比例，设置 data_path 时必填
       seq_length: 8192                   # 数据集返回数据的序列长度
       eod_mask_loss: false               # 是否在 eod 处计算 loss
       reset_position_ids: false          # 是否在 eod 处重置 position_ids
@@ -179,9 +179,9 @@ train_dataset:
 | 参数名称                                | 数据类型 | 是否可选 |     默认值     | 取值说明                                                                                 |
 |-------------------------------------|:----:|:----:|:-----------:|--------------------------------------------------------------------------------------|
 | `datasets_type`                     | str  |  必选  |      -      | Megatron 数据集类型，当前仅支持 `GPTDataset`                                                    |
-| `sizes`                             | list |  必选  |      -      | 长度为 3 的列表，分别表示训练集、测试集、评测集的样本数，当前仅训练集有效                                               |
+| `sizes`                             | list |  必选  |      -      | 长度为 3 的列表，分别表示训练集、验证集、测试集的样本数，预训练示例仅使用训练集                                               |
 | `config.seed`                       | int  |  可选  |   `1234`    | 数据集采样的随机种子，Megatron 数据集会根据该值对样本进行随机采样和拼接                                             |
-| `config.split`                      | str  |  可选  | `"1, 0, 0"` | 训练、测试、评测集使用比例，以逗号分隔，当前不支持配置                                                          |
+| `config.split` | str | 设置 `data_path` 时必填 | 无 | 训练、验证、测试集的划分比例，以逗号分隔。预训练示例仅使用训练集，设为 `"1, 0, 0"`。通过 `train_data_path` 等字段按分集提供路径时，省略 `split`。 |
 | `config.seq_length`                 | int  |  必选  |      -      | 数据集返回数据的序列长度，应与训练模型的序列长度一致                                                           |
 | `config.eod_mask_loss`              | bool |  可选  |   `false`   | 是否在 eod 处计算 loss                                                                     |
 | `config.reset_position_ids`         | bool |  可选  |   `false`   | 是否在 eod 处重置 position_ids                                                             |
