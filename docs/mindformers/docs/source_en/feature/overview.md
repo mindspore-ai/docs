@@ -2,7 +2,7 @@
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/overview.md)
 
-MindSpore Transformers dynamic graph (PyNative) provides various functions for the entire training process of **pre-training/fine-tuning**, facilitating configuration-based development and optimization. This section summarizes the functions by **general functions** and **training functions**.
+MindSpore Transformers dynamic graph (PyNative) provides various functions for the entire process of **pre-training/fine-tuning/inference**, facilitating configuration-based development and optimization. This section summarizes the functions by **general functions**, **training functions**, and **inference functions**.
 
 ## General Functions
 
@@ -25,3 +25,8 @@ MindSpore Transformers dynamic graph (PyNative) provides various functions for t
 | Training metric monitoring and profiling| grad/param norm, loss monitoring, and MaxLogits numerical health monitoring and performance analysis.                                |
 | Other training features           | Gradient accumulation, gradient clipping, and operator fusion.                                                            |
 
+## Inference Functions
+
+| Function   | Description                                                                 |
+|------|--------------------------------------------------------------------|
+| Forward inference | Batched greedy text generation driven by `run_mode: predict`, reusing the training YAML and parallel sharding path, with support for HuggingFace and MindFormers weights. |
