@@ -258,27 +258,27 @@ def setup(app):
     app.add_config_value('rst_files', set(), False)
 
 # Copy source files of chinese python api from golden-stick repository.
-from sphinx.util import logging
-import shutil
-logger = logging.getLogger(__name__)
+# from sphinx.util import logging
+# import shutil
+# logger = logging.getLogger(__name__)
 
-copy_path = 'docs/api/api_python'
-src_dir_api = os.path.join(os.getenv("MFM_PATH"), copy_path)
+# copy_path = 'docs/api/api_python'
+# src_dir_api = os.path.join(os.getenv("MFM_PATH"), copy_path)
 
-copy_list = []
-moment_dir = os.path.join(os.path.dirname(__file__), './static_graph/')
+# copy_list = []
+# moment_dir = os.path.join(os.path.dirname(__file__), './static_graph/')
 
-for i in os.listdir(src_dir_api):
-    if os.path.isfile(os.path.join(src_dir_api,i)):
-        if os.path.exists('./static_graph/'+i):
-            os.remove('./static_graph/'+i)
-        shutil.copy(os.path.join(src_dir_api,i),'./static_graph/'+i)
-        copy_list.append(os.path.join(moment_dir,i))
-    else:
-        if os.path.exists('./static_graph/'+i):
-            shutil.rmtree('./static_graph/'+i)
-        shutil.copytree(os.path.join(src_dir_api,i),'./static_graph/'+i)
-        copy_list.append(os.path.join(moment_dir,i))
+# for i in os.listdir(src_dir_api):
+#     if os.path.isfile(os.path.join(src_dir_api,i)):
+#         if os.path.exists('./static_graph/'+i):
+#             os.remove('./static_graph/'+i)
+#         shutil.copy(os.path.join(src_dir_api,i),'./static_graph/'+i)
+#         copy_list.append(os.path.join(moment_dir,i))
+#     else:
+#         if os.path.exists('./static_graph/'+i):
+#             shutil.rmtree('./static_graph/'+i)
+#         shutil.copytree(os.path.join(src_dir_api,i),'./static_graph/'+i)
+#         copy_list.append(os.path.join(moment_dir,i))
 
 # Rename .rst file to .txt file for include directive.
 from rename_include import rename_include
@@ -335,40 +335,40 @@ re_view = f"\n.. image:: https://mindspore-website.obs.cn-north-4.myhuaweicloud.
 
 # re_url5 = r"(((atomgit.com/mindspore/mindformers)|(mindspore.cn/mindformers))[\w\d/_.-]*?)/(master)"
 
-for cur, _, files in os.walk(moment_dir):
-    for i in files:
-        flag_copy = 0
-        if i.endswith('.rst'):
-            for j in copy_list:
-                if j in cur:
-                    flag_copy = 1
-                    break
-            if os.path.join(cur, i) in copy_list or flag_copy:
-                try:
-                    with open(os.path.join(cur, i), 'r+', encoding='utf-8') as f:
-                        content = f.read()
-                        new_content = content
-                        # master使用
-                        if '.. include::' in content and '.. automodule::' in content:
-                            continue
-                        if 'autosummary::' not in content and "\n=====" in content:
-                            re_view_ = re_view + copy_path + cur.split(moment_dir)[-1] + '/' + i + \
-                                       '\n    :alt: 查看源文件\n\n'
-                            new_content = re.sub('([=]{5,})\n', r'\1\n' + re_view_, content, 1)
+# for cur, _, files in os.walk(moment_dir):
+#     for i in files:
+#         flag_copy = 0
+#         if i.endswith('.rst'):
+#             for j in copy_list:
+#                 if j in cur:
+#                     flag_copy = 1
+#                     break
+#             if os.path.join(cur, i) in copy_list or flag_copy:
+#                 try:
+#                     with open(os.path.join(cur, i), 'r+', encoding='utf-8') as f:
+#                         content = f.read()
+#                         new_content = content
+#                         # master使用
+#                         if '.. include::' in content and '.. automodule::' in content:
+#                             continue
+#                         if 'autosummary::' not in content and "\n=====" in content:
+#                             re_view_ = re_view + copy_path + cur.split(moment_dir)[-1] + '/' + i + \
+#                                        '\n    :alt: 查看源文件\n\n'
+#                             new_content = re.sub('([=]{5,})\n', r'\1\n' + re_view_, content, 1)
 
-                        # 发版本时这里启用
-                        # new_content = re.sub(re_url, r'\1/r2.7.1', new_content)
-                        # new_content = re.sub(re_url2, r'\1/v2.7.1', new_content)
-                        # new_content = re.sub(re_url3, r'\1/r1.3.0', new_content)
-                        # new_content = re.sub(re_url4, r'\1/r0.4.0', new_content)
-                        # new_content = re.sub(re_url5, r'\1/r1.7.0', new_content)
+#                         # 发版本时这里启用
+#                         # new_content = re.sub(re_url, r'\1/r2.7.1', new_content)
+#                         # new_content = re.sub(re_url2, r'\1/v2.7.1', new_content)
+#                         # new_content = re.sub(re_url3, r'\1/r1.3.0', new_content)
+#                         # new_content = re.sub(re_url4, r'\1/r0.4.0', new_content)
+#                         # new_content = re.sub(re_url5, r'\1/r1.7.0', new_content)
 
-                        if new_content != content:
-                            f.seek(0)
-                            f.truncate()
-                            f.write(new_content)
-                except Exception:
-                    print(f'打开{i}文件失败')
+#                         if new_content != content:
+#                             f.seek(0)
+#                             f.truncate()
+#                             f.write(new_content)
+#                 except Exception:
+#                     print(f'打开{i}文件失败')
 
 sys.path.append(os.path.abspath('../../../../resource/sphinx_ext'))
 

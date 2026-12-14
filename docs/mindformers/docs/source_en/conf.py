@@ -375,18 +375,18 @@ with open(os.path.join(base_path, 'mindformers/distributed/tensor_parallel.py'),
 import mindformers
 
 # Copy source files of chinese python api from golden-stick repository.
-from sphinx.util import logging
-import shutil
-logger = logging.getLogger(__name__)
+# from sphinx.util import logging
+# import shutil
+# logger = logging.getLogger(__name__)
 
-src_dir_api = os.path.join(os.getenv("MFM_PATH"), 'docs/api/api_python_en')
-moment_dir = os.path.join(os.path.dirname(__file__), './static_graph/')
+# src_dir_api = os.path.join(os.getenv("MFM_PATH"), 'docs/api/api_python_en')
+# moment_dir = os.path.join(os.path.dirname(__file__), './static_graph/')
 
-for root,dirs,files in os.walk(src_dir_api):
-    for file in files:
-        if os.path.exists(os.path.join(moment_dir,file)):
-            os.remove(os.path.join(moment_dir,file))
-        shutil.copy(os.path.join(src_dir_api,file),os.path.join(moment_dir,file))
+# for root,dirs,files in os.walk(src_dir_api):
+#     for file in files:
+#         if os.path.exists(os.path.join(moment_dir,file)):
+#             os.remove(os.path.join(moment_dir,file))
+#         shutil.copy(os.path.join(src_dir_api,file),os.path.join(moment_dir,file))
 
 if os.path.exists('./mindformers.experimental.rst'):
     os.remove('./mindformers.experimental.rst')
