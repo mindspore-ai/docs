@@ -539,7 +539,7 @@ The following uses `qwen3-8b` as an example to describe related functions. The s
 
 1. Download the `alpaca` dataset from [link](https://github.com/tatsu-lab/stanford_alpaca/blob/main/alpaca_data.json).
 
-2. Run the data processing script [alpaca_converter.py](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/static_graph/example/qwen3/alpaca_converter.py) to convert the `alpaca` dataset into a dialog format.
+2. Run the data processing script [alpaca_converter.py](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/qwen3/alpaca_converter.py) to convert the `alpaca` dataset into a dialog format.
 
    ```shell
    python alpaca_converter.py \
@@ -549,7 +549,7 @@ The following uses `qwen3-8b` as an example to describe related functions. The s
 
    In the preceding information, `data_path` indicates the path of the downloaded `alpaca` dataset, and `output_path` indicates the path for storing the generated dialog-form data file.
 
-3. Run the [datasets_preprocess.py](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/static_graph/example/qwen3/datasets_preprocess.py) script to convert the dialog-form data file into the MindRecord format.
+3. Run the [datasets_preprocess.py](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/qwen3/datasets_preprocess.py) script to convert the dialog-form data file into the MindRecord format.
 
    ```shell
    python datasets_preprocess.py \

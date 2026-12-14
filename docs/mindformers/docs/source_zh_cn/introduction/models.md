@@ -4,8 +4,8 @@
 
 本页为 MindSpore Transformers 的统一「模型支持库」。当前 `master` 分支为在研版本，已发布版本支持情况同步至 **r2.0.0**。表格中的 **实现形态** 列标注每个模型当前支持的运行模式：
 
-- **动态图（PyNative Mode）**：通过 `--mode 1` 启动，逐算子下发、即时执行，便于调试与开发。当前动态图已支持的模型见下表标注，对应实现位于 `mindformers/models/*/modeling_*_pynative.py`。
-- **静态图（Graph Mode）**：图编译后整图执行，相关说明详见[静态图实现](../static_graph/introduction/overview.md)。
+- **动态图（PyNative Mode）**：通过 `run_mindformer.py --config` 启动，逐算子下发、即时执行，便于调试与开发。当前动态图已支持的模型见下表标注，对应实现位于 `mindformers/models/*/modeling_*.py`。
+- **静态图（Graph Mode）**：图编译后整图执行。
 
 动态图当前已支持：**DeepSeek-V3**（MoE + MLA + MTP）。其余既有模型为静态图实现。
 
@@ -69,4 +69,4 @@
 | [Ziya](https://atomgit.com/mindspore/mindformers/blob/r1.0/research/ziya/ziya.md) | 13B | 稠密LLM | Legacy | 静态图 | 1.0 |
 | [Bert](https://atomgit.com/mindspore/mindformers/blob/r0.8/docs/model_cards/bert.md) | 4M/110M | 稠密LLM | Legacy | 静态图 | 0.8 |
 
-*注：**LLM** 表示大语言模型（Large Language Model）；**MM** 表示多模态（Multi-Modal）。**实现形态** 列中标注「动态图/静态图」的模型同时支持两种运行模式；动态图启动方式见 [安装指南](../installation.md)，静态图实现详见[静态图实现](../static_graph/introduction/overview.md)。当前 `master` 分支为在研版本，表中 `r2.0.0` 表示已发布版本。*
+*注：**LLM** 表示大语言模型（Large Language Model）；**MM** 表示多模态（Multi-Modal）。**实现形态** 列中标注「动态图/静态图」的模型同时支持两种运行模式；动态图启动方式见 [安装指南](../installation.md)。当前 `master` 分支为在研版本，表中 `r2.0.0` 表示已发布版本。*

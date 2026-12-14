@@ -6,10 +6,10 @@ MindSpore Transformers 自 **r2.0.0** 起以 **动态图（PyNative）实现** �
 
 > **动态图的能力边界**
 >
-> - 动态图实现源码位于 `mindformers/pynative/`。
-> - 当前动态图聚焦 **预训练/微调** 训练场景；尚未覆盖的能力由静态图承载，详见 [静态图实现](../static_graph/introduction/overview.md)。
+> - 动态图实现源码位于 `mindformers/`，核心模块分布在 `trainer/`、`models/`、`distributed/` 等目录。
+> - 当前动态图覆盖 **预训练/微调** 训练场景。
 
-下图为动态图训练栈的整体架构：自顶向下由**入口层**（`run_mindformer.py --mode 1`）经**总控层**（`Trainer`）路由到 MindSpore Transformers 动态图训练栈，其中「模型架构」（GPTModel → transformers → layers）、「训练组件」（配置/优化器/损失/回调/工具）与「分布式」（多维并行 + 显存优化）三部分构成核心能力，最终落到 MindSpore、CANN 与昇腾 AI 硬件之上。
+下图为动态图训练栈的整体架构：自顶向下由**入口层**（`run_mindformer.py --config`）经**总控层**（`Trainer`）路由到 MindSpore Transformers 动态图训练栈，其中「模型架构」（GPTModel → transformers → layers）、「训练组件」（配置/优化器/损失/回调/工具）与「分布式」（多维并行 + 显存优化）三部分构成核心能力，最终落到 MindSpore、CANN 与昇腾 AI 硬件之上。
 
 ![MindSpore Transformers 动态图（PyNative）整体架构](./images/overall_architecture_pynative.svg)
 
@@ -19,8 +19,8 @@ MindSpore Transformers 自 **r2.0.0** 起以 **动态图（PyNative）实现** �
 
 动态图实现采用 **分层、模块化** 的设计：
 
-- **入口层**：统一脚本 `run_mindformer.py`，通过 `--mode 1` 路由到动态图训练器（源码 `run_mindformer.py` 中 `config.mode == 1` 分支）。
-- **总控层**：`mindformers.pynative.trainer.Trainer` 负责构建模型/数据集/优化器，并驱动训练循环。
+- **入口层**：统一脚本 `run_mindformer.py`，直接创建动态图训练器 `Trainer`（由 YAML 的 `run_mode` 决定训练或推理）。
+- **总控层**：`mindformers.trainer.Trainer` 负责构建模型/数据集/优化器，并驱动训练循环。
 - **配置层**：以数据类（dataclass）形式集中管理 YAML 配置，加载时完成解析与校验。
 - **能力层**：基于 MindSpore 的动态图能力实现多维并行、融合算子与显存优化。
 
@@ -29,10 +29,10 @@ MindSpore Transformers 自 **r2.0.0** 起以 **动态图（PyNative）实现** �
 ### 执行流程
 
 ```text
-run_mindformer.py --mode 1            # 入口，PYNATIVE_MODE 路由
+run_mindformer.py --config xxx.yaml  # 入口，PYNATIVE_MODE 路由
         │
         ▼
-mindformers.pynative.trainer.Trainer  # 构建模型/数据集/优化器，驱动训练循环
+mindformers.trainer.Trainer  # 构建模型/数据集/优化器，驱动训练循环
         │
         ├── config/        YAML → dataclass 配置体系
         ├── base_models/   GPTModel（Dense/MoE 统一接口）
@@ -65,22 +65,22 @@ layers/           Linear · RMSNorm · SwiGlu · FlashAttention · 掩码生成
 
 | 模块             | 路径                          | 职责                                                                                               |
 |----------------|-----------------------------|--------------------------------------------------------------------------------------------------|
-| 训练器            | `pynative/trainer/`         | 训练总控 `Trainer`：构建模型/数据/优化器，执行前反向、梯度同步、保存与状态跟踪。                                                   |
-| 配置             | `pynative/config/`          | 以 dataclass 集中管理配置，支持从 YAML 加载与校验。                                                               |
-| 分布式            | `pynative/distributed/`     | 多维并行的设备网格构建与切分，以及多种显存优化。                                                                         |
-| 优化器            | `pynative/optimizer/`       | `AdamW` 与 `Muon` 优化器实现，支持分布式同步与混合精度。                                                             |
-| 损失             | `pynative/loss/`            | 动态图融合交叉熵 `CrossEntropyLoss`，由自定义 `_LogSoftmax` + `_NLLLoss`（含手写反向）实现。                            |
-| 基础模型           | `pynative/base_models/gpt/` | 通用 `GPTModel`，统一支持 Dense 与 MoE，配合 `ModuleSpec` 机制按配置搭建模型；`common/embeddings` 提供 RoPE、YaRN 等位置编码。 |
-| Transformer 组件 | `pynative/transformers/`    | Attention、MLA、MTP、TransformerLayer/Block、MLP 及 MoE 子模块。                                          |
-| 基础层            | `pynative/layers/`          | Linear、LayerNorm/RMSNorm、SwiGlu、Flash Attention、掩码生成等融合算子。                                       |
-| 回调             | `pynative/callback/`        | Checkpoint 保存、Loss 监控、训练指标监控、MaxLogits 健康监测。                                                     |
-| 工具             | `pynative/tools/`           | 指标监控聚合（`MonitorGroup`）与 Profiling。                                                               |
+| 训练器            | `trainer/`                  | 训练总控 `Trainer`：构建模型/数据/优化器，执行前反向、梯度同步、保存与状态跟踪。                                                   |
+| 配置             | `config/`                   | 以 dataclass 集中管理配置，支持从 YAML 加载与校验。                                                               |
+| 分布式            | `distributed/`              | 多维并行的设备网格构建与切分，以及多种显存优化。                                                                         |
+| 优化器            | `optimizer/`                | `AdamW` 与 `Muon` 优化器实现，支持分布式同步与混合精度。                                                             |
+| 损失             | `loss/`                     | 动态图融合交叉熵 `CrossEntropyLoss`，由自定义 `_LogSoftmax` + `_NLLLoss`（含手写反向）实现。                            |
+| 基础模型           | `base_models/gpt/`          | 通用 `GPTModel`，统一支持 Dense 与 MoE，配合 `ModuleSpec` 机制按配置搭建模型；`common/embeddings` 提供 RoPE、YaRN 等位置编码。 |
+| Transformer 组件 | `transformers/`             | Attention、MLA、MTP、TransformerLayer/Block、MLP 及 MoE 子模块。                                          |
+| 基础层            | `layers/`                   | Linear、LayerNorm/RMSNorm、SwiGlu、Flash Attention、掩码生成等融合算子。                                       |
+| 回调             | `callback/`                 | Checkpoint 保存、Loss 监控、训练指标监控、MaxLogits 健康监测。                                                     |
+| 工具             | `tools/`                    | 指标监控聚合（`MonitorGroup`）与 Profiling。                                                               |
 
 下面对单元格信息较多的「配置」与「分布式」两个模块展开说明。
 
 ### 配置模块的 dataclass
 
-`pynative/config/` 将 YAML 各段映射为独立的数据类，便于校验与默认值管理。常用配置类：
+`config/` 将 YAML 各段映射为独立的数据类，便于校验与默认值管理。常用配置类：
 
 | dataclass           | 对应职责 |
 |---------------------|---|
@@ -94,14 +94,14 @@ layers/           Linear · RMSNorm · SwiGlu · FlashAttention · 掩码生成
 
 ### 分布式模块的能力
 
-`pynative/distributed/` 同时承担「并行切分」与「显存优化」两类职责：
+`distributed/` 同时承担「并行切分」与「显存优化」两类职责：
 
 - **并行维度**：数据并行（Data Parallel，DP，包含完全分片数据并行 FSDP 和混合分片数据并行 HSDP）、张量并行（Tensor Parallel，TP）、流水线并行（Pipeline Parallel，PP）、上下文并行（Context Parallel，CP）、专家并行（Expert Parallel，EP）和序列并行（Sequence Parallel，SP）。设备网格依据各维度乘积构建，满足 `dp_replicate * dp_shard * cp * tp * pp == world_size`（`parallel_dims.py`）。
 - **显存优化**：重计算（activation checkpoint）、细粒度 SWAP。
 
 > **关于 LoRA**
 >
-> 动态图 LoRA 实现在 `pynative/pet/`，支持为普通 `Linear` 和 MoE 路由专家 `GroupedMLP` 注入适配器，并支持仅适配器保存、断点续训和权重合并。配置及使用方法见[全参微调与 LoRA 微调](../feature/finetune.md)。
+> 动态图 LoRA 实现在 `pet/`，支持为普通 `Linear` 和 MoE 路由专家 `GroupedMLP` 注入适配器，并支持仅适配器保存、断点续训和权重合并。配置及使用方法见[全参微调与 LoRA 微调](../feature/finetune.md)。
 
 ## 模型架构
 
@@ -124,4 +124,3 @@ layers/           Linear · RMSNorm · SwiGlu · FlashAttention · 掩码生成
 
 - 安装并验证 MindSpore Transformers：[安装指南](../installation.md)
 - 已支持的模型：[模型支持库](./models.md)
-- 静态图提供的能力（推理/量化等）：[静态图实现](../static_graph/introduction/overview.md)

@@ -17,7 +17,7 @@
   <text x="120" y="62" font-size="20" font-weight="700" fill="#2A2E5A" text-anchor="middle">Entry Layer</text>
   <rect x="230" y="38" width="1128" height="36" rx="8" fill="#FFFFFF" stroke="#DEE2F1" filter="url(#soft)"/>
   <text x="794" y="62" font-size="17" fill="#303F9F" text-anchor="middle">
-    <tspan font-weight="700">run_mindformer.py --mode 1</tspan><tspan fill="#5b5f86"> · PyNative routing (config.mode == 1)</tspan>
+    <tspan font-weight="700">run_mindformer.py --config</tspan><tspan fill="#5b5f86"> · PyNative routing</tspan>
   </text>
 
   <!-- chevron -->
@@ -26,7 +26,7 @@
   <!-- ============ CONTROL LAYER (Trainer) ============ -->
   <rect x="32" y="104" width="1336" height="72" rx="12" fill="#E3E7FA" stroke="#B9C0EA"/>
   <text x="120" y="136" font-size="20" font-weight="700" fill="#2A2E5A" text-anchor="middle">Control Layer</text>
-  <text x="120" y="158" font-size="12.5" fill="#6165a0" text-anchor="middle">pynative.trainer</text>
+  <text x="120" y="158" font-size="12.5" fill="#6165a0" text-anchor="middle">mindformers.trainer</text>
   <rect x="230" y="116" width="1128" height="48" rx="9" fill="#FFFFFF" stroke="#DEE2F1" filter="url(#soft)"/>
   <text x="794" y="139" font-size="17" font-weight="700" fill="#303F9F" text-anchor="middle">Trainer · Training Orchestrator</text>
   <text x="794" y="157" font-size="12.5" fill="#5b5f86" text-anchor="middle">Builds model / dataset / optimizer · Drives training loop (forward → backward → gradient sync → save) · Tracks state / resumes training</text>
@@ -37,7 +37,7 @@
   <!-- ============ MAIN CONTAINER ============ -->
   <rect x="20" y="196" width="1360" height="604" rx="16" fill="#F6F7FD" stroke="#C7CCEC" stroke-width="1.5"/>
   <text x="44" y="228" font-size="18" font-weight="700" fill="#2A2E5A">MindSpore Transformers · Dynamic Graph (PyNative) Training Stack</text>
-  <text x="1356" y="228" font-size="13" fill="#8085b5" text-anchor="end">Source: mindformers/pynative/</text>
+  <text x="1356" y="228" font-size="13" fill="#8085b5" text-anchor="end">Source: mindformers/</text>
 
   <!-- ===== LEFT: MODEL ARCHITECTURE ===== -->
   <rect x="40" y="246" width="860" height="428" rx="12" fill="#E7F5EA" stroke="#BBE0C2"/>

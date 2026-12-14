@@ -3,7 +3,7 @@
 # 使用：将 train_dataset.dataloader.config.data_path 中的路径替换为你的 Megatron bin 数据前缀后，
 #       在 mindformers 仓库根目录执行：
 #       msrun --worker_num=2 --local_worker_num=2 --master_port=8118 --join=True \
-#             --log_dir=./msrun_log run_mindformer.py --config pynative_ds3.yaml --mode 1
+#             --log_dir=./msrun_log run_mindformer.py --config pynative_ds3.yaml
 checkpoint:
   enable_save: False              # 快速验证可先不保存权重
   save_path: "./output/ds3"

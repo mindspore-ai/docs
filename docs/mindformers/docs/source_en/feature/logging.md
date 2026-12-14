@@ -46,7 +46,7 @@ Single node (8 devices)
 
 ```bash
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config /path/to/pretrain_xxx.yaml --mode 1" \
+  "run_mindformer.py --config /path/to/pretrain_xxx.yaml" \
   8 8 8118 output/msrun_log False 300
 ```
 
@@ -60,7 +60,7 @@ Primary node (node 0):
 
 ```bash
 bash scripts/msrun_launcher.sh \
-  "run_mindformer.py --config /path/to/pretrain_xxx.yaml --mode 1" \
+  "run_mindformer.py --config /path/to/pretrain_xxx.yaml" \
   16 8 192.168.1.1 8118 0 output/msrun_log False 300
 ```
 
@@ -74,7 +74,7 @@ For details about `msrun_launcher.sh` parameters (`WORKER_NUM`, `LOCAL_WORKER`, 
 
 ## Key Log Fields
 
-In the PyNative training loop, `LossCallback` (the `_print_log` method in `mindformers/pynative/callback/loss_callback.py`) prints a line of training metrics to stdout every few steps. Then, `msrun` collects the metrics to `worker_{i}.log`. A typical record is as follows:
+In the PyNative training loop, `LossCallback` (the `_print_log` method in `mindformers/callback/loss_callback.py`) prints a line of training metrics to stdout every few steps. Then, `msrun` collects the metrics to `worker_{i}.log`. A typical record is as follows:
 
 ```text
 [INFO] 2026-06-09 10:20:30 [.../loss_callback.py:231] _print_log: { step:[  100/ 1000], loss:   2.345678, per_step_time:    850ms, lr: 1.000000e-04, grad_norm:   1.234000, throughput:  12.34T }
@@ -98,7 +98,7 @@ The fields are described as follows.
 > Lines are concatenated per step by `LossCallback._print_log` of the dynamic graph. The field name is **`grad_norm`** (not `global_norm`), and the **`Epoch`**, `loss_scale`, and `overflow cond` fields do not exist. `loss` is a single value (not the two-section format of this step/moving average value). When the itemized loss function is enabled for the MoE or MTP model, fields such as `load_balancing_loss` and `mtp_{i}_loss` (for example, `mtp_1_loss`) are added to a line.
 >
 > - If more detailed metrics such as `local_norm`, `local_loss`, or tokens-per-expert of MoE are required, you can enable them using `monitor`. (In dynamic graph mode, these metrics are output to training logs and are not written to TensorBoard.) For details, see [Training Metric Monitoring and Profiling](./monitor.md).
-> - Check whether the training is running in dynamic graph mode. During the startup phase, the banner `Running MindFormers in PYNATIVE_MODE.` (from `run_mindformer.py`, corresponding to `--mode 1`) is printed to confirm that the training has entered the dynamic graph mode. If this banner is not displayed, the training is not started in `--mode 1`.
+> - Check whether the training is running in dynamic graph mode. `run_mindformer.py` unconditionally prints the banner `Running MindFormers in PYNATIVE_MODE.` during the startup phase to confirm that the training has entered the dynamic graph mode. If this banner is not displayed, the training is not started through `run_mindformer.py`.
 
 ## Troubleshooting Suggestions
 

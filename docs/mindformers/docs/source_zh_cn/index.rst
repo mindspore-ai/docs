@@ -3,10 +3,6 @@ MindSpore Transformers 文档
 
 MindSpore Transformers 套件的目标是构建一个大模型预训练、微调、推理、部署的全流程开发套件，提供业内主流的 Transformer 类大语言模型（Large Language Models, LLMs）和多模态理解模型（Multimodal Models, MMs）。期望帮助用户轻松地实现大模型全流程开发。
 
-.. note::
-
-   自 **r2.0.0** 起，MindSpore Transformers 以 **动态图（PyNative）实现** 作为演进主线，文档默认面向动态图。原有 **静态图（GRAPH_MODE）实现** 的资料整体迁入 `静态图实现 <static_graph/introduction/overview.html>`_ 章节并标记为废弃；推理、服务化部署、量化等动态图尚未覆盖的能力，请前往该章节查阅。
-
 MindSpore Transformers 的开源仓库地址为 `AtomGit | MindSpore/mindformers <https://atomgit.com/mindspore/mindformers>`_ 。如有任何建议，请通过 `issue <https://atomgit.com/mindspore/mindformers/issues>`_ 与我们联系。
 
 .. toctree::
@@ -54,7 +50,6 @@ MindSpore Transformers 的开源仓库地址为 `AtomGit | MindSpore/mindformers
    feature/finetune
    feature/monitor
    feature/other_training_features
-   feature/static_graph_features
 
 .. toctree::
    :glob:
@@ -81,19 +76,6 @@ MindSpore Transformers 的开源仓库地址为 `AtomGit | MindSpore/mindformers
 
    faq/model_related
    faq/feature_related
-
-.. toctree::
-   :glob:
-   :maxdepth: 1
-   :caption: 静态图实现（Deprecated）
-   :hidden:
-
-   static_graph/introduction/overview
-   static_graph/guide/index
-   static_graph/feature/index
-   static_graph/advanced_development/index
-   static_graph/example/index
-   static_graph/env_variables
 
 .. toctree::
  	:glob:

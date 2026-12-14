@@ -19,7 +19,7 @@ The following describes the key processes of MindSpore Transformers in LLM pretr
 
 > **Dynamic graph (PyNative) implementation as the mainline**
 >
-> Since **r2.0.0**, MindSpore Transformers has focused on **dynamic graph (PyNative) implementation** as the mainline of evolution. This document is oriented to dynamic graphs by default. Dynamic graphs focus on **pretraining** scenarios. For capabilities that are not covered by dynamic graphs, such as inference, service-oriented deployment, and quantization, see [Static Graph Features](../feature/static_graph_features.md).
+> Since **r2.0.0**, MindSpore Transformers has focused on **dynamic graph (PyNative) implementation** as the mainline of evolution. This document is oriented to dynamic graphs by default. Dynamic graphs focus on **pretraining** scenarios.
 
 ## Training Process
 
@@ -53,7 +53,7 @@ After the preprocessing is complete, you can configure `BlendedMegatronDatasetDa
 
 ### 2. Preparing Configuration Files
 
-Each pretraining task involves a high number of LLM parameters (usually ranging from billions to trillions). Distributed computing resources are required for efficient training and hyperparameter modification to ensure the normal execution of the task and the final performance metrics of the model. Dynamic graph (PyNative) training uses a YAML file to manage all configurable items in a centralized manner. The **dataclass configuration system** (TrainConfig and its sub-configuration classes) of [mindformers/pynative/config/config.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/pynative/config/config.py) parses and verifies the YAML file when loading it. A complete configuration consists of the following top-level sections (for details, see [Configuration File Description](../feature/configuration.md)):
+Each pretraining task involves a high number of LLM parameters (usually ranging from billions to trillions). Distributed computing resources are required for efficient training and hyperparameter modification to ensure the normal execution of the task and the final performance metrics of the model. Dynamic graph (PyNative) training uses a YAML file to manage all configurable items in a centralized manner. The **dataclass configuration system** (TrainConfig and its sub-configuration classes) of [mindformers/config/config.py](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/config/config.py) parses and verifies the YAML file when loading it. A complete configuration consists of the following top-level sections (for details, see [Configuration File Description](../feature/configuration.md)):
 
 - **Model configuration** (`model`): Modify the parameters related to the model architecture in the configuration file based on the predefined model specifications, such as the number of layers, number of heads, and hidden layer dimension.
 - **Data configuration** (`train_dataset`): Specify the dataset obtained after preprocessing, and configure the dataset path, data loading mode, and other necessary information.
@@ -138,7 +138,7 @@ Except the preceding configuration items, all configuration items of training ta
 
 ### 3. Starting a Training Task
 
-MindSpore Transformers dynamic graph training supports single-node multi-device and multi-node multi-device distributed training. The cluster scale can be expanded from a single node with eight devices to ultra-large-scale distributed training with tens of thousands of devices. Dynamic graph training is started through [run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py). You must explicitly specify **PYNATIVE_MODE** using `--mode 1`.
+MindSpore Transformers dynamic graph training supports single-node multi-device and multi-node multi-device distributed training. The cluster scale can be expanded from a single node with eight devices to ultra-large-scale distributed training with tens of thousands of devices. Dynamic graph training is started through [run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py). The entry point always runs in **PYNATIVE_MODE**, and no mode parameter is required.
 
 - **Single-device startup**: Use `run_mindformer.py` to start a task and select a specific device using the environment variable `ASCEND_RT_VISIBLE_DEVICES`.
 
@@ -147,14 +147,14 @@ MindSpore Transformers dynamic graph training supports single-node multi-device 
   ```bash
   # Specify device 7 for single-device training.
   export ASCEND_RT_VISIBLE_DEVICES=7
-  python run_mindformer.py --config /path/to/your.yaml --mode 1
+  python run_mindformer.py --config /path/to/your.yaml
   ```
 
 - **Single-node multi-device/multi-node multi-device startup**: Use the `scripts/msrun_launcher.sh` script to start distributed tasks based on the [msrun](https://www.mindspore.cn/tutorials/en/master/parallel/msrun_launcher.html) tool.
 
   ```bash
   # Single-node 8-device
-  bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml --mode 1" 8
+  bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" 8
   ```
 
 For details about the startup methods (including multi-node multi-device, custom script startup, and troubleshooting during startup), see [Starting Tasks](../feature/start_task.md). For details about the minimum end-to-end example (DeepSeek-V3 2-device pre-training), see [Quick Start](../quick_start/quick_start.md).

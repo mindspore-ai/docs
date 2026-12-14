@@ -4,8 +4,8 @@
 
 This page serves as the unified **Model Support Library** for MindSpore Transformers. The current `master` branch is under development, while released-version support is synchronized through **r2.0.0**. The **Execution Mode** column in the table below indicates the runtime modes supported by each model:
 
-- **Dynamic Graph (PyNative Mode)**: Enabled via `--mode 1`. Operations are dispatched and executed eagerly on-the-fly, facilitating debugging and development. Models currently supporting PyNative are marked in the table below, with corresponding implementations located at `mindformers/models/*/modeling_*_pynative.py`.
-- **Static Graph (Graph Mode)**: The entire graph is compiled and executed as a whole. For details, refer to [Static Graph Implementation](../static_graph/introduction/overview.md).
+- **Dynamic Graph (PyNative Mode)**: Enabled via `run_mindformer.py --config`. Operations are dispatched and executed eagerly on-the-fly, facilitating debugging and development. Models currently supporting PyNative are marked in the table below, with corresponding implementations located at `mindformers/models/*/modeling_*.py`.
+- **Static Graph (Graph Mode)**: The entire graph is compiled and executed as a whole.
 
 Currently, PyNative is supported for: **DeepSeek-V3** (MoE + MLA + MTP). All other existing models are implemented as static graphs.
 
@@ -69,4 +69,4 @@ Currently, PyNative is supported for: **DeepSeek-V3** (MoE + MLA + MTP). All oth
 | [Ziya](https://atomgit.com/mindspore/mindformers/blob/r1.0/research/ziya/ziya.md) | 13B | Dense LLM | Legacy | Static Graph | 1.0 |
 | [Bert](https://atomgit.com/mindspore/mindformers/blob/r0.8/docs/model_cards/bert.md) | 4M/110M | Dense LLM | Legacy | Static Graph | 0.8 |
 
-*Notes: **LLM** stands for Large Language Model; **MM** stands for Multi-Modal. Models marked with **"PyNative / Static Graph"** in the **Execution Mode** column support both runtime modes. For instructions on enabling PyNative, refer to [Installation](../installation.md); for static graph implementation details, see [Static Graph Implementation](../static_graph/introduction/overview.md). The current `master` branch is under development, and `r2.0.0` denotes the released version.*
+*Notes: **LLM** stands for Large Language Model; **MM** stands for Multi-Modal. Models marked with **"PyNative / Static Graph"** in the **Execution Mode** column support both runtime modes. For instructions on enabling PyNative, refer to [Installation](../installation.md). The current `master` branch is under development, and `r2.0.0` denotes the released version.*

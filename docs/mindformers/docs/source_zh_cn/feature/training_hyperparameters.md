@@ -6,10 +6,10 @@
 
 本页详细介绍了优化器，学习率策略，训练基础参数的配置和示例，并给出可直接套用的配套组合。整体训练流程可先参考[概述](../introduction/overview.md)与[快速开始](../quick_start/quick_start.md)。
 
-启动训练时，配置文件作为 `--config` 传入，动态图须显式指定 `--mode 1`：
+启动训练时，通过 `--config` 传入配置文件即可：
 
 ```shell
-bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml --mode 1" ...
+bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml" ...
 ```
 
 ## 选型速查
