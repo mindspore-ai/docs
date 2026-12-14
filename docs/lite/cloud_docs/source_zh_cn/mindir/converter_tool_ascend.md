@@ -26,6 +26,7 @@
 | `op_attrs` | 可选 | 指定融合的自定义算子属性 | String | `自定义算子名:属性:值`，目前算子仅支持`FlashAttention`，该算子支持3种可选配置属性：`input_layout`、`seq_threshold`、`inner_precise`，分别决定`FlashAttention`以`BNSD`（默认）、`BSH`或`BNSD_BSND`（`BNSD`表示`FlashAttention`输入和输出的`layout`均是`BNSD`，`BSH`表示输入和输出均是`BSH`，`BNSD_BSND`表示输入是`BNSD`，输出为`BSND`）形式进行融合、融合`FlashAttention`的`seq`阈值（默认`0`）、高性能（默认）或高精度 |
 | `stream_label_file` | 可选 | 指定算子多流配置文件路径 | String | 该配置文件按照 `流标签：算子名1,算子名2`的格式指定哪些算子在其他流执行，流标签为字符串，模型中默认已有一个流。该配置文件中配置的算子，会运行在新启动的流，如果希望起更多流，则可以配置多行并且每行配置不同的流标签。 |
 | `enable_tiling_generation` | 可选 | 使能模型导出时包含tiling信息，可提升模型兼容性，但会使模型体积增大 | String | 可选有`"true"`、`"false"`，默认`"true"`。设为`"false"`时不保存tiling信息 |
+| `enable_weight_prefetch` | 可选 | 使能权重预取。开启后，模型转换时对MatMul类算子插入CMO（Cache Management Operation，缓存管理操作）算子，将常量权重提前预取到L2缓存，减少推理时读取权重的耗时，以提升推理性能。仅对权重为常量的MatMul类算子生效。 | String | 可选有`"on"`、`"off"`，默认`"off"` |
 
 表2：配置[acl_init_options]参数
 
