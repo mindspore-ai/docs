@@ -473,7 +473,7 @@ Distribute Task Failed,
 error msg: davinci_model : load task fail, return ret: 1343225860
 ```
 
-如日志中所说，socket建链超时常见的的原因有：
+如日志中所说，socket建链超时常见的原因有：
 
 1. 部分卡未执行到正确的建链阶段，在之前已出错；
 
