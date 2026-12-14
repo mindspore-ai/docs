@@ -27,6 +27,7 @@ A complete configuration consists of the following 14 top-level sections (corres
 | `recompute_comm` | `RecomputeCommConfig`  | No                         | [Training Memory Optimization](./memory_optimization.md)                                 |
 | `swap`           | `SwapConfig`           | No                         | [Training Memory Optimization](./memory_optimization.md)                                 |
 | `callbacks`      | `List[CallbackConfig]` | The list item is **Yes**.                | This chapter                                                                  |
+| `inference`      | `InferenceConfig`      | No                         | [Dynamic Graph Inference](./inference.md)                                 |
 
 - `allow_extra = False`: Writing undeclared fields directly reports `Unknown configuration keys`.
 - `allow_extra = True`: Undeclared fields are transparently transmitted to the underlying layer (such as the optimizer implementation, model class, scheduler, and callback registrar) as they are. This means that the fields listed in the table are **fixed fields**, and the other fields are **transparently transmitted fields extended by type**. You need to check the corresponding implementation to confirm the names and meanings of the fields.
@@ -549,6 +550,28 @@ callbacks:
 ```
 
 The framework calls the registrar for each item in the list to instantiate the corresponding callback. `type` must be the name of a registered callback class.
+
+## inference — Inference Configuration
+
+Inference parameters. They take effect only when the top-level `run_mode` is `predict`; the training-side sections then have no effect. If this section is missing, the task fails immediately.
+
+Configure this section to run forward inference. For field meanings, input formats, and result description, see [Dynamic Graph Inference](./inference.md).
+
+| Parameter        | Data Type                         | Required/Optional | Default Value             | Value Description                                                                                |
+|------------------|-----------------------------------|-------------------|---------------------------|--------------------------------------------------------------------------------------------------|
+| `input_data`     | `str` / `list` / `dict` / `None`  | Optional          | `None`                    | Inference input: prompt text, a file path, a single record, or a list of records. If empty, pass it through `Trainer.inference(input_data=...)`. |
+| `max_new_tokens` | `int`                             | Optional          | `50`                      | Maximum number of new tokens generated per sample. Must be positive.                              |
+| `batch_size`     | `int`                             | Optional          | `8`                       | Number of samples decoded per forward pass. Must be positive and identical on all ranks.         |
+| `output`         | `str`                             | Optional          | `"inference_result.jsonl"` | Result path. Only `.jsonl`, `.json`, `.txt`, or no extension is accepted; other extensions fail at load time. |
+
+```yaml
+run_mode: 'predict'
+inference:
+  input_data: "/path/prompts.jsonl"
+  max_new_tokens: 128
+  batch_size: 8
+  output: "./output/inference_result.jsonl"
+```
 
 ## Loading and Startup
 

@@ -27,6 +27,7 @@
 | `recompute_comm` | `RecomputeCommConfig`  | 否                          | [训练内存优化](./memory_optimization.md)                                  |
 | `swap`           | `SwapConfig`           | 否                          | [训练内存优化](./memory_optimization.md)                                  |
 | `callbacks`      | `List[CallbackConfig]` | 列表项为 **是**                 | 本章节                                                                   |
+| `inference`      | `InferenceConfig`      | 否                          | [动态图推理](./inference.md)                                              |
 
 - `allow_extra = False`：写入未声明字段会直接报 `Unknown configuration keys`。
 - `allow_extra = True`：未声明字段被原样透传给底层（如优化器实现、模型类、调度器、Callback 注册器）。这意味着字段表里列出的是 **固定字段**，其余字段是 **按类型扩展的透传字段**，需查对应实现确认其名称与含义。
@@ -549,6 +550,28 @@ callbacks:
 ```
 
 框架会对每个列表项调用注册器实例化对应回调，`type` 必须是已注册的回调类名。
+
+## inference —— 推理配置
+
+推理参数。仅在顶层 `run_mode: predict` 时生效，此时训练侧各段不再生效；缺少本段会直接报错。
+
+需要执行前向推理时配置本段，字段含义、输入格式与结果说明见[动态图推理](./inference.md)。
+
+| 参数名称             | 数据类型                              | 是否可选 | 默认值                       | 取值说明                                                       |
+|------------------|-----------------------------------|------|---------------------------|------------------------------------------------------------|
+| `input_data`     | `str` / `list` / `dict` / `None`  | 可选   | `None`                    | 推理输入，支持 prompt 文本、文件路径、单条记录或记录列表；为空时需通过 `Trainer.inference(input_data=...)` 传入 |
+| `max_new_tokens` | `int`                             | 可选   | `50`                      | 每个样本最多新生成的 token 数，必须为正                                     |
+| `batch_size`     | `int`                             | 可选   | `8`                       | 每次前向解码的样本数，必须为正，且各 rank 须一致                                |
+| `output`         | `str`                             | 可选   | `"inference_result.jsonl"` | 结果保存路径，仅接受 `.jsonl`、`.json`、`.txt` 或无扩展名，其它扩展名在加载时报错          |
+
+```yaml
+run_mode: 'predict'
+inference:
+  input_data: "/path/prompts.jsonl"
+  max_new_tokens: 128
+  batch_size: 8
+  output: "./output/inference_result.jsonl"
+```
 
 ## 加载与启动
 

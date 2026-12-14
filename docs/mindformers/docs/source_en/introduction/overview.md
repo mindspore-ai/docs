@@ -7,7 +7,7 @@ Starting with **r2.0.0**, MindSpore Transformers has adopted a **dynamic graph (
 > **The Limits of Dynamic Graph Capabilities**
 >
 > - The source code for the dynamic graph is located in `mindformers/`, with core modules in `trainer/`, `models/`, `distributed/`, and other directories.
-> - The current dynamic graph covers **pre-training and fine-tuning** training scenarios.
+> - The current dynamic graph covers **pre-training and fine-tuning** training scenarios as well as **forward inference**.
 
 The following figure shows the overall architecture of the dynamic graph training stack. From top to bottom, the **entry layer** (`run_mindformer.py --config`) routes through the **control layer** (`Trainer`) to the MindSpore Transformers dynamic graph training stack. Its core capabilities consist of **model architecture** (GPTModel → transformers → layers), **training components** (configuration, optimizer, loss, callbacks, and tools), and **distributed training** (multi-dimensional parallelism and memory optimization), built on MindSpore, CANN, and Ascend AI hardware.
 

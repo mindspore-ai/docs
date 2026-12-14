@@ -7,7 +7,7 @@ MindSpore Transformers 自 **r2.0.0** 起以 **动态图（PyNative）实现** �
 > **动态图的能力边界**
 >
 > - 动态图实现源码位于 `mindformers/`，核心模块分布在 `trainer/`、`models/`、`distributed/` 等目录。
-> - 当前动态图覆盖 **预训练/微调** 训练场景。
+> - 当前动态图覆盖 **预训练/微调** 训练场景与 **前向推理** 场景。
 
 下图为动态图训练栈的整体架构：自顶向下由**入口层**（`run_mindformer.py --config`）经**总控层**（`Trainer`）路由到 MindSpore Transformers 动态图训练栈，其中「模型架构」（GPTModel → transformers → layers）、「训练组件」（配置/优化器/损失/回调/工具）与「分布式」（多维并行 + 显存优化）三部分构成核心能力，最终落到 MindSpore、CANN 与昇腾 AI 硬件之上。
 
