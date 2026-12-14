@@ -20,4 +20,5 @@ Comprehensive case tutorials in the field of universal quantum algorithms and va
   <li><a href="classification_of_iris_by_qnn.html">Classification of IRIS by Quantum Neural Network</a></li>
   <li><a href="vqe_for_quantum_chemistry.html">VQE Application in Quantum Chemistry Computing</a></li>
   <li><a href="qnn_for_nlp.html">The Application of Quantum Neural Network in NLP</a></li>
+  <li><a href="Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN.html">Solving QUBO Problems with Quantum Annealing Inspired Algorithms on Ascend CANN</a></li>
 </ul>

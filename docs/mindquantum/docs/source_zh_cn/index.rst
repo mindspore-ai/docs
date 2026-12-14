@@ -56,6 +56,7 @@ MindSpore Quantum文档
    case_library/qaia_automatic_parameter_adjustment
    case_library/qaia_gpu_tutorial
    case_library/qaia_npu_tutorial
+   case_library/Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN
 
 .. toctree::
    :glob:

@@ -52,6 +52,7 @@ MindSpore Quantum Documentation
    case_library/classification_of_iris_by_qnn
    case_library/vqe_for_quantum_chemistry
    case_library/qnn_for_nlp
+   case_library/Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN
 
 .. toctree::
    :glob:
