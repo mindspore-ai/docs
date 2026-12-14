@@ -881,6 +881,29 @@ Constraints:
 1. The value of `ge.priority` must be an integer from `0` to `7`. Otherwise, the model fails to load.
 2. The model priority can only be applied when the model is loaded through the `aclmdlLoadWithConfig` API. When the model uses multi-process weight sharing, weight sharing handle, activation shared memory, weight shared memory or the bundle model, the model priority is not supported. Otherwise, the model fails to load.
 
+### Reusing Caller Context for ACL Offline Model
+
+By default, MindSpore Lite creates a separate ACL context and stream for each Ascend offline model. When multiple models run inference at the same time, and the additional contexts and streams consume more device resources. When the `enable_default_context` option is enabled, the model no longer creates its own context and stream, but reuses the ACL context set by the caller on the current thread, thereby reducing the number of contexts and streams on the device.
+
+This function is disabled by default. It can be enabled by setting `enable_default_context` in Section `[ascend_context]`:
+
+| Value | Description |
+|:--- |:--- |
+|on | Reuse the ACL context and stream set by the caller without creating new ones. |
+|off | Default. Create a separate ACL context and stream for each model. |
+
+Enable the function:
+
+```ini
+[ascend_context]
+enable_default_context=on
+```
+
+Constraints:
+
+1. After the feature is enabled, the model obtains, during initialization, the ACL context set on the current thread. Therefore, the current context must be set (for example, through the `aclrtSetCurrentContext` API) before the model is built. Otherwise, the model fails to load.
+2. The reused ACL context is owned by the caller. It is not destroyed when the model is finalized, so multiple models can share the same context and finalizing one model does not affect the others. The caller must ensure that the lifecycle of the Context covers all models that use it.
+
 ### Pre-Inference
 
 Pre-inference refers to automatically performing one inference with randomly generated input data immediately after the model is successfully created (Build), which is used to verify whether the model functions properly.
