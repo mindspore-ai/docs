@@ -859,6 +859,28 @@ Config of waiting 50ms:
 timeout=50
 ```
 
+### Priority Control of ACL Offline Model
+
+When loading an ACL offline model, you can specify the execution priority of the model to control the scheduling priority in the multi-model concurrent inference scenario.
+
+The model priority is not configured by default, that is, this function is disabled. It can be enabled by setting `ge.priority` in Section `[ascend_context]`:
+
+| Value | Description |
+|:--- |:--- |
+|[0, 7] | The execution priority of the model. A smaller value means a higher priority. |
+
+Set the model priority to `1`:
+
+```ini
+[ascend_context]
+ge.priority=1
+```
+
+Constraints:
+
+1. The value of `ge.priority` must be an integer from `0` to `7`. Otherwise, the model fails to load.
+2. The model priority can only be applied when the model is loaded through the `aclmdlLoadWithConfig` API. When the model uses multi-process weight sharing, weight sharing handle, activation shared memory, weight shared memory or the bundle model, the model priority is not supported. Otherwise, the model fails to load.
+
 ### Pre-Inference
 
 Pre-inference refers to automatically performing one inference with randomly generated input data immediately after the model is successfully created (Build), which is used to verify whether the model functions properly.
