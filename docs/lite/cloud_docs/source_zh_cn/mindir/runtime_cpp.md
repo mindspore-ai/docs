@@ -883,6 +883,29 @@ ge.priority=1
 1. `ge.priority`的取值必须为`0`到`7`之间的整数，否则模型加载失败。
 2. 模型优先级仅支持通过`aclmdlLoadWithConfig`接口加载模型的场景。当模型使用多进程权重共享、权重共享句柄、激活共享内存、权重共享内存或bundle模型时，不支持配置模型优先级，否则模型加载失败。
 
+### ACL离线模型复用调用方Context
+
+默认情况下，MindSpore Lite为每个Ascend离线模型单独创建ACL Context和Stream。当多个模型同时在线推理时，设备上的Context和Stream数量会随模型数量增长，占用较多设备资源。开启`enable_default_context`后，模型不再单独创建Context和Stream，而是复用调用方在当前线程上设置的ACL Context，从而减少设备上的Context和Stream数量。
+
+该功能默认关闭。可通过配置文件开启，在`[ascend_context]`中设置`enable_default_context`选项：
+
+|值 | 描述 |
+|:--- |:--- |
+|on | 复用调用方设置的ACL Context和Stream，模型不再单独创建。 |
+|off | 默认值，为每个模型单独创建ACL Context和Stream。 |
+
+开启该功能：
+
+```ini
+[ascend_context]
+enable_default_context=on
+```
+
+使用约束：
+
+1. 开启后，模型初始化时获取当前线程上已设置的ACL Context。因此需在模型`Build`前设置好当前Context（例如通过`aclrtSetCurrentContext`接口），否则模型加载失败。
+2. 复用的ACL Context由调用方负责创建和销毁。模型析构（`Finalize`）时不会销毁该Context，因此多个模型可共享同一个Context，销毁其中一个模型不影响其他模型；调用方需保证Context的生命周期覆盖所有使用它的模型。
+
 ### 预推理
 
 预推理是指在模型创建（Build）成功后，立即使用随机生成的输入数据自动执行一次推理，用于检测模型功能是否正常。
