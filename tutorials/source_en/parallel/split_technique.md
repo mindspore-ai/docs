@@ -118,7 +118,7 @@ class CoreAttention(nn.Cell):
 </tr>
 </table>
 
-Check the example of [FlashAttention](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/modules/flash_attention.py):
+Check the example of [FlashAttention](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/layers/flash_attention.py):
 <table>
 <tr>
 <td valign='top'>
@@ -160,7 +160,7 @@ class FlashAttention(Cell):
 </tr>
 </table>
 
-If classes that are open source and already paired with a strategy in MindSpore TransFormers are used directly, the external network does not need to configure the shard strategy for the operator again, e.g., [LlamaForCausalLM](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/models/llama/llama.py).
+If classes that are open source and already paired with a strategy in MindSpore TransFormers are used directly, the external network does not need to configure the shard strategy for the operator again.
 <table>
 <tr>
 <td valign='top'>
