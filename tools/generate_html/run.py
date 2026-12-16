@@ -511,8 +511,20 @@ def main(version, user, pd, WGETDIR, release_url, generate_list, api_detect):
 
             print("[lite] 安装 torch 及依赖开始")
             torch_inst_start = time.perf_counter()
+            #优先装 cudnn，强制只使用本地已下载的依赖
+            cudnn_whl = "nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl"
+            skip_whls = {
+                cudnn_whl,
+                "nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl",
+                "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+            }
+            print(f"安装依赖: {cudnn_whl}")
+            cmd_dep = [sys.executable, "-m", "pip", "install",
+                       "--no-index", "--find-links", ".", cudnn_whl]
+            subprocess.run(cmd_dep)
+
             for whl in whl_names:
-                if whl.startswith("torch-"):
+                if whl.startswith("torch-") or whl in skip_whls:
                     continue
                 print(f"安装依赖: {whl}")
                 cmd_dep = [sys.executable, "-m", "pip", "install", whl]
