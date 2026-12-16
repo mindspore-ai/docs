@@ -118,7 +118,7 @@ class CoreAttention(nn.Cell):
 </tr>
 </table>
 
-再看[FlashAttention](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/modules/flash_attention.py)的例子：
+再看[FlashAttention](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/layers/flash_attention.py)的例子：
 <table>
 <tr>
 <td valign='top'>
@@ -160,7 +160,8 @@ class FlashAttention(Cell):
 </tr>
 </table>
 
-若直接使用MindSpore TransFormers中开源且已经配好策略的类，则外部网络无需对算子再配置shard策略，如[LlamaForCausalLM](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/models/llama/llama.py)。
+若直接使用MindSpore TransFormers中开源且已经配好策略的类，则外部网络无需对算子再配置shard策略。
+
 <table>
 <tr>
 <td valign='top'>
