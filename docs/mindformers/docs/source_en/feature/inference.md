@@ -1,6 +1,6 @@
 # Inference
 
-[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/inference.md)
+[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_en/feature/inference.md)
 
 MindSpore Transformers dynamic graph (PyNative) supports **forward inference** directly on weights obtained from training or fine-tuning (batched greedy decoding), reusing the training YAML configuration and parallel strategies, with no weight conversion or graph compilation.
 

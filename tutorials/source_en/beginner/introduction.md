@@ -1,6 +1,6 @@
-[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/tutorials/source_en/beginner/introduction.md)
+[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/tutorials/source_en/beginner/introduction.md)
 
-**Introduction** || [Quick Start](https://www.mindspore.cn/tutorials/en/master/beginner/quick_start.html) || [Tensor](https://www.mindspore.cn/tutorials/en/master/beginner/tensor.html) || [Data Loading and Processing](https://www.mindspore.cn/tutorials/en/master/beginner/dataset.html) || [Model](https://www.mindspore.cn/tutorials/en/master/beginner/model.html) || [Autograd](https://www.mindspore.cn/tutorials/en/master/beginner/autograd.html) || [Train](https://www.mindspore.cn/tutorials/en/master/beginner/train.html) || [Save and Load](https://www.mindspore.cn/tutorials/en/master/beginner/save_load.html) || [Accelerating with Static Graphs](https://www.mindspore.cn/tutorials/en/master/beginner/accelerate_with_static_graph.html)
+**Introduction** || [Quick Start](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/quick_start.html) || [Tensor](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/tensor.html) || [Data Loading and Processing](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/dataset.html) || [Model](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/model.html) || [Autograd](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/autograd.html) || [Train](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/train.html) || [Save and Load](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/save_load.html) || [Accelerating with Static Graphs](https://www.mindspore.cn/tutorials/en/r2.12.0/beginner/accelerate_with_static_graph.html)
 
 # Overview
 
@@ -18,7 +18,7 @@ The overall architecture of MindSpore is as follows:
 4. MindSpore Science: AI + Scientific Computing Suite, designed for AI4S scenarios, it provides out-of-the-box model kits for multiple domains such as electromagnetics and pharmaceuticals, making it easier for the scientific computing field to integrate AI into development and application.
 5. MindSpore Transformers: Large Model Suite, provides developers with out-of-the-box mainstream large models and development kits.
 
-![MindSpore Architecture](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/docs/mindspore/source_en/features/images/arch_en.png)
+![MindSpore Architecture](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/docs/mindspore/source_en/features/images/arch_en.png)
 
 ### Design Philosophy
 
