@@ -595,7 +595,7 @@ MindRecord 是 MindSpore 提供的高效数据存储/读取模块，可以减少
 
 2. 启动模型微调
 
-   修改模型配置文件中数据集相关配置项之后，即可参考模型文档拉起模型微调任务，这里以[Qwen3 模型文档](https://atomgit.com/mindspore/mindformers/blob/master/configs/qwen3/README.md)为例。
+   修改模型配置文件中数据集相关配置项之后，即可参考模型文档拉起模型微调任务。
 
 ### 多源数据集
 
