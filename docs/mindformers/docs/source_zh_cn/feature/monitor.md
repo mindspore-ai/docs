@@ -1,6 +1,6 @@
 # 训练指标监控与 Profiling
 
-[![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/feature/monitor.md)
+[![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_zh_cn/feature/monitor.md)
 
 MindSpore Transformers 动态图（PyNative）在训练循环中提供两类可观测能力：
 

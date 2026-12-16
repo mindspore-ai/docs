@@ -1,6 +1,6 @@
 # Model Support Library
 
-[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/introduction/models.md)
+[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_en/introduction/models.md)
 
 This page serves as the unified **Model Support Library** for MindSpore Transformers. The current `master` branch is under development, and the latest stable release is **2.1.0**. The **Execution Mode** column in the table below indicates the runtime modes supported by each model:
 
@@ -15,9 +15,9 @@ Currently, PyNative is supported for: **DeepSeek-V3** (MoE + MLA + MTP). All oth
 |:---|:---|:---:|:---:|:---:|:---:|
 | [TeleChat3](https://atomgit.com/mindspore/mindformers/tree/r2.1.0/configs/telechat3) | 36B | Dense LLM | Mcore | Static Graph | 2.1.0 |
 | [TeleChat3-MoE](https://atomgit.com/mindspore/mindformers/tree/r2.1.0/configs/telechat3_moe) | 105B-A4.7B | Sparse LLM | Mcore | Static Graph | 2.1.0 |
-| [Qwen3](https://atomgit.com/mindspore/mindformers/tree/master/mindformers/models/qwen3) | 0.6B/1.7B/4B/8B/14B/32B | Dense LLM | Mcore | Static Graph | 2.1.0 |
+| [Qwen3](https://atomgit.com/mindspore/mindformers/tree/r2.2.0/mindformers/models/qwen3) | 0.6B/1.7B/4B/8B/14B/32B | Dense LLM | Mcore | Static Graph | 2.1.0 |
 | [Qwen3-MoE](https://atomgit.com/mindspore/mindformers/tree/r2.1.0/configs/qwen3_moe) | 30B-A3B/235B-A22B | Sparse LLM | Mcore | Static Graph | 2.1.0 |
-| [DeepSeek-V3](https://atomgit.com/mindspore/mindformers/tree/master/mindformers/models/deepseek3) | 671B | Sparse LLM | Mcore/Legacy | **PyNative** / Static Graph | 2.1.0, under development |
+| [DeepSeek-V3](https://atomgit.com/mindspore/mindformers/tree/r2.2.0/mindformers/models/deepseek3) | 671B | Sparse LLM | Mcore/Legacy | **PyNative** / Static Graph | 2.1.0, under development |
 | [GLM4.5](https://atomgit.com/mindspore/mindformers/tree/r2.1.0/configs/glm4_moe) | 106B-A12B/355B-A32B | Sparse LLM | Mcore | Static Graph | 2.1.0 |
 | [GLM4](https://atomgit.com/mindspore/mindformers/tree/r2.1.0/configs/glm4) | 9B | Dense LLM | Mcore/Legacy | Static Graph | 2.1.0 |
 | [Qwen2.5](https://atomgit.com/mindspore/mindformers/tree/r2.1.0/research/qwen2_5) | 0.5B/1.5B/7B/14B/32B/72B | Dense LLM | Legacy | Static Graph | 2.1.0 |

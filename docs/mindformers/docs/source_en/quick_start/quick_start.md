@@ -1,6 +1,6 @@
 # Quick Start
 
-[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/quick_start/quick_start.md)
+[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_en/quick_start/quick_start.md)
 
 ## Overview
 
@@ -18,7 +18,7 @@ For details about the complete process and detailed configuration of each capabi
 
 - MindSpore and MindSpore Transformers have been installed. For details, see [Installation Guide](../installation.md).
 - The Ascend hardware environment has been set up, and the CANN has been correctly configured.
-- A **Megatron dataset** (`.bin`/`.idx`) has been prepared. The repository script [`preprocess_indexed_dataset.py`](https://atomgit.com/mindspore/mindformers/blob/master/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) can be used to create a dataset (converting JSON to BIN/IDX). For details, see [Datasets](../feature/dataset.md).
+- A **Megatron dataset** (`.bin`/`.idx`) has been prepared. The repository script [`preprocess_indexed_dataset.py`](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) can be used to create a dataset (converting JSON to BIN/IDX). For details, see [Datasets](../feature/dataset.md).
 
 > **Configuring the Data Path Connection**
 >
@@ -26,7 +26,7 @@ For details about the complete process and detailed configuration of each capabi
 
 ## Step 1: Preparing the Configuration File
 
-The dynamic graph uses the YAML configuration in dataclass style. The top-level sections correspond to the weight, training, parallelism, optimizer, learning rate, data, and model. This page provides a complete example configuration for two devices [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml), which can be directly downloaded and used. The content of each section is as follows (for details about the complete field description, see [Configuration File Description](../feature/configuration.md)):
+The dynamic graph uses the YAML configuration in dataclass style. The top-level sections correspond to the weight, training, parallelism, optimizer, learning rate, data, and model. This page provides a complete example configuration for two devices [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml), which can be directly downloaded and used. The content of each section is as follows (for details about the complete field description, see [Configuration File Description](../feature/configuration.md)):
 
 ```yaml
 checkpoint:
@@ -111,7 +111,7 @@ The following settings configure `BlendedMegatronDatasetDataLoader` in this pret
 
 ### Model Section
 
-The `model` section of DeepSeek-V3 contains dozens of structure hyperparameters (`hidden_size`, `num_hidden_layers`, MoE routing, etc.), making manual writing both tedious and error-prone. The complete example configuration [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml) provided on this page already includes all `model` section fields (dataclass style and structure hyperparameter tiling). You can directly download and use it. You only need to ensure that `seq_length` is consistent with the dataset.
+The `model` section of DeepSeek-V3 contains dozens of structure hyperparameters (`hidden_size`, `num_hidden_layers`, MoE routing, etc.), making manual writing both tedious and error-prone. The complete example configuration [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml) provided on this page already includes all `model` section fields (dataclass style and structure hyperparameter tiling). You can directly download and use it. You only need to ensure that `seq_length` is consistent with the dataset.
 
 > The repository's `configs/deepseek3/pretrain_deepseek3_1b_8p.yaml` also uses the PyNative configuration structure. Model hyperparameters are defined directly under `model`, and `architectures` is a string.
 

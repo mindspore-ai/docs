@@ -1,11 +1,11 @@
 # Starting Tasks
 
-[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/docs/mindformers/docs/source_en/feature/start_task.md)
+[![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_en/feature/start_task.md)
 
 MindSpore Transformers dynamic graph (PyNative) training provides the one-click startup script `run_mindformer.py` and the distributed task startup script `msrun_launcher.sh`.
 
 - The `run_mindformer.py` script is used to start a task on a **single device**. It provides the capability of starting a pretrain task in one click.
-- The `msrun_launcher.sh` script is used to start distributed tasks on **single-node multi-device** or **multi-node multi-device** deployment. It uses the [msrun](https://www.mindspore.cn/tutorials/en/master/parallel/msrun_launcher.html) tool to start tasks on each device.
+- The `msrun_launcher.sh` script is used to start distributed tasks on **single-node multi-device** or **multi-node multi-device** deployment. It uses the [msrun](https://www.mindspore.cn/tutorials/en/r2.12.0/parallel/msrun_launcher.html) tool to start tasks on each device.
 
 ## 1 One-Click Startup Script run_mindformer
 
@@ -20,7 +20,7 @@ Run `run_mindformer.py` with Python from the MindSpore Transformers repository r
 
 ## 2 Distributed Task Startup Script
 
-The distributed task startup script `msrun_launcher.sh` is stored in the `scripts/` directory. It can automatically use the [msrun](https://www.mindspore.cn/tutorials/en/master/parallel/msrun_launcher.html) command to start distributed multi-process tasks based on the input parameters. The script can be used in the following ways:
+The distributed task startup script `msrun_launcher.sh` is stored in the `scripts/` directory. It can automatically use the [msrun](https://www.mindspore.cn/tutorials/en/r2.12.0/parallel/msrun_launcher.html) command to start distributed multi-process tasks based on the input parameters. The script can be used in the following ways:
 
 1. By default, 8 devices are running on a single node.
 
