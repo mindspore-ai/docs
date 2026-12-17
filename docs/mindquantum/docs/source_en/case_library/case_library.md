@@ -22,3 +22,9 @@ Comprehensive case tutorials in the field of universal quantum algorithms and va
   <li><a href="qnn_for_nlp.html">The Application of Quantum Neural Network in NLP</a></li>
   <li><a href="Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN.html">Solving QUBO Problems with Quantum Annealing Inspired Algorithms on Ascend CANN</a></li>
 </ul>
+
+## High-Performance Simulation and Hardware Acceleration
+
+<ul>
+  <li><a href="kunpeng_and_ascend_simulator_tutorial.html">High-Performance Quantum Circuit Simulation on Kunpeng and Ascend</a></li>
+</ul>

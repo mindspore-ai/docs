@@ -53,6 +53,7 @@ MindSpore Quantum Documentation
    case_library/vqe_for_quantum_chemistry
    case_library/qnn_for_nlp
    case_library/Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN
+   case_library/kunpeng_and_ascend_simulator_tutorial
 
 .. toctree::
    :glob:

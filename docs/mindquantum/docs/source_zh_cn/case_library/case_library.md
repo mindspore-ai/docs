@@ -24,3 +24,9 @@
   <li><a href="Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN.html">基于昇腾 CANN 的量子启发算法求解 QUBO 问题</a></li>
 </ul>
 
+## 高性能模拟与硬件加速
+
+<ul>
+  <li><a href="kunpeng_and_ascend_simulator_tutorial.html">基于鲲鹏与昇腾的高性能量子线路模拟</a></li>
+</ul>
+
