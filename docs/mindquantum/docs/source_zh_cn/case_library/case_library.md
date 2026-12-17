@@ -21,5 +21,6 @@
   <li><a href="vqe_for_quantum_chemistry.html">在量子化学计算中应用量子变分求解器</a></li>
   <li><a href="qnn_for_nlp.html">量子神经网络在自然语言处理中的应用</a></li>
   <li><a href="quantum_annealing_inspired_algorithm.html">量子退火启发式算法</a></li>
+  <li><a href="Solving_QUBO_Problems_with_Quantum_Annealing_Inspired_Algorithms_on_Ascend_CANN.html">基于昇腾 CANN 的量子启发算法求解 QUBO 问题</a></li>
 </ul>
 
