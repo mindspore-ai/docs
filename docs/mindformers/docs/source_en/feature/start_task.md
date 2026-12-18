@@ -4,12 +4,12 @@
 
 MindSpore Transformers dynamic graph (PyNative) training provides the one-click startup script `run_mindformer.py` and the distributed task startup script `msrun_launcher.sh`.
 
-- The `run_mindformer.py` script is used to start a task on a **single device**. It provides the capability of starting a pretrain task in one click.
+- The `run_mindformer.py` script is used to start a task on a **single device**. It provides the capability of starting a pre-training task in one click.
 - The `msrun_launcher.sh` script is used to start distributed tasks on **single-node multi-device** or **multi-node multi-device** deployment. It uses the [msrun](https://www.mindspore.cn/tutorials/en/r2.12.0/parallel/msrun_launcher.html) tool to start tasks on each device.
 
 ## 1 One-Click Startup Script run_mindformer
 
-Run `run_mindformer.py` with Python from the MindSpore Transformers repository root.
+Run `run_mindformer.py` with Python from the MindSpore Transformers repository root to start a task.
 
 ### Basic Parameters
 
@@ -22,7 +22,7 @@ Run `run_mindformer.py` with Python from the MindSpore Transformers repository r
 
 The distributed task startup script `msrun_launcher.sh` is stored in the `scripts/` directory. It can automatically use the [msrun](https://www.mindspore.cn/tutorials/en/r2.12.0/parallel/msrun_launcher.html) command to start distributed multi-process tasks based on the input parameters. The script can be used in the following ways:
 
-1. By default, 8 devices are running on a single node.
+1. By default, the script runs on 8 devices on a single node.
 
     ```bash
     bash scripts/msrun_launcher.sh [EXECUTE_ORDER]
@@ -34,13 +34,13 @@ The distributed task startup script `msrun_launcher.sh` is stored in the `script
     bash scripts/msrun_launcher.sh [EXECUTE_ORDER] [WORKER_NUM]
     ```
 
-3. Custom running is performed on a single node.
+3. Run with custom settings on a single node.
 
     ```bash
     bash scripts/msrun_launcher.sh [EXECUTE_ORDER] [WORKER_NUM] [MASTER_PORT] [LOG_DIR] [JOIN] [CLUSTER_TIME_OUT]
     ```
 
-4. Custom running is performed on multiple nodes.
+4. Run with custom settings on multiple nodes.
 
     ```bash
     bash scripts/msrun_launcher.sh [EXECUTE_ORDER] [WORKER_NUM] [LOCAL_WORKER] [MASTER_ADDR] [MASTER_PORT] [NODE_RANK] [LOG_DIR] [JOIN] [CLUSTER_TIME_OUT]
@@ -89,7 +89,7 @@ Execute the msrun startup script in the root directory of the MindSpore Transfor
 The parallel sharding dimension (such as FSDP/HSDP, TP, CP, PP, and EP) is determined by the `parallelism` section in the configuration file. Take the single-node 8-device scenario as an example. If the sharding is set to fsdp8, the corresponding YAML file fields are as follows:
 
 ```yaml
-training:                    # Training hyperparameters (the naming style is torchtitan).
+training:                    # Training hyperparameters (the naming style follows torchtitan).
   steps: 10                  # Total number of training steps.
   local_batch_size: 1        # Batch size of each device (per rank).
   global_batch_size: 8       # Global batch size per step = Sum of DP shards (used to compute the number of gradient accumulation steps).
@@ -130,7 +130,7 @@ After configuring the YAML file, use the `msrun_launcher.sh` script to start the
 bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" 8
 ```
 
-**Configuration sharding correspond to 8 devices**: The framework first computes the data parallelism degree and then shards it into `dp_replicate * dp_shard`:
+**How the configuration maps to 8 devices**: The framework first computes the data parallelism degree and then shards it into `dp_replicate * dp_shard`:
 
 - `data_parallel = world_size / (tensor_parallel * pipeline_parallel * context_parallel)` = `8 / (1*1*1)` = `8`
 - When `data_parallel_shard = -1` is used, `dp_replicate = 1` and `dp_shard = data_parallel = 8` are automatically set, indicating that all 8 devices are used for FSDP sharding.
@@ -140,7 +140,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" 8
 >
 > The framework requires **`dp_replicate * dp_shard * cp * tp * pp == world_size`** (that is, `--worker_num`). If this requirement is not met, an error is reported.
 >
-> **`expert_parallel` (EP) is not included in this product** — EP is a reshard of experts within the DP/TP dimension and should not be multiplied into `world_size`. For example, when setting `expert_parallel: 2` on two devices, the configuration `dp_shard=2, tp=1, pp=1, cp=1` (Product = 2 = world_size) still passes the verification. EP only determines how experts are distributed between the two devices.
+> **`expert_parallel` (EP) is not included in this product** — EP re-shards experts within the DP/TP dimension and should not be multiplied into `world_size`. For example, when setting `expert_parallel: 2` on two devices, the configuration `dp_shard=2, tp=1, pp=1, cp=1` (Product = 2 = world_size) still passes the verification. EP only determines how experts are distributed between the two devices.
 
 ### Multi-Node Multi-Device Startup
 
@@ -163,7 +163,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" \
 **Secondary node (node 1):**
 
 ```bash
-# Node 1, with primary node IP address 192.168.1.1, has the same launch command as node 0, with the only difference being the NODE_RANK parameter.
+# Node 1. With primary node IP address 192.168.1.1. Its launch command differs from that of node 0 only in NODE_RANK.
 bash scripts/msrun_launcher.sh "run_mindformer.py --config /path/to/your.yaml" \
   16 8 192.168.1.1 8118 1 output/msrun_log False 7200
 ```
@@ -174,7 +174,7 @@ The two commands **only differ in the value of `NODE_RANK`** (`0` and `1`), with
 >
 > If `NODE_RANK` is not set, MindSpore automatically allocates rank IDs (consecutive ranks on the same node). However, the rank IDs between nodes depend on the startup sequence of each node, which may lead to incorrect configuration and non-reproducibility. Therefore, **you must explicitly set `NODE_RANK` in multi-node scenarios**.
 
-Before starting a multi-node task, ensure that the network between nodes is normal, `MASTER_PORT` is not occupied, and all nodes use **the same code, configuration, and dataset path**. For a large cluster, if the networking is slow, you can increase the value of `CLUSTER_TIME_OUT`.
+Before starting a multi-node task, ensure that all nodes can communicate with each other, `MASTER_PORT` is not occupied, and all nodes use **the same code, configuration, and dataset path**. For a large cluster, if the networking is slow, you can increase the value of `CLUSTER_TIME_OUT`.
 
 ## 4 Startup with a Custom Script
 
@@ -211,7 +211,7 @@ Most startup failures are related to networking, ports, and differences between 
 | HCCL/networking timeout occurs or the cross-node collective communication error is reported.       | Check the node connectivity and HCCL configuration. Increase the value of `CLUSTER_TIME_OUT`. Ensure that the configuration of each node is consistent with the data path.                                                       |
 | A single device can run properly, but multiple devices fail to run.           | Most of the problems are caused by parallel configuration or collective communication. Check `dp_replicate * dp_shard * cp * tp * pp == world_size` (excluding the EP) first, and then check whether there are multi-node `NODE_RANK` or networking problems. |
 
-**Viewing logs:** `msrun` generates an independent log file for each worker in the `LOG_DIR` directory (the scheduler and each worker are recorded separately). If an error is reported during the first startup, check the log of the corresponding worker instead of the aggregated output on the frontend. When `JOIN` is set to `True`, `msrun` parses the log and reclaims the exit code.
+**Viewing logs:** `msrun` generates an independent log file for each worker in the `LOG_DIR` directory (the scheduler and each worker are recorded separately). If an error is reported during the first startup, check the log of the corresponding worker instead of the aggregated console output. When `JOIN` is set to `True`, `msrun` parses the log and reclaims the exit code.
 
 ## Related Documents
 

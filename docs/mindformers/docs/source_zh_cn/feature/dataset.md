@@ -100,7 +100,7 @@ MindSpore Transformers 提供了数据预处理脚本 [preprocess_indexed_datase
 
 4. 生成 `.bin` 或 `.idx` 数据文件
 
-   执行数据预处理脚本 [preprocess_indexed_dataset.py](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) 可上将原始文本数据通过模型的 tokenizer 转换为对应的 token id。
+   执行数据预处理脚本 [preprocess_indexed_dataset.py](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) 可将原始文本数据通过模型的 tokenizer 转换为对应的 token id。
 
    该脚本参数如下：
 
@@ -395,7 +395,7 @@ handler:
 
    上述的 `CustomHandler` 实现了数据集随机采样的处理操作。如果要实现其他功能，可以修改数据预处理操作并返回处理后的数据集。
 
-   同时，MindSpore Transformers 提供了 [BaseInstructDataHandler](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/dataset/handler/base_handler.py)，并内置了 tokenizer 配置功能。如果需要使用 tokenizer，可上继承 `BaseInstructDataHandler` 类。
+   同时，MindSpore Transformers 提供了 [BaseInstructDataHandler](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/dataset/handler/base_handler.py)，并内置了 tokenizer 配置功能。如果需要使用 tokenizer，可继承 `BaseInstructDataHandler` 类。
 
 2. 在 [\_\_init\_\_.py](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/dataset/handler/__init__.py) 中添加调用
 

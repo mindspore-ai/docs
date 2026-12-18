@@ -159,7 +159,7 @@ Mixed precision training refers to using different numerical precisions for diff
 
 Using BF16 for main computation on Ascend can significantly improve throughput. FP32 is retained for numerically sensitive operators such as normalization, softmax, and RoPE to balance speed and stability. Mixed precision is controlled by a group of **dtype** fields in the `model` section.
 
-**The model section is extensible**: setting `allow_extra` to `True` in the `model` section. The fields vary with the model. **The available dtype field names may vary depending on the model**. For example, `router_dense_type` is meaningful only for MoE models. These **dtype** fields do not have built-in default values in the code. The actual values come from the model YAML file. The values in the following table and example are based on the DeepSeek-V3 configuration `pynative_ds3.yaml`. Use the actual fields of the model in practice.
+**The model section is extensible**: The `model` section is extensible because `allow_extra` is `True`; its fields vary with the model. **The available dtype field names may vary depending on the model**. For example, `router_dense_type` is meaningful only for MoE models. These **dtype** fields do not have built-in default values in the code. The actual values come from the model YAML file. The values in the following table and example are based on the DeepSeek-V3 configuration `pynative_ds3.yaml`. Use the actual fields of the model in practice.
 
 ### Fields
 

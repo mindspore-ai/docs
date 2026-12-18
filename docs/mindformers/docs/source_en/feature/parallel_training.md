@@ -93,9 +93,9 @@ parallelism:
 
 ### 1.1 Overview
 
-By default, dynamic graphs use the **full-shard data parallelism (FSDP)** solution. In a shard group, parameters, gradients, and optimizer states are sharded. During forward and backward propagation, all-gather weights and reduce-scatter gradients are performed as required. The framework further divides data parallelism into two layers:
+By default, dynamic graphs use the **full-shard data parallelism (FSDP)** solution. In a shard group, parameters, gradients, and optimizer states are sharded. During forward and backward propagation, all-gather of weights and reduce-scatter of gradients are performed as required. The framework further divides data parallelism into two layers:
 
-- **`dp_shard` (shard degree)**: Parameters, gradients, and optimizer states are sharded within a group, saving graphics memory. All-gather and reduce-scatter communications are performed within the group.
+- **`dp_shard` (shard degree)**: Parameters, gradients, and optimizer states are sharded within a group, saving graphics memory. All-gather and reduce-scatter communication are performed within the group.
 - **`dp_replicate` (replica degree)**: Replicate the entire weight between groups and synchronize gradients only in the backward pass. This is classic data parallelism, which involves less communication but does not save graphics memory.
 
 If both are greater than 1, it is **hybrid sharded data parallelism (HSDP)**: intra-node sharding and cross-node replication, saving graphics memory and reducing cross-node communication. FSDP is enabled as long as `dp_shard > 1` or `cp > 1` is met.
@@ -354,7 +354,7 @@ If the number of layers cannot be exactly divided by the number of virtual stage
 
 #### Scenario 2: Explicitly specifying the layer range of each stage when the number of layers cannot be evenly distributed
 
-Each item in the list corresponds to a **physical stage** (the `i`th item for `pp_rank = i`). In each item, the layer ranges are separated by commas (,). The `interleave_num`th segment is the `k`th interleaved model block of the device, corresponding to the virtual stage number `k * pp + i`. The interval is written as `"start-end"` (closed interval) or single-layer `"n"`. All intervals must exactly cover `0` to `num_hidden_layers – 1` in the virtual stage sequence, and the layer numbers must increase.
+Each item in the list corresponds to a **physical stage** (the `i`th item for `pp_rank = i`). In each item, the layer ranges are separated by commas. The **k-th** segment is the k-th interleaved model block of the device, corresponding to the virtual stage number `k * pp + i`. The interval is written as `"start-end"` (closed interval) or single-layer `"n"`. All intervals must exactly cover `0` to `num_hidden_layers – 1` in the virtual stage sequence, and the layer numbers must increase.
 
 Take a 10-layer model (layer IDs 0–9) with `pp=2` and `interleave_num=2` as an example. If `10 % 4 != 0` cannot be evenly distributed, you can explicitly configure it as follows:
 

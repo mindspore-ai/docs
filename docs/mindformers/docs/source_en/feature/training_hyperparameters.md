@@ -14,7 +14,7 @@ bash scripts/msrun_launcher.sh "python run_mindformer.py --config xxx.yaml" ...
 
 ## Quick Reference for Selection
 
-**Optimizer selection**: Currently, dynamic graphs support `AdamW` and `Muon`.
+**Optimizer selection**: Currently, dynamic graph supports `AdamW` and `Muon`.
 
 | Dimension                | AdamW                       | Muon                                               |
 |--------------------|-----------------------------|----------------------------------------------------|
@@ -74,7 +74,7 @@ optimizer:
 The recommended settings for each key parameter are as follows:
 
 - **`betas`**: The first item controls the first-order momentum smoothing, and the second item controls the second-order moment smoothing. `[0.9, 0.95]` is commonly used for pretraining large models. For fine-tuning small data, you can set this parameter to `[0.9, 0.999]`.
-- **`eps`**: This parameter is used only as a value backup and generally does not need to be modified. If a division by zero exception occurs during a training in bf16, you can increase the value of this parameter (for example, to `1e-6`).
+- **`eps`**: This parameter is used only as a value backup and generally does not need to be modified. If a division by zero exception occurs during bf16 training, you can increase the value of this parameter (for example, to `1e-6`).
 - **`weight_decay`**: The value range for typical pretrainings is `0.01~0.1`. It works together with the `weight_decay_include` and `weight_decay_exclude` field to control the scope of effect.
 - **`weight_decay_include` and `weight_decay_exclude`**: Both are parameter name matching rule lists, used to override the default decay scope. Parameters matched by `include` are forcibly included in weight decay, and those matched by `exclude` are forcibly excluded. A common practice is to put LayerNorm, bias, and embedding into `exclude` and apply weight decay only to the weights of linear layers.
 
@@ -121,7 +121,7 @@ optimizer:
 |---------------------|------------|------|-----------------------------|-------------------------------------------------------------------------------------------------------------|
 | `weight_decay`      | float      | Optional  | `0.1`                       | Weight decay.                                                                                                       |
 | `momentum`          | float      | Optional  | `0.95`                      | Muon momentum coefficient.                                                                                                 |
-| `matched_adamw_rms` | float      | Optional  | `0.2`                       | RMS coefficient aligned with the AdamW update magnitude.                                                                                  |
+| `matched_adamw_rms` | float      | Optional  | `0.2`                       | RMS scaling coefficient aligned with the AdamW update magnitude.                                                                                  |
 | `nesterov`          | bool       | Optional  | `True`                      | Specifies whether to use Nesterov momentum.                                                                                          |
 | `eps`               | float      | Optional  | `1.0e-7`                    | Numerical stability parameter for Newton-Schulz normalization.                                                                                   |
 | `ns_steps`          | int        | Optional  | `5`                         | Number of Newton-Schulz iterations (valid only for flat `ns_coefficients` format).                                                            |
@@ -301,14 +301,14 @@ That is, each data parallel device processes `local_batch_size` samples per step
 
 Before each optimizer update, the global L2 norm (`_calculate_global_grad_norm`) of all parameter gradients is calculated. When the global norm exceeds `max_norm`, all gradients are scaled in place by the ratio of `max_norm/global norm` to reduce the norm to the threshold, suppressing gradient spikes and stabilizing training. For large model pretrainings, `1.0` is often used.
 
-> **max_norm** should be kept positive. Do not use **0** or a negative value to disable clipping. The dynamic graph path has no switch to disable clipping. The clipping logic is triggered when `clip_coef = max_norm/(Global norm + eps) < 1`. If `max_norm` is set to `0`, `clip_coef` is always less than 1, and the gradients are scaled to **0**, which means that the gradients are not updated. If it is set to a negative value, the gradients will be reversed. To perform weaker clipping, increase the value of `max_norm` instead of setting it to **0** or a negative value.
+> **max_norm** should be kept positive. Do not use **0** or a negative value to disable clipping. The dynamic graph path has no switch to disable clipping. The clipping logic is triggered when `clip_coef = max_norm/(global norm + eps) < 1`. If `max_norm` is set to `0`, `clip_coef` is always less than 1, and the gradients are scaled to **0**, which means that the gradients are not updated. If it is set to a negative value, the gradients will be reversed. To perform weaker clipping, increase the value of `max_norm` instead of setting it to **0** or a negative value.
 
 ### 3.3 Reproducibility seed and deterministic
 
 - `seed`: Unifies random sources such as initialization and data shuffling to ensure reproducibility for the same configuration.
 - `deterministic`: After this function is enabled, deterministic operators are forcibly used to ensure that the results of multiple runs are consistent bit by bit, facilitating debugging and accuracy alignment.
 
-> Using `deterministic` degrades performance. Deterministic computation sacrifices the parallel optimization of some operators, **significantly reducing the training throughput**. Enable this function only when checking accuracy issues or performing bit-by-bit reproduction experiments. Keep `deterministic: False` for a regular training.
+> Using `deterministic` degrades performance. Deterministic computation sacrifices the parallel optimization of some operators, **significantly reducing the training throughput**. Enable this function only when checking accuracy issues or performing bit-by-bit reproduction experiments. Keep `deterministic: False` for regular training.
 
 ## 4. Combination Examples (Complete YAML)
 

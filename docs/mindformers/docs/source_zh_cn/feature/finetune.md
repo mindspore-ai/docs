@@ -11,7 +11,7 @@ MindSpore Transformers 动态图（PyNative）支持**全参微调**与 **LoRA �
 - 微调数据集和与基座模型匹配的 tokenizer；
 - 已按[安装指南](../installation.md)安装 MindSpore Transformers 和 HyperParallel。
 
-微调数据集的制作和配置请参考[数据集文档的 HuggingFace 数据集章节](./dataset.md#huggingface-数据集)。
+微调数据集的制作和配置请参考[数据集文档的 Hugging Face 数据集章节](./dataset.md#huggingface-数据集)。
 
 ## 一、全参微调
 
@@ -28,7 +28,7 @@ checkpoint:
 
 | 字段 | 说明 |
 |---|---|
-| `load_path` | 加载完整基座权重。可以填写 HuggingFace 模型目录、训练保存根目录或 `iteration_*` 目录 |
+| `load_path` | 加载完整基座权重。可以填写 Hugging Face 模型目录、训练保存根目录或 `iteration_*` 目录 |
 | `no_load_optim` | 初次微调设为 `true`，只加载模型权重并新建优化器；断点续训时设为 `false` |
 
 其余 `training`、`optimizer`、`lr_scheduler`、`model`、`parallelism` 和数据配置沿用目标模型的动态图训练 YAML。启动命令见[启动训练](#四启动训练)。
