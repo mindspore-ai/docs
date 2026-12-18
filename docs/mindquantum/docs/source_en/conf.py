@@ -27,7 +27,7 @@ copyright = 'MindSpore'
 author = 'MindSpore'
 
 # The full version, including alpha/beta/rc tags
-release = 'master'
+release = '0.13'
 
 
 # -- General configuration ---------------------------------------------------
@@ -63,6 +63,8 @@ source_suffix = {
     '.rst': 'restructuredtext',
     '.md': 'markdown',
 }
+
+nbsphinx_allow_errors = True
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -288,6 +290,25 @@ sys.path.append(os.path.abspath('../../../../resource/custom_directives'))
 from custom_directives import IncludeCodeDirective
 from myautosummary import MsPlatformAutoSummary, MsNoteAutoSummary, MsMathAutoSummary
 
+def replace_release_links(app, docname, source):
+    if "RELEASE" not in docname.upper():
+        return
+    content = source[0]
+    # mindspore.cn 文档链接: /mindquantum/docs/.../master/
+    new_content = re.sub(
+        r'(https://www\.mindspore\.cn/mindquantum/docs[^"\s\)]*?)/master/',
+        r'\1/r0.13/',
+        content
+    )
+    # atomgit.com 仓库链接
+    new_content = re.sub(
+        r'(https://atomgit\.com/[^"\s\)]*?)/master/',
+        r'\1/r0.13/',
+        new_content
+    )
+    if new_content != content:
+        source[0] = new_content
+
 def setup(app):
     app.add_directive('msplatformautosummary', MsPlatformAutoSummary)
     app.add_directive('msnoteautosummary', MsNoteAutoSummary)
@@ -299,6 +320,7 @@ def setup(app):
     app.add_config_value('copy_repo', '', True)
     app.add_config_value('giturl', '', True)
     app.add_config_value('repo_whl', '', True)
+    app.connect('source-read', replace_release_links)
 
 src_release = os.path.join(os.getenv("MQ_PATH"), 'RELEASE.md')
 des_release = "./RELEASE.md"

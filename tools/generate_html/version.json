@@ -59,5 +59,16 @@
             "mindspore-2.11.0-cp312-cp312-linux_x86_64.whl",
             "hyper_parallel-1.0.0-cp312-cp312-linux_x86_64.whl"
         ]
+     },
+     {
+         "id" : 5 ,
+         "name" : "mindquantum",
+         "branch" : "r0.13",
+         "whl_path" : "2.11.0/MindQuantum/gpu/x86_64/cuda-11.1/",
+         "whl_name" : "mindquantum-0.13.0-cp312-cp312-linux_x86_64.whl",
+         "environ" : "MQ_PATH",
+         "uninstall_name" : "mindquantum",
+         "extra_whl_path" : "2.11.0/MindSpore/unified/x86_64/",
+         "extra_whl_name" : "mindspore-2.11.0-cp312-cp312-linux_x86_64.whl"
      }
 ]
