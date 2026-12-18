@@ -123,7 +123,7 @@ The following uses the `wikitext-103` dataset as an example to describe how to c
 
    The value of `tokenizer-type` can be `'HuggingFaceTokenizer'` or `'AutoRegister'`. If this parameter is set to `'HuggingFaceTokenizer'`, the AutoTokenizer class of the transformers library uses the tokenizer in the local Hugging Face repository for instantiation. If this parameter is set to `'AutoRegister'`, the external tokenizer class specified by the `register_path` and `auto_register` parameters is called.
 
-   The [LlamaTokenizerFast](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base/blob/main/tokenizer_config.json) and [vocabulary](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base/blob/main/tokenizer.json) in the [Deepseek-V3 repository](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base) are used as examples. If the corresponding repository does not exist on the localhost, manually download the configuration file (tokenizer_config.json) and vocabulary file (tokenizer.json) to a local directory, for example, `/path/to/huggingface/tokenizer`. Run the following command to process the dataset:
+   The [LlamaTokenizerFast](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base/blob/main/tokenizer_config.json) and [vocabulary](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base/blob/main/tokenizer.json) in the [Deepseek-V3 repository](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base) are used as examples. If the corresponding repository does not exist locally, manually download the configuration file (tokenizer_config.json) and vocabulary file (tokenizer.json) to a local directory, for example, `/path/to/huggingface/tokenizer`. Run the following command to process the dataset:
 
    ```shell
    python toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py \
@@ -183,10 +183,10 @@ The configuration items of `BlendedMegatronDatasetDataLoader` are described as f
 | `config.seed`                       | int  |  Optional |   `1234`    | Random seed for dataset sampling. The Megatron dataset randomly samples and concatenates samples based on this value.                                            |
 | `config.split` | str | Required with `data_path` | None | Comma-separated train, validation, and test ratios. This pretraining example uses only the training set, so set the ratio to `"1, 0, 0"`. Omit `split` when supplying per-split paths such as `train_data_path`. |
 | `config.seq_length`                 | int  |  Required |      -      | Sequence length of the data returned by the dataset, which must be the same as the sequence length of the training model.                                                          |
-| `config.eod_mask_loss`              | bool |  Optional |   `false`   | Specifies whether to compute the loss at the end of the eod.                                                                    |
-| `config.reset_position_ids`         | bool |  Optional |   `false`   | Specifies whether to reset **position_ids** at the end of the eod.                                                            |
+| `config.eod_mask_loss`              | bool |  Optional |   `false`   | Specifies whether to compute the loss at the eod.                                                                    |
+| `config.reset_position_ids`         | bool |  Optional |   `false`   | Specifies whether to reset **position_ids** at the eod.                                                            |
 | `config.create_attention_mask`      | bool |  Optional |   `true`    | Specifies whether to return **attention_mask**.                                                                 |
-| `config.reset_attention_mask`       | bool |  Optional |   `false`   | Specifies whether to reset the **attention_mask** at the end of the eod and return a ladder-like **attention_mask**. This parameter is valid only under the condition of `create_attention_mask=true`. |
+| `config.reset_attention_mask`       | bool |  Optional |   `false`   | Specifies whether to reset the **attention_mask** at the eod and return a ladder-like **attention_mask**. This parameter is valid only under the condition of `create_attention_mask=true`. |
 | `config.create_compressed_eod_mask` | bool |  Optional |   `false`   | Specifies whether to return the compressed **attention_mask** (that is, `actual_seq_len`). This parameter has a higher priority than `create_attention_mask`.           |
 | `config.eod_pad_length`             | int  |  Optional |    `128`    | Length of the compressed **attention_mask**. This parameter is valid only under the condition of `create_compressed_eod_mask=true`.                   |
 | `config.eod`                        | int  |  Required |      -      | Token ID of eod in the dataset.                                                                 |
@@ -225,7 +225,7 @@ MindSpore Transformers interconnects with the [Hugging Face Datasets](https://hu
 
 > To use HF datasets in MindSpore Transformers, you need to understand the basic functions of the `datasets` third-party library, such as dataset loading and processing. For details, see [link](https://huggingface.co/docs/datasets/loading).
 >
-> If the Python version is earlier than 3.10, install a version earlier than aiohttp 3.8.1.
+> If the Python version is earlier than 3.10, install an aiohttp version earlier than 3.8.1.
 
 ### Configuration Description
 
@@ -485,8 +485,8 @@ After modifying the configuration file, you can start a fine-tuning task by refe
 
 MindSpore Transformers implements the packing function of datasets. It is mainly used to concatenate multiple short sequences into a fixed-length long sequence in foundation model training tasks to improve training efficiency. Currently, two strategies are supported, which can be configured using `pack_strategy`.
 
-1. **pack**: Multiple samples are concatenated into a fixed-length sequence. If the length of a sample to be concatenated exceeds the maximum length specified by `seq_length`, the sample is placed in the next sample to be concatenated.
-2. **truncate**: Multiple samples are concatenated into a fixed-length sequence. If the length of a sample to be concatenated exceeds the maximum length specified by `seq_length`, the sample is truncated and the remaining part is placed in the next sample to be concatenated.
+1. **pack**: Multiple samples are concatenated into a fixed-length sequence. If the length of a sample to be concatenated exceeds the maximum length specified by `seq_length`, the sample is carried over to the next concatenation.
+2. **truncate**: Multiple samples are concatenated into a fixed-length sequence. If the length of a sample to be concatenated exceeds the maximum length specified by `seq_length`, the sample is truncated and the remaining part is placed in the next sample.
 
 This function is implemented using the `PackingHandler` class. The final output contains only the `input_ids`, `labels`, and `actual_seq_len` fields.
 
@@ -587,7 +587,7 @@ You can generate a MindRecord dataset for `qwen3-8b` model fine-tuning by referr
      numa_enable: false
    ```
 
-   To use the MindRecord dataset in a model training task, modify the following configuration items in the `dataloader` file:
+   To use the MindRecord dataset in a model training task, modify the following configuration items in `dataloader`:
 
    - `type`: data_loader type. Set this parameter to `MindDataset` when a MindRecord dataset is used.
    - `dataset_files`: path of the MindRecord data file. It can be the path of a single `.mindrecord` file, a list containing multiple file paths, or a directory containing `.mindrecord` files.

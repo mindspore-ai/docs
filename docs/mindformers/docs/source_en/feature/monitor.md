@@ -168,7 +168,7 @@ Behavior details (`on_step_end` and `max_logits_monitor.py:58-78`):
 - The optimizer is **Muon** and `qk_clip_enabled` is `True`.
 - `MaxLogitsMonitor` has been configured in `callbacks`.
 
-When either of the preceding condition is met, `track_max_attention_logit` is set to `True`. This assembly is triggered during Trainer initialization (`trainer/trainer.py:230`), and ensures that a `MaxLogitsMonitor` is present in `ensure_max_logits_reset_callback` to handle the reset (`trainer.py:918`).
+When either of the preceding conditions is met, `track_max_attention_logit` is set to `True`. This assembly is triggered during Trainer initialization (`trainer/trainer.py:230`), and ensures that a `MaxLogitsMonitor` is present in `ensure_max_logits_reset_callback` to handle the reset (`trainer.py:918`).
 
 Therefore, in the **Muon + QK clip** scenario, even if no `MaxLogitsMonitor` is explicitly written, the framework automatically adds one for resetting. To view layer-by-layer logs, it is still recommended to explicitly write one and set `step_interval`.
 
@@ -262,7 +262,7 @@ profiler:
 
 #### Scenario C: Including memory and call stack (Level 2)
 
-To check the peak graphics memory usage or attribute time consumption to the Python call stack, enable Level 2 and enable memory and call stack collection (which has the highest overhead). In this case, you are advised to collect data for only a single device and a small number of steps):
+To check the peak graphics memory usage or attribute time consumption to the Python call stack, enable Level 2 and enable memory and call stack collection (which has the highest overhead). In this case, you are advised to collect data for only a single device and a small number of steps:
 
 ```yaml
 profiler:
