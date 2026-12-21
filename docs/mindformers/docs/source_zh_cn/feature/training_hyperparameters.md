@@ -289,7 +289,7 @@ training:
 
 ### 3.1 批大小与梯度累积步数
 
-`global_batch_size`, `local_batch_size` 与 `data_parallel`（数据并行度）三者共同决定**每步是否需要梯度累积**：
+`global_batch_size`、`local_batch_size` 与 `data_parallel`（数据并行度）三者共同决定**每步是否需要梯度累积**：
 
 ```text
 梯度累积步数 = global_batch_size // (local_batch_size × data_parallel)

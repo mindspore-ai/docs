@@ -17,12 +17,12 @@ MindSpore Transformers dynamic graph (PyNative) provides various functions for t
 | Function               | Description                                                                          |
 |-------------------|------------------------------------------------------------------------------|
 | Dataset              | Megatron dataset (`BlendedMegatronDatasetDataLoader`) with preprocessed `.bin`/`.idx`, supporting multi-source mixing.|
-| Hyperparameters and optimizers for training        | AdamW/Muon optimizer and learning rate strategy with warmup.                                           |
+| Hyperparameters and optimizers for training        | AdamW/Muon optimizers and learning rate strategy with warmup.                                           |
 | Distributed parallel training          | DP/FSDP, TP, PP, CP, EP, and SP multi-dimensional hybrid parallelism.                                              |
-| Training memory optimization           | Recomputing (full/select), fine-grained SWAP, and CPU offload.                                      |
+| Training memory optimization           | Recomputation (full/select), fine-grained SWAP, and CPU offload.                                      |
 | Safetensors weights   | Safetensors sharded saving and loading, supporting asynchronous saving and redundancy elimination.                                            |
 | Resumable training             | Step-level resumable training, reducing the cost caused by interruptions in large-scale training.                                                     |
-| Training metric monitoring and profiling| grad/param norm, loss monitoring, and MaxLogits numerical health monitoring and performance analysis.                                |
+| Training metric monitoring and profiling| grad/param norms, loss monitoring, and MaxLogits numerical health monitoring and performance analysis.                                |
 | Other training features           | Gradient accumulation, gradient clipping, and operator fusion.                                                            |
 
 ## Inference Functions

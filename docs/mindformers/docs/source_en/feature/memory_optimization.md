@@ -6,7 +6,7 @@ In foundation model training, **activation** is the main source of the graphics 
 
 ## I. Concept and Necessity of Graphics Memory Optimization
 
-The graphics memory usage of foundation model training mainly comes from four parts: **model weights**, **optimizer state**, **gradients**, and **activations**. The first three can be distributed to multiple cards through parallel splitting (TP/PP/EP), while activation size depends heavily on sequence length, batch size, and number of layers, and **are usually the graphics memory bottleneck in foundation model training**.
+The graphics memory usage of foundation model training mainly comes from four parts: **model weights**, **optimizer state**, **gradients**, and **activations**. The first three can be distributed to multiple cards through parallel splitting (TP/PP/EP), while activation size depends heavily on sequence length, batch size, and number of layers, and **is usually the graphics memory bottleneck in foundation model training**.
 
 Therefore, the core goal of graphics memory optimization is to reduce the graphics memory usage of activations without changing the numerical results. The essence is to **trade other resources for graphics memory**, mainly in two ways:
 
@@ -41,8 +41,8 @@ Based on the offloading granularity, it is divided into two types:
 
 > **Essential Differences Between Recomputation and Swap**
 >
-> - **Recomputation**: Discard the forward activations and recompute them during backpropagation — use **computing power** to exchange for graphics memory.
-> - **Swap**: Retain the activations but move them to the CPU memory and prefetch them back to the NPU before backpropagation — use **PCIe bandwidth/latency** to exchange for graphics memory.
+> - **Recomputation**: Discard the forward activations and recompute them during backpropagation — trade **computing power** for graphics memory.
+> - **Swap**: Retain the activations but move them to the CPU memory and prefetch them back to the NPU before backpropagation — trade **PCIe bandwidth/latency** for graphics memory.
 
 ## III. Supported Scenarios and Configuration Methods
 

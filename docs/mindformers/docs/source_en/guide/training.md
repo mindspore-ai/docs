@@ -27,7 +27,7 @@ The following describes the key processes of MindSpore Transformers in LLM pretr
 
 #### Specifying the Model Specifications
 
-MindSpore Transformers supports different series of pretraining models, such as some typical specifications of DeepSeek and Qwen3 series. Currently, dynamic graphs (PyNative) support two types of model structures: **DeepSeek-V3** (MoE + MLA + MTP) and **Qwen3** (Dense), with the corresponding implementation located in `mindformers/models/*/modeling_*_pynative.py`. Other existing models are implemented as static graphs. For details, see [Model Support Library](../introduction/models.md).
+MindSpore Transformers supports different series of pretraining models, such as some typical specifications of DeepSeek and Qwen3 series. Currently, dynamic graphs (PyNative) support two types of model structures: **DeepSeek-V3** (MoE + MLA + MTP), with the corresponding implementation located in `mindformers/models/*/modeling_*_pynative.py`. Other existing models are implemented as static graphs. For details, see [Model Support Library](../introduction/models.md).
 
 Dynamic graphs use a **layered abstraction + modular** design. `GPTModel` (general pretrained model) serves as the unified model interface, which combines modular interfaces such as `TransformerBlock`, `MoELayer`, `Attention`, `Linear`, `Embedding`, and `Norm` and uses the `ModuleSpec` mechanism to flexibly build models. The model structure and hyperparameters are explicitly configured in the `model` section of the YAML configuration file. (`model_type` and `architectures` are fixed fields, and other structure hyperparameters are transparently passed to the model class.) Currently, dynamic graphs do not support automatic combination of Hugging Face `config.json` through `pretrained_model_dir`. Structure parameters must be explicitly specified in the YAML file. For details about the overall structure of dynamic graphs, see [Overall Structure](../introduction/overview.md).
 
@@ -140,7 +140,7 @@ Except the preceding configuration items, all configuration items of training ta
 
 MindSpore Transformers dynamic graph training supports single-node multi-device and multi-node multi-device distributed training. The cluster scale can be expanded from a single node with eight devices to ultra-large-scale distributed training with tens of thousands of devices. Dynamic graph training is started through [run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/run_mindformer.py). The entry point always runs in **PYNATIVE_MODE**, and no mode parameter is required.
 
-- **Single-device startup**: Use `run_mindformer.py` to start a task and select a specific device using the environment variable `ASCEND_RT_VISIBLE_DEVICES`.
+- **Single-device startup**: Start a task with `run_mindformer.py`, and select a device by setting the environment variable `ASCEND_RT_VISIBLE_DEVICES`.
 
   `ASCEND_RT_VISIBLE_DEVICES` is used to control the physical NPUs visible to the current process. The value is a device number or a device number list. For example, `=0` indicates that only physical device 0 is visible to the process. To use device 3, set the value to `=3`. If there are multiple devices, you can set the value to a list such as `=0,1,2,3`. If this parameter is not explicitly specified, all devices are used by default.
 

@@ -2,7 +2,7 @@
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_en/feature/inference.md)
 
-MindSpore Transformers dynamic graph (PyNative) supports **forward inference** directly on weights obtained from training or fine-tuning (batched greedy decoding), reusing the training YAML configuration and parallel strategies, with no weight conversion or graph compilation.
+MindSpore Transformers dynamic graph (PyNative) supports **forward inference** (batched greedy decoding) directly on weights obtained from training or fine-tuning, reusing the training YAML configuration and parallel strategies, with no weight conversion or graph compilation.
 
 An inference task consists of the following steps:
 
@@ -46,11 +46,11 @@ The `inference` section supports the following fields:
 
 Inference uses the single `checkpoint.load_path` entry for both weights and tokenizer. The path must be a valid directory in which weights can be recognized, and the format is detected automatically:
 
-- HuggingFace safetensors weights: the directory contains `model.safetensors` or `*model.safetensors.index.json`.
+- Hugging Face safetensors weights: the directory contains `model.safetensors` or `*model.safetensors.index.json`.
 - MindFormers weights: the training save root directory or an `iteration_*` directory under it. Only model weights are loaded; optimizer states are not read.
 - Adapter-only directories: `checkpoint.base_load_path` must additionally point to the base weights.
 
-The tokenizer is loaded from the same directory, which must contain at least one of `tokenizer.json`, `tokenizer_config.json`, `vocab.json`, `merges.txt`, `tokenizer.model`, or `spiece.model`. HuggingFace weights usually include the tokenizer. MindFormers checkpoints store weights only, so copy the tokenizer files into that directory manually; otherwise an error indicating missing tokenizer files is reported.
+The tokenizer is loaded from the same directory, which must contain at least one of `tokenizer.json`, `tokenizer_config.json`, `vocab.json`, `merges.txt`, `tokenizer.model`, or `spiece.model`. Hugging Face weights usually include the tokenizer. MindFormers checkpoints store weights only, so copy the tokenizer files into that directory manually; otherwise an error indicating missing tokenizer files is reported.
 
 The tokenizer's `pad_token_id` is used for right padding and for holding invalid samples. If it is not defined, `eos_token_id` is used instead; if neither exists, an error is reported.
 
@@ -97,7 +97,7 @@ bash scripts/msrun_launcher.sh \
   "run_mindformer.py --config /path/to/predict.yaml" 8
 ```
 
-For multi-node launch, see [Starting Tasks](./start_task.md). The appearance of `Running MindFormers in PYNATIVE_MODE.` in the startup logs indicates that the dynamic graph flow has been entered.
+For multi-node launch, see [Starting Tasks](./start_task.md). The appearance of `Running MindFormers in PYNATIVE_MODE.` in the startup logs indicates that the dynamic graph flow has started.
 
 ## 4. Viewing Inference Results
 
