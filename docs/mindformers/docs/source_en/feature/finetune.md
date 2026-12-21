@@ -11,7 +11,7 @@ Both fine-tuning methods are launched via `run_mindformer.py --config <yaml>` an
 - A fine-tuning dataset and a tokenizer matching the base model;
 - MindSpore Transformers and HyperParallel installed according to the [Installation Guide](../installation.md).
 
-For dataset preparation and configuration, refer to the [HuggingFace Dataset section in the Dataset documentation](./dataset.md#hugging-face-datasets).
+For dataset preparation and configuration, refer to the [Hugging Face Dataset section in the Dataset documentation](./dataset.md#hugging-face-datasets).
 
 ## 1. Full-Parameter Fine-Tuning
 
@@ -28,7 +28,7 @@ checkpoint:
 
 | Field | Description |
 |---|---|
-| `load_path` | Loads the complete base weights. Can be a HuggingFace model directory, a training save root directory, or an `iteration_*` directory |
+| `load_path` | Loads the complete base weights. Can be a Hugging Face model directory, a training save root directory, or an `iteration_*` directory |
 | `no_load_optim` | Set to `true` for the first fine-tuning run to load only model weights and create a new optimizer; set to `false` for resumable training |
 
 The remaining `training`, `optimizer`, `lr_scheduler`, `model`, `parallelism`, and data configurations follow the target model's dynamic graph training YAML. For the launch command, see [Starting Training](#4-starting-training).
