@@ -10,6 +10,20 @@ A: CANN 8.5.0 has completed the open-source and open-architecture upgrade, consi
 
 ## Installing by Using Pip
 
+### Q: What should I do if pip reports `externally-managed-environment` when installing MindSpore on Ubuntu 24.04?
+
+A: This error means the operating system package manager manages the system Python environment. Install MindSpore in a virtual environment. Start with the following commands:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip --version
+```
+
+If creating the environment fails because `ensurepip` is unavailable, install `python3-venv` using the system package manager and retry. After activating the environment, select the command that matches your Python version and hardware on the [installation page](https://www.mindspore.cn/install/en). Replace `pip` at the start of the command with `python -m pip` and keep the remaining arguments.
+
+<br/>
+
 ### Q: What should I do if an error message `ERROR: mindspore_{VERSION}.whl is not a supported wheel on this platform` is displayed when I install MindSpore using pip?
 
 A: pip checks compatibility of wheel package and current Python environment by verifying the file name. For example, when installing mindspore_ascend-1.2.0-cp37-cp37m-linux_aarch64.whl, pip checks whether:
