@@ -38,7 +38,7 @@ A: You can refer to the following steps to reduce CPU consumption (mainly due to
 
 <br/>
 
-### Q: Why there is no difference between the parameter `shuffle` in `GeneratorDataset`, and `shuffle=True` and `shuffle=False` when the task is run?
+### Q: Why is there no difference between the parameter `shuffle` in `GeneratorDataset`, and `shuffle=True` and `shuffle=False` when the task is run?
 
 A: If `shuffle` is enabled, the input `Dataset` must support random access (for example, the user-defined `Dataset` has the `getitem` method). If data is returned in `yield` mode in the user-defined `Dataset`, random access is not supported. For details, see section [GeneratorDataset example](https://www.mindspore.cn/docs/en/master/api_python/dataset/mindspore.dataset.GeneratorDataset.html).
 
@@ -191,7 +191,7 @@ A: Firstly, above error refers to failed sending data to the device through the 
 
 2. **When error raised in the graph compiling stage, as training has not started** (for example, the loss has not been printed in the log), please check the error log if there are errors reported by the network related operators or the environment configuration resulted Errors (such as hccl.json is incorrect, resulted abnormal initialization of multi-card communication)
 
-3. **When error raised during the training process**, usually this is caused by the mismatch between the amount of data (batch number) has been sent and the amount of data (step number) required for network training. You can print and check the number of batches of an epoch with [get_dataset_size](https://www.mindspore.cn/docs/en/master/api_python/dataset/dataset_method/attribute/mindspore.dataset.Dataset.get_dataset_size.html) interface, several possible reason are as follows:
+3. **When error raised during the training process**, usually this is caused by the mismatch between the amount of data (batch number) has been sent and the amount of data (step number) required for network training. You can print and check the number of batches of an epoch with [get_dataset_size](https://www.mindspore.cn/docs/en/master/api_python/dataset/dataset_method/attribute/mindspore.dataset.Dataset.get_dataset_size.html) interface, several possible reasons are as follows:
 
     - With checking the print times of loss to figure out that when data amount(trained steps) is just an integer multiple of the batches number in an epoch, there may be a processing existence problem in the data processing part involving Epoch processing, such as the following case:
 
@@ -203,7 +203,7 @@ A: Firstly, above error refers to failed sending data to the device through the 
 
     - The data processing performance is slow, and cannot keep up with the speed of network training. For this case, you can use the profiler tool to see if there is an obvious iteration gap, or manually iterating the dataset, and print the average single batch time if it is longer than the combined forward and backward time of the network. There is a high probability that the performance of the data processing part needs to be optimized if yes.
 
-    - During the training process, the occurrence of abnormal data may resulted in exception, causing sending data failed. In this case, there will be other `ERROR` logs that shows which part of the data processing process is abnormal and checking advice. If it is not obvious, you can also try to find the abnormal data by iterating each data batch in the dataset (such as turning off shuffle, and using dichotomy).
+    - During the training process, the occurrence of abnormal data may result in exception, causing sending data failed. In this case, there will be other `ERROR` logs that show which part of the data processing process is abnormal and checking advice. If it is not obvious, you can also try to find the abnormal data by iterating each data batch in the dataset (such as turning off shuffle, and using dichotomy).
 
 4. **When after training** the log is printed (this is probably caused by forced release of resources), this error can be ignored.
 
@@ -387,7 +387,7 @@ A: When the `GeneratorDataset` is used to load Numpy array returned by Pyfunc, M
 
 ### Q: How to determine the cause of GetNext timeout based on the exit status of data preprocessing?
 
-A: When using the data sinking mode (where `data preprocessing` -> `sending queue` -> `network computing` form the pipeline mode) for training and there is a GetNext timeout error, the data preprocessing module will output status information to help users analyze the cause of the error. Users can enable log output through the environment variable `export MS_SUBMODULE_LOG_v={MD:1}`. `channel_name` represents the name of the data channel sent by the host to the device side, `have_sent` represents the total number of data sent to the device, `host_queue` represents the size of the host side queue for the last 10 times, `device_queue` represents the size of the device side queue for the last 10 times, `push_first_start_time` and `push_first_end_time` represent the starting time and the ending time of the first data sent by the host to the device side, and `push_start_time` and `push_end_time` represent the starting time and the ending time of the last 10 data sent by the host to the device side. Users can see the following situations in the log, and for the specific reasons and improvement methods, refer to:
+A: When using the data sinking mode (where `data preprocessing` -> `sending queue` -> `network computing` form the pipeline mode) for training and there is a GetNext timeout error, the data preprocessing module will output status information to help users analyze the cause of the error. Users can enable log output through the environment variable `export MS_SUBMODULE_LOG_v={MD:1}`. `channel_name` represents the name of the data channel sent by the host to the device side, `have_sent` represents the total number of data sent to the device, `host_queue` represents the size of the host side queue for the last 10 times, `device_queue` represents the size of the device side queue for the last 10 times, `push_first_start_time` and `push_first_end_time` represent the starting time and the ending time of the first data sent by the host to the device side, and `push_start_time` and `push_end_time` represent the starting time and the ending time of the last 10 data sent by the host to the device side. Users can see the following situations in the log, and for the specific reasons and improvement methods, refer to the following descriptions.
 
 1. When the log output is similar to the following, it indicates that the data preprocessing has not generated any data that can be used for training.
 
@@ -435,7 +435,7 @@ A: When using the data sinking mode (where `data preprocessing` -> `sending queu
 
     Improvement method: View the time difference between the last item of `push_end_time` and GetNext error reporting time. If the default GetNext timeout is exceeded (default: 1900s, and can be modified through  `mindspore.device_context.ascend.op_debug.execute_timeout(xx)`), it indicates poor data preprocessing performance. Please refer to [Optimizing the Data Processing](https://www.mindspore.cn/tutorials/en/master/dataset/optimize.html) to improve data preprocessing performance.
 
-4. When the log output is similar to the following, it indicates that data preprocessing has generated 182 batches of data and the 183st batch of data is being sent to the device. And the `device_queue` shows that there is sufficient data cache on the device side.
+4. When the log output is similar to the following, it indicates that data preprocessing has generated 182 batches of data and the 183rd batch of data is being sent to the device. And the `device_queue` shows that there is sufficient data cache on the device side.
 
     ```
     channel_name: 29475464-f51b-11ee-b72b-8feb6783b0c3

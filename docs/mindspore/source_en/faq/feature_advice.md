@@ -84,7 +84,7 @@ A: ModelArts is Huawei public cloud online training and inference platform, and 
 
 <br/>
 
-### Q: The recent announced programming language such as taichi got Python extensions that could be directly used as `import taichi as ti`. Does MindSpore have similar support?
+### Q: The recently announced programming language such as taichi got Python extensions that could be directly used as `import taichi as ti`. Does MindSpore have similar support?
 
 A: MindSpore supports Python native expression and `import mindspore` related package can be used.
 
