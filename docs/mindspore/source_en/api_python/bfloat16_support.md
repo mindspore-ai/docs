@@ -4,9 +4,9 @@
 
 ## Overview
 
-bfloat16 (BF16) is a new floating-point format that can accelerate machine learning (deep learning training, in particular) algorithms.
+bfloat16 (BF16) is a new floating-point format that can accelerate machine learning algorithms, deep learning training in particular.
 
-FP16 format has 5 bits of exponent and 10 bits of mantissa, while BF16 has 8 bits of exponent and 7 bits of mantissa. Compared to FP32, while reducing the precision (only 7 bits mantissa), BF16 retains a range that is similar to FP32, which makes it appropriate for deep learning training.
+The FP16 format has 5 bits of exponent and 10 bits of mantissa, while BF16 has 8 bits of exponent and 7 bits of mantissa. Compared with FP32, BF16 reduces the precision (only 7 bits of mantissa) but keeps a similar range, which makes it suitable for deep learning training.
 
 ## Support List
 

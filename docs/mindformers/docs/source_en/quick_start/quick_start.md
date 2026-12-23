@@ -9,10 +9,10 @@ This section helps you quickly use dynamic graphs (PyNative) to complete an LLM 
 Dynamic graph training uses the unified script `run_mindformer.py` as the entry point and calls the dynamic graph trainer `mindformers.trainer.Trainer`. The trainer builds the model, dataset, and optimizer and drives the training loop. A task can be summarized into three steps:
 
 1. **Preparing the configuration file**: Compile a dynamic graph YAML file to connect the model, data, parallelism, and optimizer.
-2. **Starting training**: Use `msrun` to start multi-device training.
+2. **Starting training**: Use `scripts/msrun_launcher.sh` to start multi-device training.
 3. **Viewing the result**: Check the logs to ensure that the loss/grad norm decreases properly in each step.
 
-For details about the complete process and detailed configuration of each capability, see [Function Overview](../feature/overview.md). (The training guide and feature pages will be released later.)
+For details about the complete process and detailed configuration of each capability, see [Function Overview](../feature/overview.md).
 
 ## Prerequisites
 
@@ -20,13 +20,13 @@ For details about the complete process and detailed configuration of each capabi
 - The Ascend hardware environment has been set up, and the CANN has been correctly configured.
 - A **Megatron dataset** (`.bin`/`.idx`) has been prepared. The repository script [`preprocess_indexed_dataset.py`](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py) can be used to create a dataset (converting JSON to BIN/IDX). For details, see [Datasets](../feature/dataset.md).
 
-> **Configuring the Data Path Connection**
+> **How the Data Path Maps to the Configuration**
 >
 > The preprocessing output is a pair of `xxx.bin` and `xxx.idx` files. The file name is in the format of `<output-prefix>_text_document.bin` (the suffix `_text_document` is added by default in the script). In the YAML file on this page, `train_dataset.dataloader.config.data_path` must be set to the **prefix containing the suffix**. For example, if `--output-prefix /path/megatron_data` is used, `/path/megatron_data_text_document.bin` will be generated. In this case, `/path/megatron_data_text_document` will be filled in the configuration. In addition, record the `eod` (eos) token ID corresponding to the tokenizer used during preprocessing, which will be used in the following `config.eod`.
 
 ## Step 1: Preparing the Configuration File
 
-The dynamic graph uses the YAML configuration in dataclass style. The top-level sections correspond to the weight, training, parallelism, optimizer, learning rate, data, and model. This page provides a complete example configuration for two devices [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml), which can be directly downloaded and used. The content of each section is as follows (for details about the complete field description, see [Configuration File Description](../feature/configuration.md)):
+The dynamic graph uses the YAML configuration in dataclass style. The top-level sections correspond to the weight, training, parallelism, optimizer, learning rate, data, and model. This page provides a complete example configuration for two devices [`pynative_ds3.yaml`](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_zh_cn/example/quick_start/pynative_ds3.yaml), which can be directly downloaded and used. The content of each section is as follows (for the complete field list, see [Configuration File Description](../feature/configuration.md)):
 
 ```yaml
 checkpoint:
@@ -88,7 +88,7 @@ model:
   model_type: deepseek_v3
   architectures: DeepseekV3ForCausalLM
   seq_length: 4096                # The value must be the same as that of train_dataset.dataloader.config.seq_length.
-  # For details about other model structure hyperparameters (such as hidden_size, num_hidden_layers, and MoE), see the complete example configuration (tile format) in the preceding link.
+  # For details about other model structure hyperparameters (such as hidden_size, num_hidden_layers, and MoE), see the complete example configuration (flattened format) in the preceding link.
 
 ```
 
