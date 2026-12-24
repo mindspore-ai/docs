@@ -113,7 +113,7 @@ pip install dist/hyper_parallel-*-py3-none-any.whl
 After installation, verify that the import works correctly:
 
 ```bash
-python -c “from hyper_parallel import DTensor, DeviceMesh, PipelineStage; print(‘hyper_parallel OK’)”
+python -c "from hyper_parallel import DTensor, DeviceMesh, PipelineStage; print('hyper_parallel OK')"
 ```
 
 > **Docker Users**: When using the official pre-built image or building your own image, please verify that HyperParallel is already pre-installed in the image; if not, enter the container and install it using the source code method described above.
@@ -179,7 +179,7 @@ docker build \
   -f docker/Dockerfile .
 ```
 
-Meaning of each `build-arg` (consistent with the `docker/Dockerfile` repository):
+Meaning of each `build-arg` (consistent with `docker/Dockerfile` in the repository):
 
 | Parameter | Required | Description | Example Value |
 |---|---|---|---|
@@ -226,7 +226,7 @@ docker run -itd \
 After installation, run the following command to perform an environment self-check:
 
 ```bash
-python -c “import mindformers as mf; mf.run_check()”
+python -c "import mindformers as mf; mf.run_check()"
 ```
 
 `run_check` collects environment information (MindFormers / MindSpore / CANN / driver versions) and returns one of three results based on this data.

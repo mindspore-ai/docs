@@ -226,7 +226,7 @@ docker run -itd \
 安装完成后，执行以下命令进行环境自检：
 
 ```bash
-python -c "import mindformers as mf;mf.run_check()"
+python -c "import mindformers as mf; mf.run_check()"
 ```
 
 `run_check` 会搜集环境信息（MindFormers / MindSpore / CANN / 驱动版本），并据此给出三类结果。
