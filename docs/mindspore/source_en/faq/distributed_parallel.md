@@ -25,7 +25,7 @@ Solution: Manually `kill` the training process. According to the error log, set 
 
 <br/>
 
-### Q: What can we do when in the GPU distributed training scenario, if a process exits abnormally, it may cause other processes to block?
+### Q: What can we do if a process exits abnormally in GPU distributed training and causes other processes to block?
 
 A: In this scenario, the abnormal process exits due to various problems, and the remaining processes are executed normally to the initialization `NCCL` step due to the successful allocation of GPU resources. The log is as follows:
 
@@ -39,7 +39,7 @@ Solution: Manually `kill` the training process and then restart the training tas
 
 <br/>
 
-### Q: When executing a GPU stand-alone single-card script, when the process is started without mpirun, calling the mindspore.communication.init method may report an error, resulting in execution failure, how to deal with it?
+### Q: When executing a GPU stand-alone single-card script, when the process is started without mpirun, calling the mindspore.communication.init method may report an error and fail. What should I do?
 
 ```text
 [CRITICAL] DISTRIBUTED [mindspore/ccsrc/distributed/cluster/cluster_context.cc:130] InitNodeRole] Role name is invalid...
@@ -141,7 +141,7 @@ The above command exports some environment variables that have been set on this 
 
 <br/>
 
-### Q: Performing the distributed training via OpenMPI on Ascend, got `HcclCommInitRootInfo` error message. How can we deal it?
+### Q: Performing the distributed training via OpenMPI on Ascend, got `HcclCommInitRootInfo` error message. How can we deal with it?
 
 ```text
 Ascend collective Error: "HcclCommInitRootInfo failed. | Error Number 2
@@ -158,7 +158,7 @@ You can set `max_size` in `set_memory` to reduce variable memory for Ascend proc
 np_tensor can not be split by strategy!
 ```
 
-A: This error indicates that a strategy is configured for a parameter on the network, but a certain dimension of the parameter is not divisible by the strategy. There are two possible problems: 1. The parameter is used as the input of an operator, and the shard interface is called to set an illegal strategy for this operator. 2. When `dataset_strategy`="data_parallel" or `full_batch`=False is set in `auto_parallel_context`, the framework will automatically set a data-parallel strategy for network input. This error is also reported if the network input contains parameter whose shape cannot be divisible by the data-parallel strategy. However, auto-parallel only supports Tensor as network input, and you need to make adjustments to your script.
+A: This error indicates that a strategy is configured for a parameter on the network, but a certain dimension of the parameter is not divisible by the strategy. There are two possible problems: 1. The parameter is used as the input of an operator, and the shard interface is called to set an illegal strategy for this operator. 2. When `dataset_strategy`="data_parallel" or `full_batch`=False is set in `auto_parallel_context`, the framework will automatically set a data-parallel strategy for network input. This error is also reported if the network input contains a parameter whose shape cannot be divisible by the data-parallel strategy. However, auto-parallel only supports Tensor as network input, and you need to make adjustments to your script.
 
 <br/>
 
@@ -174,7 +174,7 @@ A: This is because under the Ascend platform, the MindSpore backend defaults to 
 
 <br/>
 
-### Q: When using msrun to start a distributed framework, if I pass in the hostname as the master_addr but report an error that DNS resolution failed, how can I fix it?
+### Q: When using msrun to start a distributed framework, if I pass in the hostname as the master_addr but an error is reported that DNS resolution failed, how can I fix it?
 
 ```text
 RuntimeError: DNS resolution failed: [Errno -2] Name or service not known. Please check whether the correct host name is input.

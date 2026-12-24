@@ -66,7 +66,7 @@ The sub-modules of the dynamic graph implementation and their responsibilities a
 | Module | Path | Responsibility |
 |------|------|------|
 | Trainer | `trainer/` | Training controller `Trainer`: Builds model/data/optimizer, and performs forward/backward, gradient synchronization, saving, and state tracking. |
-| Configuration | `config/` | Centralized configuration management via dataclasses, supports loading from YAML and validation. |
+| Configuration | `config/` | Centralized configuration management via dataclasses, supporting loading from YAML and validation. |
 | Distributed | `distributed/` | Device mesh construction and sharding for multi-dimensional parallelism, as well as various memory optimizations. |
 | Optimizer | `optimizer/` | `AdamW` and `Muon` optimizer implementations, supporting distributed synchronization and mixed precision. |
 | Loss | `loss/` | Dynamic graph fused cross-entropy `CrossEntropyLoss`, implemented via custom `_LogSoftmax` + `_NLLLoss` (with manual backward). |

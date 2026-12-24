@@ -189,7 +189,7 @@ However, if the cache server is shut down abnormally, such as the cache service 
 
 - Delete socket files.
 
-    In general, socket files are located `/tmp/mindspore/cache`. Enter the folder, and execute the following command to delete socket files.
+    In general, socket files are located in `/tmp/mindspore/cache`. Enter the folder, and execute the following command to delete socket files.
 
     ```text
     rm cache_server_p{port_number}
@@ -255,7 +255,7 @@ A: Currently, recommendation models such as Wide & Deep, DeepFM, and NCF are und
 
 ### Q: How do I execute a single `ut` case in `mindspore/tests`?
 
-A: `ut` cases are usually based on the MindSpore package of the debug version, which is not provided on the official website. You can run `sh build.sh` to compile based on the source code and then run the `pytest` command. The compilation in debug mode does not depend on the backend. Compile the `sh build.sh -t on` option. For details about how to execute cases, see the `tests/runtest.sh` script.
+A: `ut` cases are usually based on the MindSpore package of the debug version, which is not provided on the official website. You can run `sh build.sh` to compile based on the source code and then run the `pytest` command. The compilation in debug mode does not depend on the backend. Compile with the `sh build.sh -t on` option. For details about how to execute cases, see the `tests/runtest.sh` script.
 
 <br/>
 
@@ -311,7 +311,7 @@ A: Sorry, this function is not available yet. You can find the optimal hyperpara
 
 ### Q: What should I do when error `error while loading shared libraries: libge_compiler.so: cannot open shared object file: No such file or directory` is displayed during application running?
 
-A: While installing Atlas 200/300/500 inference product software packages depended by MindSpore, the `CANN` package should install the full-featured `toolkit` version instead of the `nnrt` version.
+A: While installing Atlas 200/300/500 inference product software packages depended by MindSpore, the `toolkit` (full-featured) version should be installed instead of the `nnrt` version.
 
 <br/>
 

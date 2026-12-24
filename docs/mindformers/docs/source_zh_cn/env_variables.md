@@ -2,7 +2,7 @@
 
 [![查看源文件](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/r2.12.0/resource/_static/logo_source.svg)](https://atomgit.com/mindspore/docs/blob/r2.12.0/docs/mindformers/docs/source_zh_cn/env_variables.md)
 
-以下是 MindSpore Transformers 支持的环境变量。
+下表列出 MindSpore Transformers 支持的环境变量。
 
 ## 调试变量
 
