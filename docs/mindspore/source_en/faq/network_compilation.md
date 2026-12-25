@@ -12,7 +12,7 @@ A: Static graph mode can support a subset of common Python syntax to support the
 
 ### Q: What can I do if an error "'self.xx' should be initialized as a 'Parameter' type in the '`__init__`' function" is reported?
 
-A: If you want to assign for a class member such as `self.xx` in the function `construct`, `self.xx` must have been defined as a [Parameter](https://www.mindspore.cn/docs/en/master/api_python/mindspore/mindspore.Parameter.html) type in the `__init__` function while the other types are not supported. But the local variable `xx` is not under the regulation.
+A: If you want to assign a value to a class member such as `self.xx` in the function `construct`, `self.xx` must have been defined as a [Parameter](https://www.mindspore.cn/docs/en/master/api_python/mindspore/mindspore.Parameter.html) type in the `__init__` function while the other types are not supported. But the local variable `xx` is not under the regulation.
 
 <br/>
 
@@ -129,7 +129,7 @@ The function call stack:
 
 ### Q: What can I do if an error `The params of function 'bprop' of Primitive or Cell requires the forward inputs as well as the 'out' and 'dout'` is reported during compilation?
 
-A: The inputs of user-defined back propagation function `bprop` should contain all the inputs of the forward network, `out` and `dout`. The example is as follow:
+A: The inputs of user-defined back propagation function `bprop` should contain all the inputs of the forward network, `out` and `dout`. The example is as follows:
 
 ```python
 import mindspore as ms
@@ -169,7 +169,7 @@ In file test.py(13)
 
 ### Q: What can I do if an error `There isn't any branch that can be evaluated` is reported during compilation?
 
-A: When an error `There isn't any branch that can be evaluated` appears, it means that there may be infinite recursion or loop in the code, which causes that each branch of the if condition is unable to deduce the correct type and dimension information.
+A: When an error `There isn't any branch that can be evaluated` appears, it means that there may be infinite recursion or loop in the code, which causes each branch of the if condition to be unable to deduce the correct type and dimension information.
 
 <br/>
 
@@ -179,7 +179,7 @@ A: When Exceed function call depth limit 1000 is displayed, this indicates that 
 
 At this time, you can set `mindspore.set_recursion_limit(recursion_limit=value)` to change the maximum depth of the stack, and consider simplifying the code logic or checking whether there is infinite recursion or loop in the code.
 
-Otherwise, setting recursion_limit can change the recursive depth of MindSpore, and it may also cause exceed the maximum depth of the system stack and cause segment fault. At this time, you may also need to set the system stack depth.
+Otherwise, setting recursion_limit can change the recursive depth of MindSpore, and it may also cause the code to exceed the maximum depth of the system stack and cause a segmentation fault. At this time, you may also need to set the system stack depth.
 
 <br/>
 

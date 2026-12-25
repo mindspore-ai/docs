@@ -117,7 +117,7 @@ A: This error may be due to network problems at the time of compilation caused b
 
 ### Q: What should I do when I have installed Python 3.7.5 and set environment variables accordingly, but still failed compiling MindSpore, with error message `Python3 not found`?
 
-A: It's probably due to the lack of shared libraries in current Python environment. Compiling MindSpore requires linking Python share libraries, hence you may need to compile and install Python 3.7.5 from source, using command `./configure --enable-shared`.
+A: It's probably due to the lack of shared libraries in current Python environment. Compiling MindSpore requires linking Python shared libraries, hence you may need to compile and install Python 3.7.5 from source, using command `./configure --enable-shared`.
 
 <br/>
 
@@ -131,7 +131,7 @@ A: The third party library packages will be installed in build/mindspore/.mslib,
 
 A: While compiling MindSpore, if:
 
-1. Failed while downloading or compiling third-party software. e.g. failed applying patch on icu4c, with error message `Cmake Error at cmake/utils.cmake:301 (message): Failed patch:`. In this case, go to `build/mindspore/.mslib` or the third-party software installation directory specified by the `MSLIBS_CACHE_PATH` environment variable and deletes the corresponding software from it.
+1. Failed while downloading or compiling third-party software. e.g. failed applying patch on icu4c, with error message `Cmake Error at cmake/utils.cmake:301 (message): Failed patch:`. In this case, go to `build/mindspore/.mslib` or the third-party software installation directory specified by the `MSLIBS_CACHE_PATH` environment variable and delete the corresponding software from it.
 
 2. Failed in other stages of compilation, or if you wish to clean all previous build results, before recompilation, simply delete `build` directory.
 
@@ -262,13 +262,13 @@ A: There are 2 common reasons: an incorrect version of Ascend AI processor softw
 
 1. Go to directory where Ascend AI processor software package is installed, being `/usr/local/Ascend` by default, open `version.info` files which are located under directories of subpackages, and check if the version number matches the requirement of MindSpore. Please refer to [Install](https://www.mindspore.cn/install/en) for the detailed version required by MindSpore versions. If the version number does not match, please update the packages accordingly.
 
-2. Check if Ascend AI processor software package is installed in the default directory. MindSpore attempts to load packages from default directory `/usr/local/Ascend`, if the packages are installed in a customized directory, please follow the instructions from `Configuring Environment Variables` section of [Install](https://www.mindspore.cn/install/en) and set environment variables to match the changes. If other dependencies are installed in customized directies, then please set `LD_LIBRARY_PATH` environment variable accordingly.
+2. Check if Ascend AI processor software package is installed in the default directory. MindSpore attempts to load packages from default directory `/usr/local/Ascend`, if the packages are installed in a customized directory, please follow the instructions from `Configuring Environment Variables` section of [Install](https://www.mindspore.cn/install/en) and set environment variables to match the changes. If other dependencies are installed in customized directories, then please set `LD_LIBRARY_PATH` environment variable accordingly.
 
 <br/>
 
 ### Q: What should I do when multiple versions of Ascend AI processor software are installed on the same environment, errors such as segmentation fault, cannot open shared object file: No such file or directory occurs?
 
-A: Versions prior to MindSpore 2.4.0 sets environment path using RPATH, on environments where both CANN-nnae and CANN-toolkit packages are installed, this may result in CANN related binaries being loaded in wrong sequences. MindSpore has removed this limitation since version 2.4.0, and requires users to set environment paths before use manually. If you have to install the abovementioned CANN packages at the same time, please upgrade to MindSpore 2.4.0 or higher, and configure environment paths using script provided by CANN. Please refer to [Install](https://www.mindspore.cn/install/en) to set environment variables.
+A: Versions prior to MindSpore 2.4.0 set environment path using RPATH, on environments where both CANN-nnae and CANN-toolkit packages are installed, this may result in CANN related binaries being loaded in wrong sequences. MindSpore has removed this limitation since version 2.4.0, and requires users to set environment paths before use manually. If you have to install the abovementioned CANN packages at the same time, please upgrade to MindSpore 2.4.0 or higher, and configure environment paths using script provided by CANN. Please refer to [Install](https://www.mindspore.cn/install/en) to set environment variables.
 
 <br/>
 
@@ -330,7 +330,7 @@ A: Above question is relatively common, and there are two feasible solutions, yo
 
 ### Q: What should I do if an error message `ImportError: libgmpxx.so: cannot open shared object file: No such file or directory` is displayed when running `import mindspore` in a script after the source code of MindSpore and gmp are compiled and installed?
 
-A: The reason is that we didn't set `--enable-cxx` when installing gmp. The correct steps for installing gmp is (suppose that we have download gmp installation repository):
+A: The reason is that we didn't set `--enable-cxx` when installing gmp. The correct steps for installing gmp are (suppose that we have downloaded gmp installation repository):
 
 ```bash
 $cd gmp-6.1.2
@@ -342,7 +342,7 @@ $sudo make install
 
 <br/>
 
-### Q: What should I do if an warning message `UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.` is displayed when running MindSpore?
+### Q: What should I do if a warning message `UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.` is displayed when running MindSpore?
 
 A: The above issue occurs in environments with a newer version of numpy (>=1.22.0) version of ARM python 3.9 installed. We observed such warnings on ARM environment, with python 3.9 and numpy >=1.22.0 installed. The warnings come from numpy and not from MindSpore. If the warnings affect the normal debugging of the code, you can consider manually installing an earlier version of numpy (<=1.21.2) to circumvent it.
 

@@ -28,7 +28,7 @@ Atlas 200/300/500推理产品是面向边缘场景的高能效高集成度AI处�
     │   ├── lib
     ```
 
-    编译时包含头文件路径改为include目录，链接动态库改为lib/libmindspore-lite.so，若需使用minddata，需同时链接lib/libminddata-lite.so。  
+    编译时包含头文件路径改为include目录，链接动态库改为lib/libmindspore-lite.so，若需使用minddata，需同时链接lib/libminddata-lite.so。
     举例，设环境变量``MINDSPORE_PATH=/path/to/mindspore-lite``，cmake改写为如下方式：
 
     ```cmake

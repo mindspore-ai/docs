@@ -22,7 +22,7 @@ MindSpore provides three capture methods as follows:
 - bytecode (experimental): Parses Python bytecode to construct IR graphs as much as possible. Parts that cannot be converted to IR graphs will be executed according to dynamic graph
 - trace (experimental): Constructs IR graphs by tracing the execution trajectory of Python code
 
-Taking ast as an example: developers can choose `@mindspore.jit:(capture_mode="ast")` decorator to modify functions. Functions modified with ast mode have certain syntax restrictions. We provide two modes for developers to choose from.
+Taking ast as an example: developers can choose `@mindspore.jit(capture_mode="ast")` decorator to modify functions. Functions modified with ast mode have certain syntax restrictions. We provide two modes for developers to choose from.
 
 - strict mode: The goal of this mode is to construct a single graph. If the developer's Python code cannot construct a graph, choosing this mode will cause an error when running the program, requiring the developer to modify the code to use graphable syntax. This is suitable for developers pursuing performance.
 - lax mode: The goal of this mode is to make the developer's program runnable as much as possible. The idea is to perform Python fallback for code that cannot construct graphs in strict mode, that is, return to the Python layer for execution.
@@ -440,7 +440,7 @@ Therefore, **MindSpore AKG accelerates optimization and automatic generation of 
 - IR Normalization
     - The input of MindSpore AKG is the fusion subgraph optimized by MindSpore's graph-operator fusion module. The operators in the subgraph are expressed through various description methods such as TVM's Compute/IR Builder/Hybrid. Then the DSL is converted to [Halide](https://halide-lang.org/) IR (Halide, a common language used for developing high-performance image processing and array computation, which can be used as an intermediate representation to decouple algorithms and optimization) and IR normalization;
 
-    - After initial simplification and optimization is completed, the Halide IR is transformed into the scheduling tree required by the Poly module;
+    - After initial simplification and optimization are completed, the Halide IR is transformed into the scheduling tree required by the Poly module;
 
 - Poly Module Scheduling Optimization
     - Using the Pluto scheduling algorithm in polyhedral technology to achieve automatic loop fusion, automatic rearrangement and other transformations, automatically generating initial scheduling that satisfies parallelism and data locality for fusion operators;

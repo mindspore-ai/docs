@@ -8,7 +8,7 @@
 
 A: The MindSpore inference function is provided by MindSpore Lite, a core component of MindSpore. Since version 2.0, the Atlas 200/300/500 inference product inference package is released by MindSpore Lite and provides continuous maintenance and evolution of related functions. The corresponding interfaces in the MindSpore main release package are not maintained or evolved. Since version 2.2, the MindSpore main release package does not provide the inference interface enabling for the Atlas 200/300/500 inference product. If you need to use the inference interface, install the MindSpore Lite release package or download the MindSpore version earlier than 2.0. For details about how to install and use MindSpore Lite, see <https://www.mindspore.cn/lite/en>.
 
-HUAWEI Atlas 200/300/500 inference product is an energy-efficient and highly integrated AI processor for edge scenarios. It supports inference on MindIR models. In the earlier version, MindSpore provides two methods for enabling inference on the Atlas 200/300/500 inference product hardware:
+HUAWEI Atlas 200/300/500 inference product is an energy-efficient and highly integrated AI processor for edge scenarios. It supports inference on MindIR models. In the earlier version, MindSpore provided two methods for enabling inference on the Atlas 200/300/500 inference product hardware:
 
 1. The MindSpore main release package provides the matching Atlas 200/300/500 inference product version that supports C++ inference interfaces.
 2. The MindSpore Lite release package provides the matching Ascend version and supports C++ and Java inference.
@@ -48,7 +48,7 @@ The original Atlas 200/300/500 inference product inference service built based o
 
 2. inference
 
-    Except that the usage of the following two classes is different, all the methods for obtaining and structuring input and output, and executing inference are the same.
+    Except for the differences in the following two usage patterns, all other methods for obtaining and structuring input and output, and executing inference are the same.
 
     - 2.1 structuring context
 
@@ -90,7 +90,7 @@ A: Find the directory where the missing dynamic library file is located, add the
 
 <br/>
 
-### Q: After updating MindSpore version, the application compilation reports errors `WARNING: Package(s) not found: mindspore-ascend`, `CMake Error: The following variables are use in this project, but they are set to NOTFOUND. Please set them or make sure they are set and tested correctly in the CMake files: MS_LIB`. What should I do?
+### Q: After updating MindSpore version, the application compilation reports errors `WARNING: Package(s) not found: mindspore-ascend`, `CMake Error: The following variables are used in this project, but they are set to NOTFOUND. Please set them or make sure they are set and tested correctly in the CMake files: MS_LIB`. What should I do?
 
 A: MindSpore 2.0 has unified the installation packages of various platforms and no longer distinguishes different installation packages with suffixes such as `-ascend`, `-gpu`, etc. Therefore, the old compilation command or the old `build.sh` with ``MINDSPORE_PATH="`pip show mindspore-ascend | grep Location | awk '{print $2"/mindspore"}' | xargs realpath`"`` needs to be modified to ``MINDSPORE_PATH="`pip show mindspore | grep Location | awk '{print $2"/mindspore"}' | xargs realpath`"``.
 
@@ -98,7 +98,7 @@ A: MindSpore 2.0 has unified the installation packages of various platforms and 
 
 ### Q: What should I do when error `error while loading shared libraries: libge_compiler.so: cannot open shared object file: No such file or directory` prompts during application running?
 
-A: While Atlas 200/300/500 inference product software packages relied by MindSpore is installed, the `CANN` package should install the full-featured `toolkit` version instead of the `nnrt` version.
+A: When installing the Atlas 200/300/500 inference product software packages that MindSpore depends on, install the full-featured `toolkit` version of the `CANN` package instead of the `nnrt` version.
 
 <br/>
 
