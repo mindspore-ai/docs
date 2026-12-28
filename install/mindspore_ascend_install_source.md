@@ -36,7 +36,7 @@
 |[wheel](#安装wheel-setuptools-pyyaml和numpy)|0.32.0及以上|MindSpore使用的Python打包工具|
 |[setuptools](#安装wheel-setuptools-pyyaml和numpy)|44.0及以上|MindSpore使用的Python包管理工具|
 |[PyYAML](#安装wheel-setuptools-pyyaml和numpy)|6.0-6.0.2|MindSpore里的算子编译功能依赖PyYAML模块|
-|[Numpy](#安装wheel-setuptools-pyyaml和numpy)|1.20.0-2.0.0|MindSpore里的Numpy相关功能依赖Numpy模块|
+|[Numpy](#安装wheel-setuptools-pyyaml和numpy)|1.25.0-2.0.0|MindSpore里的Numpy相关功能依赖Numpy模块|
 |[GCC](#安装gcc)|9.5.0-11.3.0（优选9.5.0）|用于编译MindSpore的C++编译器|
 |[git](#安装git-tclsh-patch-numa-flex)|-|MindSpore使用的源代码管理工具|
 |[git-lfs](#安装git-lfs)|-|MindSpore使用的源代码管理拓展工具|
@@ -79,7 +79,7 @@ pip install sympy protobuf attrs cloudpickle decorator ml-dtypes psutil scipy to
 pip install wheel
 pip install -U setuptools
 pip install pyyaml
-pip install "numpy>=1.20.0,<2.0.0"
+pip install "numpy>=1.25.0,<2.0.0"
 ```
 
 注意：运行环境使用的Numpy版本需不小于编译环境的Numpy版本，以保证框架内Numpy相关能力的正常使用。
