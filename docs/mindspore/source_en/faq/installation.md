@@ -137,6 +137,19 @@ A: While compiling MindSpore, if:
 
 <br/>
 
+### Q: What should I do if CMake fails to configure FlatBuffers when building MindSpore from source?
+
+A: If the error points to `flatbuffers.cmake` and `CMAKE_C_COMPILER` and `CMAKE_CXX_COMPILER` are empty in the log, make sure `gcc` and `g++` are available in the current terminal and meet the version requirements in the source installation guide. Then run:
+
+```bash
+export CC="$(command -v gcc)"
+export CXX="$(command -v g++)"
+```
+
+Rerun your original `build.sh` command in the same terminal.
+
+<br/>
+
 ### Q: What should I do if it prompts that pthread cannot be found in CMakeError.txt after the compilation fails?
 
 A: The real reason for the failure will be showed in the stdout log. Errors in CMakeError.txt usually do not imply the true reason of compilation failures. Please look for the first error in the stdout log.
