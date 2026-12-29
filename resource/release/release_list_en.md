@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Release List](#release-list)
+    - [2.12.0](#2120)
     - [2.11.0](#2110)
     - [2.10.0](#2100)
     - [2.9.0](#290)
@@ -67,6 +68,32 @@
 <!-- /TOC -->
 
 [![View Source on AtomGit](https://mindspore-website.obs.cn-north-4.myhuaweicloud.com/website-images/master/resource/_static/logo_source_en.svg)](https://atomgit.com/mindspore/docs/blob/master/resource/release/release_list_en.md)
+
+## 2.12.0
+
+| Module Name | Hardware Platform | Operating System | Python Version | Download Links | SHA-256 |
+|-------------|-------------------|------------------|----------------|----------------|---------|
+| MindSpore | Ascend<br>CPU | Linux-aarch64 | Python3.10 | [mindspore-2.12.0-cp310-cp310-linux_aarch64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/unified/aarch64/mindspore-2.12.0-cp310-cp310-linux_aarch64.whl) | ec01849166d439f7b055235d4e5f0bc2bd1ce66619d7ec3880f882e89c579c83 |
+| | | | Python3.11 | [mindspore-2.12.0-cp311-cp311-linux_aarch64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/unified/aarch64/mindspore-2.12.0-cp311-cp311-linux_aarch64.whl) | d0125a4c2b06487ce5737b5f9181035a470412f233a6dca5018eb976fa10200f |
+| | | | Python3.12 | [mindspore-2.12.0-cp312-cp312-linux_aarch64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/unified/aarch64/mindspore-2.12.0-cp312-cp312-linux_aarch64.whl) | c04619985bae91a35f95540669e0ca652169ea9501b51271e44202dc7cc92660 |
+| | Ascend<br>CPU | Linux-x86_64 | Python3.10 | [mindspore-2.12.0-cp310-cp310-linux_x86_64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/unified/x86_64/mindspore-2.12.0-cp310-cp310-linux_x86_64.whl) | 2deaa460da5d4b67908e3e5247a9df20bae41a61638794c2839fe2e443fc4586 |
+| | | | Python3.11 | [mindspore-2.12.0-cp311-cp311-linux_x86_64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/unified/x86_64/mindspore-2.12.0-cp311-cp311-linux_x86_64.whl) | 836e87b9f610f632f58761ece98f68ba6e97ac12b860d396f1c4890d44fb34d7 |
+| | | | Python3.12 | [mindspore-2.12.0-cp312-cp312-linux_x86_64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/unified/x86_64/mindspore-2.12.0-cp312-cp312-linux_x86_64.whl) | 890af9c16b774ed1ce222e0645fe0d9260addd24892927c28b1cc349ff396208 |
+| | CPU | Windows-x64 | Python3.10 | [mindspore-2.12.0-cp310-cp310-win_amd64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/x86_64/mindspore-2.12.0-cp310-cp310-win_amd64.whl) | ef5707b4568b9a85097ddedf59e939200ea9066f991eb63aadccd7e3bb458641 |
+| | | | Python3.11 | [mindspore-2.12.0-cp311-cp311-win_amd64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/x86_64/mindspore-2.12.0-cp311-cp311-win_amd64.whl) | 59780472c927f4910407e1c5c081e64a733f275bd61706ffc8c624c01e64c321 |
+| | | | Python3.12 | [mindspore-2.12.0-cp312-cp312-win_amd64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/x86_64/mindspore-2.12.0-cp312-cp312-win_amd64.whl) | dafc310f0996cf20495c16d061a5fd6bf49fb514e98cf241ed939f773aae69a5 |
+| | | MacOS-aarch64 | Python3.10 | [mindspore-2.12.0-cp310-cp310-macosx_11_0_arm64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/aarch64/mindspore-2.12.0-cp310-cp310-macosx_11_0_arm64.whl) | 92a84f33ad4999766f2aaeacd6c9d804cb820e635255dcd083e7933d17d4ffda |
+| | | | Python3.11 | [mindspore-2.12.0-cp311-cp311-macosx_11_0_arm64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/aarch64/mindspore-2.12.0-cp311-cp311-macosx_11_0_arm64.whl) | c1519317f7273106997395e089aca4b2ed17064ee041397521dcf3050cf1975d |
+| | | | Python3.12 | [mindspore-2.12.0-cp312-cp312-macosx_11_0_arm64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/aarch64/mindspore-2.12.0-cp312-cp312-macosx_11_0_arm64.whl) | 8b5cdfbff566014e6f21e20a13228e59d1992a71ad31f9c111ad64ab40854039 |
+| | | MacOS-x64 | Python3.10 | [mindspore-2.12.0-cp310-cp310-macosx_10_15_x86_64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/x86_64/mindspore-2.12.0-cp310-cp310-macosx_10_15_x86_64.whl) | 163860b398db8efc4a2fc8bc3f2a69b144403ed087a2a790913df16c0bc6ce3a |
+| | | | Python3.11 | [mindspore-2.12.0-cp311-cp311-macosx_10_15_x86_64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/x86_64/mindspore-2.12.0-cp311-cp311-macosx_10_15_x86_64.whl) | d9f2188631c66dc7b816983ad036dadf278e268aec43ae9e16f6dce0a3df2a35 |
+| | | | Python3.12 | [mindspore-2.12.0-cp312-cp312-macosx_10_15_x86_64.whl](https://ms-release.obs.cn-north-4.myhuaweicloud.com/2.12.0/MindSpore/cpu/x86_64/mindspore-2.12.0-cp312-cp312-macosx_10_15_x86_64.whl) | 8ef0fc28d8653da2c88fb69c5c700ec63b0949ae7c5ce1db988b63d575ea6031 |
+
+**Ascend Supporting Software Package**
+
+|  CANN version | Installation guide |
+|--------|------------------|
+| CANN 9.3.x | [Installation guide](https://www.hiascend.com/cann/download) |
 
 ## 2.11.0
 
