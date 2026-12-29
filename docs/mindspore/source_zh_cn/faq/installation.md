@@ -123,6 +123,19 @@ A: 在编译MindSpore时，如果:
 
 <br/>
 
+### Q: 源码编译MindSpore时，FlatBuffers的CMake配置失败怎么办？
+
+A: 如果报错指向`flatbuffers.cmake`，且日志中的`CMAKE_C_COMPILER`和`CMAKE_CXX_COMPILER`为空，请确认当前终端中的`gcc`和`g++`可用且版本符合源码安装指南，然后执行：
+
+```bash
+export CC="$(command -v gcc)"
+export CXX="$(command -v g++)"
+```
+
+在同一终端重新执行原来的`build.sh`命令。
+
+<br/>
+
 ### Q: 编译时报错，打开CMakeError.txt提示pthread找不到怎么办？
 
 A: 真正的失败原因会体现在打屏的日志里，CMakeError.txt报错内容一般情况下与编译失败的真正原因无关，请寻找打屏日志中的第一个报错。
