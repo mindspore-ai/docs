@@ -38,7 +38,7 @@ In addition, the framework will also traverse the Tensor Layout of the tensor be
 
 Tensor Layout is used to describe the distribution information about the Tensor in the cluster. Tensor can be sliced into clusters by certain dimensions and can also be replicated on clusters. In the following example, a two-dimensional matrix is sliced into two nodes in three ways: row slicing, column slicing and replication (each slicing corresponds to a Tensor Layout), as shown in the following figure:
 
-If the two-dimensional matrix is sliced to four nodes, there are four types of slices: simultaneously slices both row and column, replication, row slicing + replication, and column slicing + replication, as shown below:
+If the two-dimensional matrix is sliced to four nodes, there are four slicing modes: row and column slicing, replication, row slicing + replication, and column slicing + replication, as shown below:
 
 Tensor Redistribution is used to handle the conversion between different Tensor Layouts, which can convert the Tensor from one layout to another in the cluster. All redistribution operations are decomposed into combinations of operators such as "set communication+split+concat". The following two figures illustrate several Tensor Redistribution operations.
 
@@ -69,11 +69,11 @@ Since the Tensor Layout output from the first operator is the 0th dimensional sl
 
 ## Higher-order Operator-level Parallelism
 
-The configuration of operator-level parallelism in MindSpore is implemented through mindspore.ops.Primitive.shard() interface, which describes the way each input tensor is sliced through tuples, is suitable for most scenarios and has a simpler configuration process. However, this slicing approach only describes the tensor slicing logic, but hides the specific arrangement of the tensor on the device rank. Therefore, it has limitations in expressing the mapping relationship between tensor slicing and device ranking, and cannot meet the requirements of some complex scenarios.
+The configuration of operator-level parallelism in MindSpore is implemented through the `mindspore.ops.Primitive.shard()` interface. This interface describes how each input tensor is sliced by using tuples; it suits most scenarios and is simple to configure. However, this slicing approach only describes the tensor slicing logic, but hides the specific arrangement of the tensor on the device rank. Therefore, it has limitations in expressing the mapping relationship between tensor slicing and device ranking, and cannot meet the requirements of some complex scenarios.
 
 To cope with these complex scenarios, this tutorial introduces a higher-order operator-level parallel configuration method with an open device arrangement description.
 
-[Operator-level Parallelism](https://www.mindspore.cn/tutorials/en/master/parallel/operator_parallel.html) describes MindSpore basic slicing logic for tensors, but cannot express all the slicing scenarios. For example, for a 2D tensor "[[a0, a1, a2, a3], [a4, a5, a6, a7]]", the tensor layout is shown below:
+[Operator-level Parallelism](https://www.mindspore.cn/docs/en/master/features/parallel/operator_parallel.html) describes MindSpore basic slicing logic for tensors, but cannot express all the slicing scenarios. For example, for a 2D tensor "[[a0, a1, a2, a3], [a4, a5, a6, a7]]", the tensor layout is shown below:
 
 ![image](./images/advanced_operator_parallel_view1.PNG)
 
@@ -91,14 +91,14 @@ Therefore, directly slicing the input and output tensor of the operator accordin
 
 In order to express sharding as in the above scenario, functional extensions are made to the [shard](https://www.mindspore.cn/docs/en/master/api_python/parallel/mindspore.parallel.shard.html) interface.
 
-The parameters in_strategy and out_strategy both additionally receive the new data type tuple(Layout) type. [Layout](https://www.mindspore.cn/docs/en/master/api_python/parallel/mindspore.parallel.Layout.html) is initialized using the device matrix, while requiring an alias for each axis of the device matrix. For example: "layout = Layout((8, 4, 4), name = ("dp", "sp", "mp"))" means that the device has 128 cards in total, which are arranged in the shape of (8, 4, 4), and aliases "dp", "sp", "mp" are given to each axis.
+The parameters in_strategy and out_strategy both additionally accept a new data type. [Layout](https://www.mindspore.cn/docs/en/master/api_python/parallel/mindspore.parallel.Layout.html) is initialized using the device matrix, while requiring an alias for each axis of the device matrix. For example: "layout = Layout((8, 4, 4), name = ("dp", "sp", "mp"))" means that the device has 128 cards in total, which are arranged in the shape of (8, 4, 4), and aliases "dp", "sp", "mp" are given to each axis.
 
 For the specific meaning of Layout and the configuration derivation method, please refer to the following two technical documents:
 
 - [Deriving Tensor Sharding on Each Card Based on MindSpore Layout (List Method)](https://discuss.mindspore.cn/t/topic/124)
 - [Deriving Tensor Sharding on Each Card Based on MindSpore Layout (Graphical Method)](https://discuss.mindspore.cn/t/topic/125)
 
-By passing in the aliases for these axes when calling Layout, each tensor determines which axis of the device matrix each dimension is mapped to based on its shape (shape), and the corresponding number of slice shares. For example:
+By passing in the aliases for these axes when calling Layout, each tensor determines which axis of the device matrix each dimension is mapped to based on its shape, and the corresponding number of slice shares. For example:
 
 - "dp" denotes 8 cuts within 8 devices in the highest dimension of the device layout.
 - "sp" denotes 4 cuts within 4 devices in the middle dimension of the device layout.
