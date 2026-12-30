@@ -12,7 +12,7 @@ The core of MindSpore training data processing engine is to efficiently and flex
 - Provide a large number of C++ layer data processing operations, Python layer data processing operations, and support custom data processing operations, making it easy for users to use upon unpacking.
 - Provide MindSpore dataset format (MindRecord), which facilitates users to convert their own datasets and then load them uniformly and efficiently through `MindDataset`.
 - Provide an automatic data augmentation mode, and perform automatic data augmentation on images based on specific strategies.
-- Provide single-node data caching capability to solve the problem of repeated loading and processing of data, reduce data processing overhead, and improve device-to-device training efficiency.
+- Provide single-node data caching capability to solve the problem of repeated loading and processing of data, reduce data processing overhead, and improve end-to-end training efficiency.
 
 Please refer to the instructions for usage: [Data Loading And Processing](https://www.mindspore.cn/tutorials/en/r2.12.0/dataset/overview.html)
 
@@ -39,7 +39,7 @@ The design of MindSpore considers the efficiency, flexibility and adaptability o
 
 The results of the data augmentation are connected to the forward and backward computing system via a queue.
 
-In addition, due to the limited resources of device-side scenarios, MindSpore provides a set of more lightweight data processing Eager model, which can solve the problem that the data processing Pipeline of cloud-based scenarios is not applicable to the device-side. Users can directly perform data processing operations on a single image and then pass it into the model for inference.
+In addition, due to the limited resources of device-side scenarios, MindSpore provides a set of more lightweight data processing Eager mode, which can solve the problem that the data processing Pipeline of cloud-based scenarios is not applicable to the device-side. Users can directly perform data processing operations on a single image and then pass it into the model for inference.
 
 ### Ultimate Processing Performance
 
@@ -138,7 +138,7 @@ Users often have diverse needs for data processing, and processing logic that is
     MindSpore supports custom control of the Shape of the output training data through `per_batch_map`, which satisfies that the network needs to adjust the data Shape based on different scenarios.
 
     - Users control the Shape of the generated data through user-defined functions (UDF), e.g. generate the data with the Shape (x, y, z, ...) at the nth Step.
-    - The `per_batch_map` parameter of the `batch` operation is passed to this custom function to obtain the training data with different Shape.
+    - Pass this custom function to the `per_batch_map` parameter of the `batch` operation to obtain training data with different shapes.
 
 - Callback mechanism makes data processing more flexible
 
@@ -158,7 +158,7 @@ Users often have diverse needs for data processing, and processing logic that is
 
 - Lightweight data processing
 
-    Data processing Pipeline occupies more system resources, including CPU and memory, during operation. Taking the training process of ImageNet as an example, the CPU usage reaches 20% and the memory usage reaches 30 to 50GB. The resources that can be used are more abundant when training on the cloud side, but in device-side scenarios, this demand is often unacceptable. The initialization process of the data processing Pipeline is usually time-consuming, and also does not satisfy the device-side need for fast start-up and multiple training and inference. Therefore, MindSpore provides a set of data processing models that are lighter and more applicable to device-side scenarios, solving the problem that the data processing Pipeline for cloud-based scenarios is not applicable to the device-side.
+    Data processing Pipeline occupies more system resources, including CPU and memory, during operation. Taking the training process of ImageNet as an example, the CPU usage reaches 20% and the memory usage reaches 30 to 50GB. The resources that can be used are more abundant when training on the cloud side, but in device-side scenarios, this demand is often unacceptable. The initialization process of the data processing Pipeline is usually time-consuming, and also does not satisfy the device-side need for fast start-up and multiple training and inference. Therefore, MindSpore provides a set of data processing modes that are lighter and more applicable to device-side scenarios, solving the problem that the data processing Pipeline for cloud-based scenarios is not applicable to the device-side.
 
     MindSpore supports independently use data processing single operation (Eager mode), supports various scenarios of inference, provides AI developers with greater flexibility based on Pipeline tuning architecture. At the same time, the Pipeline is lightened to achieve a light pipeline based on Pull Base, reducing resource consumption and improving processing speed.
 
