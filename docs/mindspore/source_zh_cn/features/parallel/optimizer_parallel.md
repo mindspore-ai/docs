@@ -20,9 +20,9 @@
 
 1. [mindspore.parallel.auto_parallel.AutoParallel(network, parallel_mode="semi_auto")](https://www.mindspore.cn/docs/zh-CN/r2.12.0/api_python/parallel/mindspore.parallel.auto_parallel.AutoParallel.html)：通过静态图并行封装指定并行模式，其中`network`是待封装的顶层`Cell`或函数，`parallel_mode`取值`semi_auto`，表示半自动并行模式。该接口返回封装后包含并行配置的`Cell`。
 
-2. [mindspore.parallel.auto_parallel.AutoParallel.hsdp(shard_size=-1, threshold=64, optimizer_level="level1")](https://www.mindspore.cn/docs/zh-CN/r2.12.0/api_python/parallel/mindspore.parallel.auto_parallel.AutoParallel.html#mindspore.parallel.auto_parallel.AutoParallel.hsdp)：通过该接口设置优化器并行的配置，并开启优化器并行。其中`shard_size`指定优化器权重切分通信域的大小。`threshold`表示切分参数时，要求目标参数所占内存的最小值。当目标参数小于该值时，将不会被切分。 `optimizer_level`是优化器切分级别，当级别为`level1`时，对权重和优化器状态进行切分；当级别为`level2`时，对权重、优化器状态和梯度进行切分；当级别为`level3`时，除了对权重、优化器状态和梯度进行切分外，在反向传播前，还会对权重进行all gather通信，以释放前向传播allgather占用的内存。
+2. [mindspore.parallel.auto_parallel.AutoParallel.hsdp(shard_size=-1, threshold=64, optimizer_level="level1")](https://www.mindspore.cn/docs/zh-CN/r2.12.0/api_python/parallel/mindspore.parallel.auto_parallel.AutoParallel.html#mindspore.parallel.auto_parallel.AutoParallel.hsdp)：通过该接口设置优化器并行的配置，并开启优化器并行。其中`shard_size`指定优化器权重切分通信域的大小。`threshold`表示切分参数时，要求目标参数所占内存的最小值（单位：KB）。当目标参数小于该值时，将不会被切分。 `optimizer_level`是优化器切分级别，当级别为`level1`时，对权重和优化器状态进行切分；当级别为`level2`时，对权重、优化器状态和梯度进行切分；当级别为`level3`时，除了对权重、优化器状态和梯度进行切分外，在反向传播前，还会对权重进行all gather通信，以释放前向传播allgather占用的内存。
 
-3. [mindspore.nn.Cell.set_comm_fusion(fusion_type=NUM)](https://www.mindspore.cn/docs/zh-CN/r2.12.0/api_python/nn/mindspore.nn.Cell.html#mindspore.nn.Cell.set_comm_fusion)：在自动/半自动模式下，每个参数都会产生一个对应的AllGather操作和ReduceScatter操作。这些通信算子是自动并行框架自动插入的。然而，随着参数量增多，对应的通信算子也会增多，通信操作中的算子调度和启动都会产生更多的开销。因此，可以通过`Cell`提供的`set_comm_fusion`方法，手动对每个`Cell`内参数对应的AllGather和ReduceScatter操作配置融合标记NUM，以提高通信效率。MindSpore将融合相同NUM参数对应的通信算子，以减少通信开销。
+3. [mindspore.nn.Cell.set_comm_fusion(fusion_type=NUM)](https://www.mindspore.cn/docs/zh-CN/r2.12.0/api_python/nn/mindspore.nn.Cell.html#mindspore.nn.Cell.set_comm_fusion)：在自动/半自动模式下，每个参数都会产生一个对应的AllGather操作和ReduceScatter操作。这些通信算子是自动并行框架自动插入的。然而，随着参数量增多，对应的通信算子也会增多，通信操作中的算子调度和启动都会产生更多的开销。因此，可以通过`Cell`提供的`set_comm_fusion`方法，手动对每个`Cell`内参数对应的AllGather和ReduceScatter操作配置融合标记NUM，以提高通信效率。MindSpore将融合NUM值相同的参数所对应的通信算子，以减少通信开销。
 
 ## 基本原理
 
@@ -38,7 +38,7 @@
 
 *图1：参数分组训练流程示意图*
 
-另一种实现方式是参数切分，即对参数做层内划分，据设备号对每一个参数及梯度根取对应切片，各自更新后再调用通信聚合操作，在设备间共享参数。这种方案的优点是天然支持负载均衡，即每张卡上参数量和计算量一致，缺点是对参数形状有整除设备数要求。该方案的理论收益与参数分组一致，为了扩大优势，框架做了如下几点改进：
+另一种实现方式是参数切分，即对参数做层内划分，根据设备号对每一个参数及梯度获取对应切片，各自更新后再调用通信聚合操作，在设备间共享参数。这种方案的优点是天然支持负载均衡，即每张卡上参数量和计算量一致，缺点是对参数形状有整除设备数要求。该方案的理论收益与参数分组一致，为了扩大优势，框架做了如下几点改进：
 
 - 首先，对网络中的权重做切分，可以进一步减少静态内存。但这也需要将迭代末尾的共享权重操作移动到下一轮迭代的正向启动前执行，保证进入正反向运算的依旧是原始张量形状。
 
@@ -50,6 +50,6 @@
 
 *图2：参数切分训练流程示意图*
 
-在实际网络训练的测试验证中，我们发现参数切分带来的内存收益是显著的。尤其是对于大规模网络模型而言，通常选择当下流行的Adaptive Moment estimation (Adam)和Layer-wise Adaptive Moments optimizer for Batching training (LAMB)训练网络，优化器自身的参数量和计算量不容忽视。经过参数分组，网络中的权重参数和优化器中的两份状态参数都减少了N-1/N倍，极大节省了静态内存空间。这为增大单轮迭代样本数量、提升整体训练吞吐量提供了可能，有效解决了大规模网络训练的内存压力。
+在实际网络训练的测试验证中，我们发现参数切分带来的内存收益是显著的。尤其是对于大规模网络模型而言，通常选择当下流行的Adaptive Moment estimation (Adam)和Layer-wise Adaptive Moments optimizer for Batching training (LAMB)训练网络，优化器自身的参数量和计算量不容忽视。经过参数切分，网络中的权重参数和优化器中的两份状态参数都降为原来的 1/N，极大节省了静态内存空间。这为增大单轮迭代样本数量、提升整体训练吞吐量提供了可能，有效解决了大规模网络训练的内存压力。
 
 MindSpore实现的优化器参数切分还具有与算子级并行混合使用的优势。当算子级模型并行参数未切满时，可以继续在数据并行的维度上进行优化器参数切分，增大机器资源的利用率，从而提升端到端性能。
