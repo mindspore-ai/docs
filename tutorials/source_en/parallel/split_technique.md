@@ -8,7 +8,7 @@ For a new model using `Sharding Propagation` to configure the parallelization st
 
 ### Configuring Operators Involving Weights
 
-The sharding strategy for parameter weights is very important, especially for large models, as the memory consumption caused by parameter weights accounts for a large portion of the total memory consumption for model training. Therefore, operators involving weights usually need to explicitly configure the sharding strategy. In the two examples below, the Gather and MatMul operators involving weights are configured with sharding strategy, while the other operators are not. These correspond the data-parallel VocabEmbedding layer and hybrid-parallel FeedForward Layer in [MindSpore TransFormers](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/modules/transformer/transformer.py), respectively.
+The sharding strategy for parameter weights is very important, especially for large models, as the memory consumption caused by parameter weights accounts for a large portion of the total memory consumption for model training. Therefore, operators involving weights usually need to explicitly configure the sharding strategy. In the two examples below, the Gather and MatMul operators involving weights are configured with sharding strategy, while the other operators are not. These correspond the data-parallel VocabEmbedding layer and hybrid-parallel FeedForward Layer in [MindSpore TransFormers](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/modules/transformer/transformer.py), respectively.
 
 ![Configuring Operators Involving Weights](./images/sp_case1.png)
 
@@ -118,7 +118,7 @@ class CoreAttention(nn.Cell):
 </tr>
 </table>
 
-Check the example of [FlashAttention](https://atomgit.com/mindspore/mindformers/blob/r2.2.0/mindformers/layers/flash_attention.py):
+Check the example of [FlashAttention](https://atomgit.com/mindspore/mindformers/blob/master/mindformers/layers/flash_attention.py):
 <table>
 <tr>
 <td valign='top'>
